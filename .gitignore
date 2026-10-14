@@ -58,6 +58,8 @@ research/
 # 第三方因子挖掘库（本地克隆）
 research/alphagen/
 
-# Papertrade 策略反推研究数据（体积大，可用 strategy-reverse/scripts/fetch_data.py 重新生成）
-# strategy-reverse/data/  ← 已按用户要求入库（含 1.4GB parquet；注意单文件>100MB 无法推 GitHub）
+# Papertrade 策略反推研究数据
+# 大部分数据已入库；以下三个逐笔 parquet 单文件超 GitHub 100MB 限制，
+# 仅保留在本地磁盘（可从 Reservoir S3 重新下载），禁止提交：
+strategy-reverse/data/hl/fills_*.parquet
 __pycache__/
