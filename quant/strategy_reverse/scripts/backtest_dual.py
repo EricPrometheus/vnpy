@@ -10,10 +10,16 @@ from pathlib import Path
 
 # 为什么必须用 python -I 运行本脚本：数据目录（data/hl）是从 S3 下载的外部数据，
 # -I 隔离模式禁止解释器从脚本目录 / cwd / PYTHONPATH 导入代码，防止数据目录被投放恶意 .py。
-# 代价是 -I 同时清掉了合法依赖路径，这里显式恢复三条已知安全的绝对路径（本机环境探测所得）。
-_SITE_PACKAGES = Path(r"C:\Users\Admin\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages")
+# 代价是 -I 同时清掉了合法依赖路径，这里显式恢复三条已知路径（全部运行时推导，不写死本机绝对路径）。
+import site as _site
+
+_SITE_PACKAGES = Path(_site.getusersitepackages())     # 用户 site-packages（-I 下仍返回真实路径）
 _SCRIPT_DIR = Path(__file__).resolve().parent          # papertrade_engine / backtest_1s 所在
-_PROJECT_ROOT = _SCRIPT_DIR.parent.parent              # vnpy 包所在（papertrade_engine 依赖）
+# 2026-10-14 目录重组后脚本位于 quant/strategy_reverse/scripts/，比项目根深两层；
+# 硬编码绝对路径（含用户名）违反隐私规则且不可迁移，一律改为推导 + 校验
+_PROJECT_ROOT = _SCRIPT_DIR.parents[2]                 # vnpy 包所在（papertrade_engine 依赖）
+if not (_PROJECT_ROOT / "vnpy" / "__init__.py").exists():
+    raise RuntimeError(f"项目根推导失败：{_PROJECT_ROOT} 下没有 vnpy 包，请检查目录层级")
 for _path in (_SITE_PACKAGES, _SCRIPT_DIR, _PROJECT_ROOT):
     if str(_path) not in sys.path:
         sys.path.append(str(_path))
