@@ -33,6 +33,17 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
     sys.path.append(str(_SCRIPT_DIR))
 
+# 布局适配（2026-10-14 目录重组）：脚本从 strategy-reverse/scripts/ 移到
+# quant/strategy_reverse/scripts/ 后，比项目根多了一层，backtest_dual.py 头部
+# 的 _PROJECT_ROOT 推导（parent.parent）会落到 quant/，其导入链
+# （papertrade_engine -> vnpy.trader.constant）将找不到 vnpy 包。
+# 本脚本不改已有脚本，改为自己把真实项目根（vnpy/ 包所在）加回 sys.path。
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+if not (_PROJECT_ROOT / "vnpy" / "__init__.py").exists():
+    raise RuntimeError(f"项目根推导失败：{_PROJECT_ROOT} 下没有 vnpy 包，请检查目录层级")
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.append(str(_PROJECT_ROOT))
+
 import backtest_dual  # noqa: E402  导入即完成依赖路径恢复（该脚本头部的既定机制）
 
 # liq_cluster_analysis 导入时自带 user site-packages 恢复与 stdout UTF-8 重配置
