@@ -62,4 +62,6 @@ research/alphagen/
 # 大部分数据已入库；以下三个逐笔 parquet 单文件超 GitHub 100MB 限制，
 # 已于 2026-10-14 从 git blob（reflog 中旧提交 20a2ecc1）恢复回本地磁盘，禁止提交：
 quant/strategy_reverse/data/hl/fills_*.parquet
+quant/strategy_reverse/data/hl/candles1s_*.parquet
+quant/strategy_reverse/data/binance_1s_*.csv
 __pycache__/
