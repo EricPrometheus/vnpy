@@ -1,0 +1,78 @@
+{
+ "real": {
+  "label": "真实(161笔)",
+  "n": 161,
+  "totalPnl": 200587.0,
+  "winRate": 0.261,
+  "liqN": 30,
+  "profitFactor": null,
+  "medHoldMin": 8.4
+ },
+ "candidates": [
+  {
+   "label": "A1 快跑锚定(真实方向)",
+   "n": 161,
+   "totalPnl": 40931.0,
+   "winN": 66,
+   "winRate": 0.41,
+   "liqN": 6,
+   "profitFactor": 1.11,
+   "medHoldMin": 5.0
+  },
+  {
+   "label": "A2 吊灯锚定(真实方向)",
+   "n": 161,
+   "totalPnl": 19338.0,
+   "winN": 59,
+   "winRate": 0.366,
+   "liqN": 6,
+   "profitFactor": 1.05,
+   "medHoldMin": 6.0
+  },
+  {
+   "label": "A3 混合锚定(真实方向)",
+   "n": 161,
+   "totalPnl": 139108.0,
+   "winN": 69,
+   "winRate": 0.429,
+   "liqN": 6,
+   "profitFactor": 1.28,
+   "medHoldMin": 8.0
+  },
+  {
+   "label": "B 动量跟随对照",
+   "n": 161,
+   "totalPnl": -179447.0,
+   "winN": 41,
+   "winRate": 0.255,
+   "liqN": 7,
+   "profitFactor": 0.62,
+   "medHoldMin": 4.0
+  },
+  {
+   "label": "D 全自动均值回归[ETH]",
+   "n": 389,
+   "totalPnl": -401452.0,
+   "winN": 120,
+   "winRate": 0.308,
+   "liqN": 3,
+   "profitFactor": 0.73,
+   "medHoldMin": 3.0
+  },
+  {
+   "label": "D 全自动均值回归[BTC]",
+   "n": 251,
+   "totalPnl": -288058.0,
+   "winN": 66,
+   "winRate": 0.263,
+   "liqN": 0,
+   "profitFactor": 0.67,
+   "medHoldMin": 5.0
+  }
+ ],
+ "detail": [
+  "A1: 逐笔PnL相关 r=0.131; 盈亏方向一致率 97/161",
+  "A2: 逐笔PnL相关 r=0.239; 盈亏方向一致率 104/161",
+  "A3: 逐笔PnL相关 r=0.200; 盈亏方向一致率 100/161"
+ ]
+}
