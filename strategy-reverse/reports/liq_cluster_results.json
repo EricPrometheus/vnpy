@@ -1,0 +1,759 @@
+{
+  "units": {
+    "acc9": [
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 30,
+        "real_rate": 0.0152,
+        "ctrl_rate": 0.0114,
+        "perm_p": 0.5305,
+        "market_baseline": 0.0035,
+        "binom_p": 0.2059,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 60,
+        "real_rate": 0.0303,
+        "ctrl_rate": 0.0237,
+        "perm_p": 0.4625,
+        "market_baseline": 0.0069,
+        "binom_p": 0.0761,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 120,
+        "real_rate": 0.0606,
+        "ctrl_rate": 0.0436,
+        "perm_p": 0.3187,
+        "market_baseline": 0.0131,
+        "binom_p": 0.011,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 30,
+        "real_rate": 0.0152,
+        "ctrl_rate": 0.0089,
+        "perm_p": 0.4426,
+        "market_baseline": 0.003,
+        "binom_p": 0.1809,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 60,
+        "real_rate": 0.0303,
+        "ctrl_rate": 0.0195,
+        "perm_p": 0.3696,
+        "market_baseline": 0.006,
+        "binom_p": 0.0607,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 120,
+        "real_rate": 0.0606,
+        "ctrl_rate": 0.0382,
+        "perm_p": 0.2278,
+        "market_baseline": 0.0121,
+        "binom_p": 0.0084,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0037,
+        "perm_p": 1.0,
+        "market_baseline": 0.0008,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0077,
+        "perm_p": 1.0,
+        "market_baseline": 0.0016,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 120,
+        "real_rate": 0.0152,
+        "ctrl_rate": 0.015,
+        "perm_p": 0.6324,
+        "market_baseline": 0.0032,
+        "binom_p": 0.1894,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0035,
+        "perm_p": 1.0,
+        "market_baseline": 0.0008,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0077,
+        "perm_p": 1.0,
+        "market_baseline": 0.0017,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 120,
+        "real_rate": 0.0303,
+        "ctrl_rate": 0.0155,
+        "perm_p": 0.2777,
+        "market_baseline": 0.0033,
+        "binom_p": 0.0201,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      }
+    ],
+    "NBS": [
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0049,
+        "perm_p": 1.0,
+        "market_baseline": 0.0039,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0098,
+        "perm_p": 1.0,
+        "market_baseline": 0.0076,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 120,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.019,
+        "perm_p": 1.0,
+        "market_baseline": 0.0144,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0041,
+        "perm_p": 1.0,
+        "market_baseline": 0.0033,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0082,
+        "perm_p": 1.0,
+        "market_baseline": 0.0066,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 120,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0173,
+        "perm_p": 1.0,
+        "market_baseline": 0.0131,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0002,
+        "perm_p": 1.0,
+        "market_baseline": 0.0012,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0006,
+        "perm_p": 1.0,
+        "market_baseline": 0.0024,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 120,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0018,
+        "perm_p": 1.0,
+        "market_baseline": 0.0046,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0004,
+        "perm_p": 1.0,
+        "market_baseline": 0.0012,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0008,
+        "perm_p": 1.0,
+        "market_baseline": 0.0025,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 120,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0019,
+        "perm_p": 1.0,
+        "market_baseline": 0.0049,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      }
+    ],
+    "acc6": [
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0044,
+        "perm_p": 1.0,
+        "market_baseline": 0.0036,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 60,
+        "real_rate": 0.0108,
+        "ctrl_rate": 0.009,
+        "perm_p": 0.5564,
+        "market_baseline": 0.0071,
+        "binom_p": 0.4862,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 120,
+        "real_rate": 0.0108,
+        "ctrl_rate": 0.0167,
+        "perm_p": 0.7922,
+        "market_baseline": 0.0135,
+        "binom_p": 0.7177,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0038,
+        "perm_p": 1.0,
+        "market_baseline": 0.0031,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 60,
+        "real_rate": 0.0108,
+        "ctrl_rate": 0.0077,
+        "perm_p": 0.5045,
+        "market_baseline": 0.0062,
+        "binom_p": 0.4406,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 120,
+        "real_rate": 0.0108,
+        "ctrl_rate": 0.0152,
+        "perm_p": 0.7612,
+        "market_baseline": 0.0124,
+        "binom_p": 0.6872,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0011,
+        "perm_p": 1.0,
+        "market_baseline": 0.0009,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0025,
+        "perm_p": 1.0,
+        "market_baseline": 0.0019,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 120,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0046,
+        "perm_p": 1.0,
+        "market_baseline": 0.0037,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0012,
+        "perm_p": 1.0,
+        "market_baseline": 0.001,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0025,
+        "perm_p": 1.0,
+        "market_baseline": 0.0019,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 120,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0048,
+        "perm_p": 1.0,
+        "market_baseline": 0.0038,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      }
+    ],
+    "merged": [
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 30,
+        "real_rate": 0.005,
+        "ctrl_rate": 0.0044,
+        "perm_p": 0.5824,
+        "market_baseline": 0.0036,
+        "binom_p": 0.5159,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 60,
+        "real_rate": 0.015,
+        "ctrl_rate": 0.0089,
+        "perm_p": 0.2607,
+        "market_baseline": 0.0072,
+        "binom_p": 0.1734,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 30,
+        "N_sec": 120,
+        "real_rate": 0.025,
+        "ctrl_rate": 0.0167,
+        "perm_p": 0.2488,
+        "market_baseline": 0.0135,
+        "binom_p": 0.1369,
+        "cluster_per_hour": {
+          "BTC": 0.528,
+          "ETH": 0.417
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 30,
+        "real_rate": 0.005,
+        "ctrl_rate": 0.0039,
+        "perm_p": 0.5385,
+        "market_baseline": 0.0031,
+        "binom_p": 0.4648,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 60,
+        "real_rate": 0.015,
+        "ctrl_rate": 0.0078,
+        "perm_p": 0.2108,
+        "market_baseline": 0.0062,
+        "binom_p": 0.1306,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 10,
+        "W_sec": 60,
+        "N_sec": 120,
+        "real_rate": 0.025,
+        "ctrl_rate": 0.0154,
+        "perm_p": 0.1988,
+        "market_baseline": 0.0124,
+        "binom_p": 0.1061,
+        "cluster_per_hour": {
+          "BTC": 0.444,
+          "ETH": 0.361
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0013,
+        "perm_p": 1.0,
+        "market_baseline": 0.001,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0025,
+        "perm_p": 1.0,
+        "market_baseline": 0.0019,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 30,
+        "N_sec": 120,
+        "real_rate": 0.005,
+        "ctrl_rate": 0.0047,
+        "perm_p": 0.6184,
+        "market_baseline": 0.0037,
+        "binom_p": 0.5242,
+        "cluster_per_hour": {
+          "BTC": 0.208,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 30,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0013,
+        "perm_p": 1.0,
+        "market_baseline": 0.001,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 60,
+        "real_rate": 0.0,
+        "ctrl_rate": 0.0025,
+        "perm_p": 1.0,
+        "market_baseline": 0.002,
+        "binom_p": 1.0,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      },
+      {
+        "K": 50,
+        "W_sec": 60,
+        "N_sec": 120,
+        "real_rate": 0.01,
+        "ctrl_rate": 0.0049,
+        "perm_p": 0.2577,
+        "market_baseline": 0.0039,
+        "binom_p": 0.1813,
+        "cluster_per_hour": {
+          "BTC": 0.222,
+          "ETH": 0.097
+        },
+        "significant": false
+      }
+    ]
+  },
+  "filter_params": "none：无任一预设组合同时满足 真实率>=1.5x对照、置换p<0.05、簇频率<=6次/小时/币种",
+  "volume_contraction": {
+    "acc9": {
+      "real_median": 0.089,
+      "n_valid": 66,
+      "ctrl_median": 0.095,
+      "n_ctrl_rounds": 100
+    },
+    "NBS": {
+      "real_median": 0.092,
+      "n_valid": 41,
+      "ctrl_median": 0.101,
+      "n_ctrl_rounds": 100
+    },
+    "acc6": {
+      "real_median": 0.041,
+      "n_valid": 93,
+      "ctrl_median": 0.034,
+      "n_ctrl_rounds": 100
+    },
+    "merged": {
+      "real_median": 0.054,
+      "n_valid": 200,
+      "ctrl_median": 0.037,
+      "n_ctrl_rounds": 100
+    }
+  }
+}
