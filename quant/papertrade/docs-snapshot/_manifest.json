@@ -1,0 +1,163 @@
+[
+ {
+  "slug": "intro/what-is-papertrade",
+  "title": "What is Papertrade?",
+  "section": "Introduction",
+  "file": "Introduction\\intro-what-is-papertrade.md",
+  "chars": 3253
+ },
+ {
+  "slug": "intro/faq",
+  "title": "FAQ",
+  "section": "Introduction",
+  "file": "Introduction\\intro-faq.md",
+  "chars": 4714
+ },
+ {
+  "slug": "intro/quick-start",
+  "title": "Quick start",
+  "section": "Introduction",
+  "file": "Introduction\\intro-quick-start.md",
+  "chars": 1785
+ },
+ {
+  "slug": "learn/trades-pricing",
+  "title": "Trades and pricing",
+  "section": "How it works",
+  "file": "How-it-works\\learn-trades-pricing.md",
+  "chars": 2282
+ },
+ {
+  "slug": "learn/wins-losses",
+  "title": "Wins and losses",
+  "section": "How it works",
+  "file": "How-it-works\\learn-wins-losses.md",
+  "chars": 5509
+ },
+ {
+  "slug": "learn/liquidations",
+  "title": "Liquidations",
+  "section": "How it works",
+  "file": "How-it-works\\learn-liquidations.md",
+  "chars": 2657
+ },
+ {
+  "slug": "learn/lp-queue",
+  "title": "The LP and the payout queue",
+  "section": "How it works",
+  "file": "How-it-works\\learn-lp-queue.md",
+  "chars": 8829
+ },
+ {
+  "slug": "learn/paper-emissions",
+  "title": "Paper Emissions",
+  "section": "How it works",
+  "file": "How-it-works\\learn-paper-emissions.md",
+  "chars": 5345
+ },
+ {
+  "slug": "learn/staking-dividends",
+  "title": "Staking Dividends",
+  "section": "How it works",
+  "file": "How-it-works\\learn-staking-dividends.md",
+  "chars": 1414
+ },
+ {
+  "slug": "learn/deposits-withdrawals",
+  "title": "Deposits and withdrawals",
+  "section": "How it works",
+  "file": "How-it-works\\learn-deposits-withdrawals.md",
+  "chars": 1100
+ },
+ {
+  "slug": "learn/session-keys",
+  "title": "Session keys",
+  "section": "How it works",
+  "file": "How-it-works\\learn-session-keys.md",
+  "chars": 1420
+ },
+ {
+  "slug": "how/architecture",
+  "title": "Architecture overview",
+  "section": "How it actually works",
+  "file": "How-it-actually-works\\how-architecture.md",
+  "chars": 12186
+ },
+ {
+  "slug": "how/pricing-bbo",
+  "title": "Pricing: BBO precompile",
+  "section": "How it actually works",
+  "file": "How-it-actually-works\\how-pricing-bbo.md",
+  "chars": 4319
+ },
+ {
+  "slug": "how/asymmetric-impact",
+  "title": "Asymmetric impact PnL",
+  "section": "How it actually works",
+  "file": "How-it-actually-works\\how-asymmetric-impact.md",
+  "chars": 4484
+ },
+ {
+  "slug": "how/solvency-queue",
+  "title": "Solvency & queue",
+  "section": "How it actually works",
+  "file": "How-it-actually-works\\how-solvency-queue.md",
+  "chars": 13599
+ },
+ {
+  "slug": "how/mint-curve",
+  "title": "Mint curve",
+  "section": "How it actually works",
+  "file": "How-it-actually-works\\how-mint-curve.md",
+  "chars": 7903
+ },
+ {
+  "slug": "how/deposits",
+  "title": "Deposits: CREATE2 proxies",
+  "section": "How it actually works",
+  "file": "How-it-actually-works\\how-deposits.md",
+  "chars": 8923
+ },
+ {
+  "slug": "how/builder-codes",
+  "title": "Builder codes",
+  "section": "How it actually works",
+  "file": "How-it-actually-works\\how-builder-codes.md",
+  "chars": 1575
+ },
+ {
+  "slug": "how/risk",
+  "title": "Risk",
+  "section": "How it actually works",
+  "file": "How-it-actually-works\\how-risk.md",
+  "chars": 5507
+ },
+ {
+  "slug": "martingaler/overview",
+  "title": "Overview",
+  "section": "Martingaler LP",
+  "file": "Martingaler-LP\\martingaler-overview.md",
+  "chars": 8372
+ },
+ {
+  "slug": "paper/overview",
+  "title": "Overview",
+  "section": "$PAPER",
+  "file": "PAPER\\paper-overview.md",
+  "chars": 2222
+ },
+ {
+  "slug": "paper/staking",
+  "title": "Staking & claims",
+  "section": "$PAPER",
+  "file": "PAPER\\paper-staking.md",
+  "chars": 2186
+ },
+ {
+  "slug": "dev/contract-addresses",
+  "title": "Contract addresses",
+  "section": "Developer reference",
+  "file": "Developer-reference\\dev-contract-addresses.md",
+  "chars": 2355
+ }
+]
