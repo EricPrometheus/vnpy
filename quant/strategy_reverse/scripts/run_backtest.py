@@ -1,5 +1,5 @@
 # 合成策略"双尺度波动猎手"回测：策略信号 + 主循环 + 结果报告。
-# 策略规则全部来自 strategy-reverse/reports/ 的交叉印证结论，每个参数注明出处。
+# 策略规则全部来自 quant/strategy_reverse/reports/ 的交叉印证结论，每个参数注明出处。
 from __future__ import annotations
 
 import json

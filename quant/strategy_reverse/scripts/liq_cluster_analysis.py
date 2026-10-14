@@ -19,7 +19,7 @@
   多组显著时选 (置换p, 总簇频率) 最小者，注明网格过拟合风险。
 
 运行方式（必须 -I：fills/K线为外部 S3 下载数据，隔离环境防止不可信注入）：
-  PYTHONIOENCODING=utf-8 python -I strategy-reverse/scripts/liq_cluster_analysis.py
+  PYTHONIOENCODING=utf-8 python -I quant/strategy_reverse/scripts/liq_cluster_analysis.py
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ from scipy import stats
 # ---------------------------------------------------------------------------
 # 常量配置（集中声明并注明原因，禁止散落在逻辑里硬编码）
 # ---------------------------------------------------------------------------
-BASE_DIR = Path(__file__).resolve().parents[1]  # scripts/ 的上一级 = strategy-reverse/
+BASE_DIR = Path(__file__).resolve().parents[1]  # scripts/ 的上一级 = quant/strategy_reverse/
 HL_DIR = BASE_DIR / "data" / "hl"
 TRADES_DIR = BASE_DIR / "data"
 REPORT_DIR = BASE_DIR / "reports"

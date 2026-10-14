@@ -8,7 +8,7 @@
   4. 平台费率公式验证（deadband + 不对称折减 + 2% 盈利费）
 
 全部结果打印到 stdout，作为 report_acc9.md 的数据依据。
-运行方式（strategy-reverse/ 目录下）：python -I scripts/analysis_acc9.py
+运行方式（quant/strategy_reverse/ 目录下）：python -I scripts/analysis_acc9.py
 """
 from __future__ import annotations
 

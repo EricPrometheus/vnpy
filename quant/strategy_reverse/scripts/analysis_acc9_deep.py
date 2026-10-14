@@ -10,7 +10,7 @@
   6. 入场微观状态：入场前5分钟振幅 vs 全时段基线（是否专挑波动放大时出手）
   7. 重叠仓位方向：同向叠加 or 对冲
 
-运行方式（strategy-reverse/ 目录下）：python -I scripts/analysis_acc9_deep.py
+运行方式（quant/strategy_reverse/ 目录下）：python -I scripts/analysis_acc9_deep.py
 """
 from __future__ import annotations
 
