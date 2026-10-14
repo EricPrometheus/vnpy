@@ -1,0 +1,122 @@
+[
+ {
+  "time": "2026-10-12T13:59:59.999Z",
+  "equity": 41724.46,
+  "pnl": 24844.92,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-12T14:59:59.999Z",
+  "equity": 36974.45,
+  "pnl": -16001.24,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-12T15:59:59.999Z",
+  "equity": 75361.26,
+  "pnl": 22385.57,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-12T16:57:41.000Z",
+  "equity": 9272.16,
+  "pnl": -43703.53,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-12T19:59:59.999Z",
+  "equity": 80903.67,
+  "pnl": -27512.73,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-12T20:59:59.999Z",
+  "equity": 70314.04,
+  "pnl": -38102.37,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-12T21:59:59.999Z",
+  "equity": 155669.68,
+  "pnl": -29794.98,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-12T22:59:59.999Z",
+  "equity": 306096.61,
+  "pnl": 120631.95,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-12T23:32:12.000Z",
+  "equity": 0,
+  "pnl": 145330.47,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T01:59:59.999Z",
+  "equity": 75327.19,
+  "pnl": 187365.1,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T02:59:59.999Z",
+  "equity": 203327.65,
+  "pnl": 315365.56,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T03:59:59.999Z",
+  "equity": 303215.42,
+  "pnl": 415253.33,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T04:59:59.999Z",
+  "equity": 322731.51,
+  "pnl": 434769.42,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T05:59:59.999Z",
+  "equity": 362526.23,
+  "pnl": 474564.14,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T06:59:59.999Z",
+  "equity": 370659.62,
+  "pnl": 482697.53,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T07:59:59.999Z",
+  "equity": 354683.36,
+  "pnl": 466721.27,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T08:59:59.999Z",
+  "equity": 407130.67,
+  "pnl": 519168.58,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T09:59:59.999Z",
+  "equity": 396317.09,
+  "pnl": 508355,
+  "stakingRewards": 0
+ },
+ {
+  "time": "2026-10-13T10:29:08.000Z",
+  "equity": 0,
+  "pnl": 504594.65,
+  "stakingRewards": 1791.41
+ },
+ {
+  "time": "2026-10-13T17:42:39.000Z",
+  "equity": 1389.87,
+  "pnl": 505984.52,
+  "stakingRewards": 3181.28
+ }
+]

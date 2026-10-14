@@ -147,6 +147,12 @@ class PapertradeBacktester:
         self.positions: list[Position] = []
         self.closed: list[dict] = []       # 平仓记录
         self.equity_curve: list[tuple[object, float, float]] = []  # (time, 账户内权益, 总财富)
+        self.last_prices: dict[str, float] = {}  # 各币种最新价缓存（供权益估算兜底）
+
+    def update_prices(self, bars: dict) -> None:
+        """每根 bar 刷新最新价（bar 对象需有 close_price 属性，vnpy/适配器皆可）。"""
+        for coin, bar in bars.items():
+            self.last_prices[coin] = bar.close_price
 
     def unrealized_net(self, pos: Position, price: float) -> float:
         """按平台公式估算持仓的未实现净收益（与平仓结算同口径）。
@@ -160,11 +166,19 @@ class PapertradeBacktester:
         net, _ = settle_win(pos.coin, move, pos.notional)
         return net
 
-    def account_equity(self, prices: dict[str, float]) -> float:
-        """账户内权益 = 现金 + 各仓保证金 + 未实现净收益（扣费口径）。"""
+    def account_equity(self, prices: dict[str, float] | None = None) -> float:
+        """账户内权益 = 现金 + 各仓保证金 + 未实现净收益（扣费口径）。
+
+        prices 缺某币种时退回最新价缓存；缓存也没有则按保证金中性计。
+        """
+        price_map = prices if prices is not None else self.last_prices
         equity = self.cash
         for pos in self.positions:
-            equity += pos.margin + self.unrealized_net(pos, prices[pos.coin])
+            price = price_map.get(pos.coin)
+            if price is None:
+                equity += pos.margin
+                continue
+            equity += pos.margin + self.unrealized_net(pos, price)
         return equity
 
     def open_position(
