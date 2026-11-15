@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Wins and losses — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Wins and losses」（盈与亏的结算）</h1>
+  <div class="sub">papertrade 官方文档 · How it works 第 2 页 · 带读第 3 轮 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Wins and losses</h1>
+    <p class="doc-lead">What happens at close: what you keep, what the protocol takes, and what you receive on losses.
+    （平仓时会发生什么：你能留下什么、协议拿走什么、以及亏损时你会得到什么。）</p>
+
+    <h2 id="o-winning">Winning closes</h2>
+    <p>Your raw gain is the price move multiplied by your position notional. Before the protocol credits the gain to your account, it applies an <strong>asymmetric impact</strong>: a smooth haircut that scales with how far price moved between entry and exit. Bigger moves keep more of the raw gain. Tiny moves are scaled the most. A <strong>2% win fee</strong> then comes off the gain that remains.</p>
+    <p>【译】你的原始盈利 = 价格变动 × 仓位名义价值。在协议把盈利记入你的账户之前，会先施加一次<strong>不对称影响折减</strong>：一个随入场→出场价格变动幅度平滑变化的“剪发”。变动越大，保留的原始盈利越多；微小的变动被砍得最狠。剩下的盈利再收一笔 <strong>2% 赢家费</strong>。</p>
+    <p>That is everything the protocol takes from your trade. Neither is a percentage fee on notional or a spread on the price you see: both scale the realised gain, and they only ever apply to gains.</p>
+    <p>【译】这就是协议从你的交易中拿走的全部。这两项都<strong>不是</strong>按名义价值收的百分比费，也不是成交价上的点差：它们都只对<strong>已实现的盈利</strong>按比例作用，且只对盈利生效。</p>
+
+    <figure>
+      <img alt="Wins vs losses 对比图" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNzYwIDI4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IldpbnMgYW5kIGxvc3NlcyBjb21wYXJpc29uIiBzdHlsZT0id2lkdGg6MTAwJTtoZWlnaHQ6YXV0bztkaXNwbGF5OmJsb2NrO2JhY2tncm91bmQ6I0ZBRjZFRDtib3JkZXI6MXB4IHNvbGlkICNENENCQkE7Ym9yZGVyLXJhZGl1czo2cHgiPgogICAgICAgICAgPHJlY3QgeD0iMjAiIHk9IjIwIiB3aWR0aD0iMzUwIiBoZWlnaHQ9IjI0MCIgcng9IjgiIGZpbGw9InJnYmEoNDUsOTUsNTgsMC4wNCkiIHN0cm9rZT0iIzJENUYzQSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI0IDMiIC8+CiAgICAgICAgICA8dGV4dCB4PSIxOTUiIHk9IjUwIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJENUYzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9Ii4wNWVtIiBmb250LXNpemU9IjEyIj5XSU5OSU5HIENMT1NFPC90ZXh0PgoKICAgICAgICAgIDx0ZXh0IHg9IjQwIiB5PSI5MCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3QTcwNjAiPlJhdyBnYWluPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iNDAiIHk9Ijk2IiB3aWR0aD0iMzEwIiBoZWlnaHQ9IjI4IiBmaWxsPSJyZ2JhKDQ1LDk1LDU4LDAuMjUpIiBzdHJva2U9IiMyRDVGM0EiIHN0cm9rZS13aWR0aD0iMS4yIiAvPgoKICAgICAgICAgIDx0ZXh0IHg9IjQwIiB5PSIxNTIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIj5Zb3UgcmVjZWl2ZTwvdGV4dD4KICAgICAgICAgIDxyZWN0IHg9IjQwIiB5PSIxNTgiIHdpZHRoPSIyODAiIGhlaWdodD0iMjgiIGZpbGw9InJnYmEoNDUsOTUsNTgsMC4yNSkiIHN0cm9rZT0iIzJENUYzQSIgc3Ryb2tlLXdpZHRoPSIxLjIiIC8+CiAgICAgICAgICA8cmVjdCB4PSIzMjAiIHk9IjE1OCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjI4IiBmaWxsPSJyZ2JhKDEyMiw5OCw1MywwLjQ1KSIgc3Ryb2tlPSIjN0E2MjM1IiBzdHJva2Utd2lkdGg9IjEuMiIgLz4KCiAgICAgICAgICA8cGF0aCBkPSJNIDMyMCAxOTIgTCAzMjAgMTk4IEwgMzUwIDE5OCBMIDM1MCAxOTIiIHN0cm9rZT0iIzdBNjIzNSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiAvPgogICAgICAgICAgPHRleHQgeD0iMzM1IiB5PSIyMTQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E2MjM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPmltcGFjdCArIGZlZTwvdGV4dD4KCiAgICAgICAgICA8dGV4dCB4PSIxOTUiIHk9IjI0NCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1RjU2NEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJpZ2dlciBwcmljZSBtb3ZlcyBrZWVwIG1vcmUgb2YgdGhlIGdhaW4uPC90ZXh0PgoKICAgICAgICAgIDxyZWN0IHg9IjM5MCIgeT0iMjAiIHdpZHRoPSIzNTAiIGhlaWdodD0iMjQwIiByeD0iOCIgZmlsbD0icmdiYSgxMzksMzIsMzIsMC4wNCkiIHN0cm9rZT0iIzhCMjAyMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI0IDMiIC8+CiAgICAgICAgICA8dGV4dCB4PSI1NjUiIHk9IjUwIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzhCMjAyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9Ii4wNWVtIiBmb250LXNpemU9IjEyIj5MT1NJTkcgQ0xPU0U8L3RleHQ+CgogICAgICAgICAgPHRleHQgeD0iNDEwIiB5PSI5MCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3QTcwNjAiPlJhdyBsb3NzPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iNDEwIiB5PSI5NiIgd2lkdGg9IjMxMCIgaGVpZ2h0PSIyOCIgZmlsbD0icmdiYSgxMzksMzIsMzIsMC4yNSkiIHN0cm9rZT0iIzhCMjAyMCIgc3Ryb2tlLXdpZHRoPSIxLjIiIC8+CgogICAgICAgICAgPHRleHQgeD0iNDEwIiB5PSIxNTIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIj5QYWlkIHRvIExQPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iNDEwIiB5PSIxNTgiIHdpZHRoPSIzMTAiIGhlaWdodD0iMjgiIGZpbGw9InJnYmEoMTM5LDMyLDMyLDAuMjUpIiBzdHJva2U9IiM4QjIwMjAiIHN0cm9rZS13aWR0aD0iMS4yIiAvPgoKICAgICAgICAgIDx0ZXh0IHg9IjU2NSIgeT0iMjE0IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzJENUYzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KyB5b3UgcmVjZWl2ZSBQQVBFUiBmb3IgdGhlIGxvc3M8L3RleHQ+CgogICAgICAgICAgPHRleHQgeD0iNTY1IiB5PSIyNDQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5ObyBoYWlyY3V0LCBubyBleHRyYSBmZWUuPC90ZXh0PgogICAgICAgIDwvc3ZnPg==">
+      <figcaption>官方原图：左框=盈利平仓（被折减+收费）；右框=亏损平仓（全额付给 LP，另获 PAPER，无折减无额外费）</figcaption>
+    </figure>
+
+    <h2 id="o-losing">Losing closes</h2>
+    <p>Your raw loss is the price move multiplied by your position notional. Nothing extra is taken from you on top of that loss. For a position opened from your available balance, when the payout queue is empty a 2% LP-side fee is carved from the LP's gain on the loss; when the queue is active, the fee is waived and the lost margin is held in <code>sideBucket</code> for queued payouts. For a position opened from your queued balance, the lost part of that queued balance is cancelled, and the 2% LP-side fee is paid from free LP cash only when the queue is empty and that cash covers both what you're owed back and the fee.</p>
+    <p>【译】你的原始亏损 = 价格变动 × 名义仓位。亏损之外<strong>不会</strong>再多收你任何东西。对于用<strong>可用余额</strong>开的仓：赔付队列为空时，2% 的 LP 侧费从 LP 因这笔亏损获得的收益中切出；队列活跃时该费被豁免，亏损的保证金进入 <code>sideBucket</code> 用于排队赔付。对于用<strong>排队余额</strong>开的仓：排队债权中亏损掉的部分被<strong>注销</strong>，且 2% LP 侧费只在队列空、且 LP 的自由现金能同时覆盖“欠你的赔付 + 这笔费”时才收。</p>
+    <p>You also receive PAPER tokens for the realised loss. The amount depends on where tracked LP is on its emissions curve: the lower the LP, the more PAPER you mint per dollar of eligible loss basis. Every loss counts toward tracked LP when it settles, including while the queue is active.</p>
+    <p>【译】你还会因这笔已实现亏损收到 PAPER 代币。数量取决于 tracked LP 在排放曲线上的位置：LP 越低，每 1 美元合格亏损基数铸出的 PAPER 越多。每一笔亏损在结算时都计入 tracked LP——<strong>包括队列活跃期间</strong>。</p>
+
+    <h2 id="o-why">Why it's called asymmetric</h2>
+    <p>Wins are scaled (a haircut). Losses pay the full PnL but face no scaling on top. The cost of trading lives entirely on the win side, scaled by how much you actually won.</p>
+    <p>【译】赢家的盈利被折减（剪发）；输家按全额 PnL 支付但面上不再叠加折减。交易的成本<strong>完全住在赢的那一边</strong>，按你实际赢了多少按比例收。</p>
+    <p>For the exact mechanics see Asymmetric impact PnL.（确切机制见 Asymmetric impact PnL 一页。）</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>它是你 <code>papertrade-费率调研.md</code> 的官方总纲：把散在 FAQ、Risk 等页的收费规则合成一张完整流程图。<strong>约九成内容与你的调研一致</strong>——三层收费（死区→折减→2%）已被四个账户的逐笔成交独立复算验证过（残差中位 &lt;2%），所以这页主要是“对答案”。</p>
+    <p>真正的增量在「Losing closes」一节：按开仓资金的来源（可用余额 vs 排队余额）分成两种处理，你的调研只写了前一半。下面逐节对照，标 <span class="tag k">✓ 已知</span> 的快速滑过，标 <span class="tag n">★ 新细节</span> 的停下来。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-winning">1 · Winning closes（盈利平仓）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 结算流水线（与你 Excel 的公式、四账户逐笔复算完全一致，feeUsd = 2% × 折减后盈利）：</p>
+    <div class="flow">原始盈利 = 价差 × 名义仓位
+   ↓
+① 不对称影响折减 scale（≤0.9）
+   涨得越大 → 保留越多；涨得越小 → 砍得越狠
+   （你的调研测算：0.1% 的小波动约砍 26%，保留 74%；
+    1% 的大波动约砍 12%，保留 88%）
+   ↓
+② 对剩余盈利收 2% 赢家费
+   ↓
+= 到手金额</div>
+    <p>第二段值得逐字记的定性话：<strong>“不是按仓位大小收的费、不是点差、只作用于赚到的钱”</strong>。三个排除法把它的性质说死了——既不随仓位规模走（$100 和 $100K 费率相同），也不藏在价格里（你看到的中间价就是成交价），只在“你赚了”这个事件上分一杯。这就是它敢打“零手续费”营销牌的底气：费用结构是<strong>“你赢的里面有我一份”</strong>（战利品分成），不是“你玩就得交钱”（服务费）。</p>
+    <p>对四个高手行为的回照：#7 那种“浮盈一倍保证金就跑”的出场纪律，本质是在折减最狠的微利区尽量少停留——反正小赢拿不到多少，不如快速重开寻找下一波大的。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-winning">2 · 中间那张对比图</a><span class="jump">↑ 图在 Winning closes 节末尾</span></h2>
+    <p>左框（WINNING CLOSE）：绿色条是“原始盈利”，下面“你实际收到的”条明显被削短——缺口就是“折减 + 费”。框底注脚：<em>Bigger price moves keep more of the gain</em>（价格走得越远，保留越多）。</p>
+    <p>右框（LOSING CLOSE）：红色条是“原始亏损”，整条标注 <em>Paid to LP</em>（全额付给池子），框底注脚：<em>+ you receive PAPER for the loss / No haircut, no extra fee</em>（亏损另获 PAPER；无折减、无额外费）。</p>
+    <p>这张图一图道尽协议的脾气：<strong>赢的人被削，亏的人全额赔但拿代币补偿</strong>。它是理解后面“为什么有人愿意在 LP 破产期继续交易”的钥匙——亏损除了赔钱还产出 PAPER，LP 越穷 PAPER 铸得越快，等于亏损在“打折”。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-losing">3 · Losing closes（亏损平仓）</a><span class="tag n">★ 本页增量所在</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>总原则一句话：<strong>亏多少赔多少，一分不多收</strong>。但原文按“开仓的钱从哪来”把亏家分成了两种身份，结算处理完全不同——这是你的调研没展开的部分：</p>
+    <table>
+      <tr><th></th><th>用「可用余额」开仓<br>（正常情况）</th><th>用「排队余额」开仓<br>（拿还没赔到的钱开仓）</th></tr>
+      <tr><td>亏损时</td><td>保证金付给 LP</td><td>排队债权中亏掉的部分<b>直接注销</b>（= 钱没了，不是转为新亏损）</td></tr>
+      <tr><td>LP 侧 2% 费</td><td>队列空时从 LP 收益里扣；队列活跃时豁免</td><td>仅当队列空<b>且</b>LP 自由现金够同时覆盖“欠你的赔付+这笔费”时才收</td></tr>
+      <tr><td>亏损的保证金去向</td><td>队列活跃时进 <code>sideBucket</code>，用于给排队者赔付</td><td>已注销，无去向</td></tr>
+      <tr><td>PAPER 铸造</td><td>✅ 照铸（按排放曲线）</td><td>✅ 照铸（按排放曲线）</td></tr>
+    </table>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>排队债权注销</strong>：排队者（之前赢过但 LP 没钱赔、债权在队列里的人）如果把钱拿去开仓再亏掉，那笔债权不是“转为新亏损”，而是直接蒸发。排队债务因此自然减少——这是 LP 的自愈机制之一：越穷的时候越多人拿排队余额去赌，赌输了债也消了。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>排队期亏损也计入 LP</strong>：最后一句极易读漏——“每一笔亏损在结算时都计入 tracked LP，<b>包括队列活跃期间</b>”。哪怕 LP 正在破产打白条，每笔亏损照样充实池子。<strong>亏损永远进池子，排队期也不例外</strong>。这就是“赔付队列最终必然被填满”的数学保证：池子的增量与池子的状态无关，只与亏家的行为有关。</p>
+    <p><span class="tag k">✓ 已知</span> PAPER 铸造量随 LP 水位变化（LP &lt; $2M 时平坦区 100 PAPER/$1，之后渐近衰减）——你的调研已覆盖，排放曲线专页还会再展开。</p>
+    <p>对你的研究的实际影响：分析四个账户时不用区分这两种身份（他们的仓都开在可用余额上），但如果以后分析“排队期进场的账户”，上表右列会改变亏损笔的 PnL 建模方式。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-why">4 · Why it's called asymmetric（为什么叫“不对称”）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 一句话定位：<strong>这不是手续费，是战利品分成</strong>。交易的全部成本住在赢的那一边，按实际赢利按比例收；输家赔全部 PnL 但零附加。三个推论：</p>
+    <ul>
+      <li><strong>亏损不打折也不加价</strong>——高杠杆爆仓的真实成本 = 全部保证金，没有隐藏费。#9 的 7 次清算、合成策略回测的 46 次清算，每次都是干净的 -100%。</li>
+      <li><strong>微利被系统性惩罚</strong>——死区（0.2bps 以下盈利归零）+ 折减在 0.1% 波动时能砍掉约 26%。这正是 #7 在 10-14 波动衰减后“从薄利变纯送钱”的机制根源：行情给不出大位移，折减就把薄利吃穿。</li>
+      <li><strong>利润越大越接近“免税”</strong>——大波动保留约 88~90%。NBS 那种 876 倍赌大行情、单笔 +23 倍保证金的打法，是唯一能几乎全额落袋的风格。这也是回测里“NBS 动量腿 3.27 倍”能活下来的费率侧原因。</li>
+    </ul>
+    <p>原文最后指向「Asymmetric impact PnL」专页（How it actually works 板块，带完整 scale 公式）——那是你 Excel 已经建模过的部分，届时快速对答案即可。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>5 · 读完这页，带读路线预告</h2>
+    <p>下一轮：「Liquidations」（清算，短）+「The LP and the payout queue」（8.8K，本板块最长——赌场的“破产与还债”机制，<code>sideBucket</code> 和排队债权在那页有完整定义）。读完这两页，“资金怎么在玩家之间流动”就闭环了，剩下的排放/质押页可以快读。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>
