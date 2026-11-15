@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Deposits and withdrawals — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Deposits and withdrawals」（充值与提现）</h1>
+  <div class="sub">papertrade 官方文档 · How it works · learn 板块第 7 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-deposits-withdrawals.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Deposits and withdrawals</h1>
+    <p class="doc-lead">How money gets into and out of your Papertrade balance.
+    （钱是怎么进出你的 Papertrade 余额的。）</p>
+
+    <h2 id="o-depositing">Depositing</h2>
+    <p>Click <em>Deposit</em>, pick where your funds are, and confirm in your wallet. You can deposit USDC from Hyperliquid, HyperEVM, Ethereum, Arbitrum or Solana, or USDG from Robinhood Chain. The app sends it to a deposit address that belongs only to you, and it's credited to your trading balance once it lands: within seconds from Hyperliquid, or once the bridge completes from another chain.</p>
+    <p>【译】点 <em>Deposit</em>，选你的钱现在在哪条链上，然后在钱包里确认。你可以从 Hyperliquid、HyperEVM、Ethereum、Arbitrum 或 Solana 存入 USDC，也可以从 Robinhood Chain 存入 USDG。应用会把钱发到一个<strong>只属于你</strong>的存款地址，钱一到账就记入你的交易余额：从 Hyperliquid 存是几秒钟的事，从其他链存则要等跨链桥走完。</p>
+    <p>At least 10 USDC has to arrive after fees. A first deposit also pays a one-time 1 USDC account activation fee, and deposits from other chains pay the bridge's fee, so the app shows the least each route needs to send.</p>
+    <p>【译】扣完各种费用后，实际到账至少要有 10 USDC。首次充值还要付一笔<strong>一次性的 1 USDC 账户激活费</strong>；从其他链充值则要付桥的费。所以应用会把每条路线“最少得发多少”直接算给你看。</p>
+
+    <h2 id="o-withdrawing">Withdrawing</h2>
+    <p>Withdraw any time, up to your available balance: anything not committed as margin to an open position. The minimum is 10 USDC. Sign with your wallet and the funds go to your wallet address on Hyperliquid, or on to HyperEVM, Ethereum, Arbitrum or Solana if you choose. The app shows any route fee before you sign.</p>
+    <p>【译】随时可以提现，上限是你的<strong>可用余额</strong>——也就是没有被占用为持仓保证金的那部分钱。提现最低 10 USDC。用你的钱包签名，资金就会送到你在 Hyperliquid 上的钱包地址；你也可以选择继续转往 HyperEVM、Ethereum、Arbitrum 或 Solana。签名之前，应用会把路线费用（如有）明示给你。</p>
+
+    <h2 id="o-technical-detail">Technical detail</h2>
+    <p>For how deposit addresses and sweeps work under the hood, see <a href="../How-it-actually-works/how-deposits.md">Deposits: CREATE2 proxies</a>.</p>
+    <p>【译】想知道存款地址和归集（sweep）在底层是怎么运作的，见「Deposits: CREATE2 proxies」专页。</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>这是 learn 板块<strong>最短的一页</strong>（正文约 1.1K 字符），也是离你的费率调研和策略反推<strong>最远</strong>的一页：它不谈价格、不谈收费模型，只回答一个朴素问题——钱怎么进来、怎么出去。你的 <code>papertrade-费率调研.md</code> 全程在算“交易中”的钱，这页补的是“交易外”的钱。</p>
+    <p>总览：约一半内容标 <span class="tag n">★ 新细节</span>（充提门槛、激活费、多链路线——调研完全没写过）；另一半是 <span class="tag k">✓ 已知</span> 的确认（可用余额的定义、HyperCore 账本、个人专属地址——合约地址页已打过照面）。看着平淡，但「Withdrawing」一节藏着全板块最重要的安全承诺：<strong>提现永远要真钱包签名</strong>。短页也要认真读。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-depositing">1 · Depositing（充值）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>流程一行看完：</p>
+    <div class="flow">点 Deposit → 选资金所在链 → 钱包确认
+   ↓
+钱进入「只属于你的存款地址」
+   ↓
+到账记入交易余额：
+   Hyperliquid → 几秒（同一条链内转账）
+   其他链     → 等桥走完（跨链搬运）</div>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>入口比想象的宽</strong>：USDC 五条链（Hyperliquid、HyperEVM、Ethereum、Arbitrum、Solana）+ USDG 一条（Robinhood Chain）。为什么 Hyperliquid 秒到？因为 papertrade 的账本本来就架在 HyperCore（Hyperliquid 的账本层）上——从 HL 充值等于<strong>同一条链内部转账</strong>，不走桥；其他链则要经过“桥”（bridge：把资产在两条链之间搬运的中继服务），时间取决于桥的确认周期。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>三个费用角色要分开记</strong>：</p>
+    <ul>
+      <li><strong>账户激活费 1 USDC</strong>——只有首次充值收一次。这本质是防“女巫攻击”（批量注册垃圾账户薅羊毛）的门槛费：让开账户有成本，且与你此后交易多少无关。</li>
+      <li><strong>桥费</strong>——只有从其他链存才付，<strong>是桥收的，不是平台收的</strong>。</li>
+      <li><strong>最低到账 10 USDC</strong>——注意措辞是 “after fees”（扣完费之后）：不是你发起转账填 10 就行，而是<strong>扣掉激活费/桥费后实际落账 ≥ 10</strong>。所以应用才会直接告诉你每条路线“最少得发多少”。</li>
+    </ul>
+    <p><span class="tag n">★ 新细节 ③</span> <strong>USDG</strong>（Global Dollar，另一家联盟发行的美元稳定币）能从 Robinhood Chain（Robinhood 推的链）存进来。但存进来之后按什么汇率折算、能不能直接当保证金用，原文一个字没说——<strong>不猜</strong>，除非你真打算走这条路线，届时实测验证。</p>
+    <p><span class="tag k">✓ 已知</span> “只属于你的存款地址”——这就是合约地址页（<a href="dev-contract-addresses.html">dev-contract-addresses</a>）里见过的 CREATE2 代理地址：每个用户一个、用确定性算法提前算出来的合约地址。底层细节在 How it actually works 板块的 how-deposits 页展开，见下面第 4 张卡。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-withdrawing">2 · Withdrawing（提现）</a><span class="tag n">★ 本页重心</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>短短一段话，四件事每件都值得单独说。</p>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>可提现金额 = available balance = 没被仓位占用的钱</strong>。结合你早就确认过的平台规则（仓位一次成型、不可加保证金、不可中途调仓），这个“占用”的语义非常硬：开仓那一瞬间，保证金在<strong>平仓之前完全锁死</strong>。没有“先抽一部分保证金”这个选项——想动那笔钱，唯一的路是平仓。对你的回测的实际影响：算资金曲线时要用 available 口径，持仓期间被占用的保证金是<strong>死钱</strong>，不参与复利。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>提现最低 10 USDC</strong>，与充值门槛对称。小额资金进出都被挡在 10 USDC 以下——对十个账户级别的玩家无所谓，对想反复搬运资金做测试的人是个约束。</p>
+    <p><span class="tag k">✓ 已知</span> <strong>平台在提现上零抽成</strong>。原文提到的唯一费用是 route fee（跨链出金时桥的费），而且强调 <em>The app shows any route fee before you sign</em>——签名前明示。这与费率研究的结论严丝合缝：<strong>平台的钱全部来自交易内收费</strong>（赢家费、折减那套），资金进出这两个口子一分不拿。除了首充那 1 USDC 激活费，你和平台之间没有其他“过路费”。</p>
+    <p><span class="tag n">★ 新细节 ③</span> <strong>提现永远要真钱包签名</strong>——全页最重的一句话。你的余额记在链上合约账本里，把资金移出合约的<strong>唯一钥匙是你私钥的签名</strong>：合约里没有“平台动一下就冻结你余额”的后门。前端挂了、账户（网页层那个账号）出问题、甚至平台跑路，钱依然只认你的签名。这就是“自托管”的实际含义：托管风险不在平台的资产负债表上，而在你自己别丢私钥上。</p>
+    <p>出金方向与入金对称：默认回到你在 Hyperliquid 上的地址（最快），也可以继续桥到 HyperEVM、Ethereum、Arbitrum、Solana——进哪条链、出哪条链自己挑，两条方向都是多车道。</p>
+    <p>一条诚实边界：原文只说提现要“你的钱包”签名，<strong>没有明说 session key（会话密钥）能不能发起提现</strong>。权限的边界画在哪，下一页 session-keys 见分晓——不过按行业惯例，交易授权可以降级下放，资金出口一般不下放，这里先按下不表。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-technical-detail">3 · Technical detail（技术细节）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>这节就一个链接：存款地址和 sweep（归集：平台把散落在千千万万个人代理地址里的钱定期“扫”进主金库的操作）的底层机制，见「Deposits: CREATE2 proxies」专页（How it actually works 板块，本地快照 <code>How-it-actually-works/how-deposits.md</code>）。</p>
+    <p><span class="tag k">✓ 已知</span> CREATE2 这个词你在合约地址页已经打过照面：它是以太坊的一种合约地址算法，能<strong>提前算出还没部署的合约的地址</strong>——所以“你的专属存款地址”可以在你第一次充值之前就存在，钱直接打进去也不丢。届时读 how-deposits 页时把“代理地址怎么部署、sweep 怎么不丢钱”这两问对上即可。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>4 · 读完后：learn 板块最后一页预告</h2>
+    <p>learn 板块还剩最后一页：<strong>Session keys（会话密钥）</strong>，也是短页（约 1.4K 字符）。它正好接住本页埋的伏笔：既然提现要主钱包签名，那<strong>交易</strong>呢？每开一仓都要掏一次主私钥？答案是一种“降级密钥”——把日常下单的签名权临时交给一把会话密钥，主私钥尽量离线。对照着记这页的分工：<strong>交易签名可以下放，提现签名始终攥在主钱包手里</strong>（至少本页的措辞是这样，下页验证）。读完它，learn 板块收官，下一站 How it actually works 板块。</p>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

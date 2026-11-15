@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Contract addresses — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+<style>
+  /* 本页原文主体是地址清单，给左栏列表补最小样式（范本 style 块原样保留，未改动） */
+  .original ul.addr-list { list-style: none; padding: 0; margin: 0 0 14px; }
+  .original ul.addr-list li {
+    padding: 9px 12px 9px 14px; margin: 0 0 8px; font-size: 15px;
+    border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  }
+  .original ul.addr-list code { font-size: 12.5px; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Contract addresses」（合约地址）</h1>
+  <div class="sub">papertrade 官方文档 · Developer reference 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/Developer-reference/dev-contract-addresses.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Contract addresses</h1>
+    <p class="doc-lead">Papertrade's contracts on HyperEVM mainnet (chain 999).
+    （Papertrade 部署在 HyperEVM 主网——链编号 999——上的合约。）</p>
+
+    <p>Each address links to HyperEVMScan. The Papertrade contracts are proxies; the addresses below are the ones to call.</p>
+    <p>【译】下面每个地址都链接到 HyperEVMScan（HyperEVM 链的区块浏览器）。Papertrade 的合约都是代理合约（proxy：对外地址固定，实际逻辑装在它指向的实现合约里）；你要调用的就是下面这些对外地址。</p>
+
+    <ul class="addr-list" id="o-protocol">
+      <li><strong>Exchange</strong>: balances, positions, settlement and the payout queue.<br>
+      <a href="https://hyperevmscan.io/address/0x6cd5661646289FB6E65EA5C032310fDEd797D0a2"><code>0x6cd5661646289FB6E65EA5C032310fDEd797D0a2</code></a></li>
+      <li><strong>BatchExecutor</strong>: submits batches of signed user intents to the Exchange.<br>
+      <a href="https://hyperevmscan.io/address/0x233Ff29b239abc1D7748605dA9b205C3e008626E"><code>0x233Ff29b239abc1D7748605dA9b205C3e008626E</code></a></li>
+      <li><strong>PriceOracle</strong>: reads Hyperliquid's BBO for execution prices.<br>
+      <a href="https://hyperevmscan.io/address/0xa9B4c7b7Ca5835652d81E25739c870D49F39cC2e"><code>0xa9B4c7b7Ca5835652d81E25739c870D49F39cC2e</code></a></li>
+      <li><strong>SessionKeyManager</strong>: registers, checks and revokes session keys.<br>
+      <a href="https://hyperevmscan.io/address/0x8326Eb8896e358717f10502Ec73CE8D28E37B108"><code>0x8326Eb8896e358717f10502Ec73CE8D28E37B108</code></a></li>
+      <li><strong>DepositProxyFactory</strong>: derives and deploys each user's deposit address.<br>
+      <a href="https://hyperevmscan.io/address/0x1629b7D46bef6E13FF754174FC9F32dEa309b38F"><code>0x1629b7D46bef6E13FF754174FC9F32dEa309b38F</code></a></li>
+      <li><strong>PaperToken</strong>: the PAPER token.<br>
+      <a href="https://hyperevmscan.io/address/0xe40f17915DAa230324030003A197cdAEf2261C0e"><code>0xe40f17915DAa230324030003A197cdAEf2261C0e</code></a></li>
+      <li><strong>PaperStaking</strong>: PAPER staking and USDC rewards.<br>
+      <a href="https://hyperevmscan.io/address/0xAAd6c7b0CC3014FC80FfEDAe0Ed7Ce5967b0F016"><code>0xAAd6c7b0CC3014FC80FfEDAe0Ed7Ce5967b0F016</code></a></li>
+      <li><strong>PaperTokenomics</strong>: the PAPER mint curve and staker LP excess.<br>
+      <a href="https://hyperevmscan.io/address/0x75174549dbBD44497D31a47E2E2D7406408d63D9"><code>0x75174549dbBD44497D31a47E2E2D7406408d63D9</code></a></li>
+    </ul>
+    <p>【译】Exchange（交易所）：余额、仓位、结算与赔付队列。BatchExecutor（批量执行器）：把一批批签好名的用户意图提交给 Exchange。PriceOracle（价格预言机）：读取 Hyperliquid 的盘口中间价 BBO，作为成交价。SessionKeyManager（会话密钥管理器）：注册、校验、吊销会话密钥。DepositProxyFactory（存款代理工厂）：为每个用户推算并部署专属存款地址。PaperToken：PAPER 代币本体。PaperStaking：PAPER 质押与 USDC 收益发放。PaperTokenomics：PAPER 的铸造曲线与质押者的 LP 溢出分配。</p>
+
+    <h2 id="o-collateral">Collateral and governance</h2>
+    <ul class="addr-list">
+      <li><strong>USDC</strong>: the collateral token, native Circle USDC on HyperEVM.<br>
+      <a href="https://hyperevmscan.io/address/0xb88339CB7199b77E23DB6E890353E22632Ba630f"><code>0xb88339CB7199b77E23DB6E890353E22632Ba630f</code></a></li>
+      <li><strong>Timelock</strong>: owns the contracts; every owner action waits 7 days here before it can run.<br>
+      <a href="https://hyperevmscan.io/address/0xB915Fa41e824D6aA31BB833Ee81220C0F2c8EA0F"><code>0xB915Fa41e824D6aA31BB833Ee81220C0F2c8EA0F</code></a></li>
+      <li><strong>Multisig</strong>: a 2-of-3 multisig that owns the Timelock; only it can schedule, execute or cancel an owner action.<br>
+      <a href="https://hyperevmscan.io/address/0x696292762fD5AC3677a45EdBe54EAECE4194d1F6"><code>0x696292762fD5AC3677a45EdBe54EAECE4194d1F6</code></a></li>
+    </ul>
+    <p>【译】USDC：抵押品代币，HyperEVM 上 Circle 官方原生的 USDC。Timelock（时间锁）：合约的拥有者；owner 的每个操作都要在这里先等 7 天才能执行。Multisig（多签）：一个 3 人里 2 人签名才生效的多签钱包，拥有 Timelock；只有它能安排、执行或取消 owner 操作。</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>这是一页纯通讯录：11 个地址、零机制论述。但对你恰恰有两层用场。第一，你研究总结里那句关键结论——<strong>“papertrade 的成交不在 HL 主网账本里，账本记在自己的合约里”</strong>——那个“自己的合约”就是这页列出的名单，其中 Exchange 就是账本本尊。第二，你以后想做的一切链上验证（影子盘对照、赔付队列还债抽查、PAPER 排放核对）都得从这些地址出发去区块浏览器里挖。</p>
+    <p>全页总览：8 个协议合约里，5 个的功能你在费率调研里已经见过（Exchange、PriceOracle、PaperToken、PaperStaking、PaperTokenomics），标 <span class="tag k">✓ 已知</span> 快速对号入座；3 个是调研没提的工具型合约（BatchExecutor、SessionKeyManager、DepositProxyFactory），标 <span class="tag n">★ 新细节</span> 讲清楚它们怎么改变你对“一笔交易是怎么发生的”的理解。治理三件套里，USDC 是已知，Timelock 的 7 天延迟和 2-of-3 多签是新细节——而且是你这页最值得带走的两条。</p>
+    <p>先说最重要的一件事：这页是<strong>唯一可信的地址来源</strong>。下面所有地址，只认官方文档 docs.papertrade.xyz 的这一页；搜索引擎置顶、TG 群、Discord 私信、冒充客服发的任何地址，一律先回到这页逐字符核对再碰。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-protocol">1 · 协议八合约：每个地址是干什么的</a><span class="jump">↑ 对应左栏地址清单</span></h2>
+    <p><span class="tag k">✓ 已知</span> <strong>Exchange</strong>（<code>0x6cd5…D0a2</code>）：整个赌场的主账本——余额、仓位、结算、赔付队列全在这一个合约里。你调研过的三层收费、<code>sideBucket</code> 排队赔付、清算没收，链上都发生在这个地址。它也是影子盘结论的物理落点：papertrade API 给的 txHash 在 HL 主网 909 万笔成交里零命中，因为成交记的是<strong>这个</strong> HyperEVM 合约的账，不是 Hyperliquid 主网的账。</p>
+    <p><span class="tag k">✓ 已知</span> <strong>PriceOracle</strong>（<code>0xa9B4…cC2e</code>）：你调研里“成交价 = HL 盘口中间价 BBO（best bid/offer，最优买/卖报价的中点）”的链上执行者。它负责把 Hyperliquid 主网的中间价读给 Exchange 用。你回测时按“无点差、无滑点、成交即中间价”建模，法律依据就是它。</p>
+    <p><span class="tag k">✓ 已知</span> <strong>PaperToken</strong>（<code>0xe40f…1C0e</code>）：PAPER 代币本体——LP 收费权分票，只能通过亏损铸造（LP 低于 $2M 时每 1 美元合格亏损铸 100 枚，之后渐近衰减），上线初期不可转账只能质押。</p>
+    <p><span class="tag k">✓ 已知</span> <strong>PaperStaking</strong>（<code>0xAAd6…F016</code>）：质押合约与 USDC 收益发放。收益双源你已复算过：全部已实现 PnL 的 1%（输赢都抽）+ LP 超过 $5M 质押上限后的溢出全分。</p>
+    <p><span class="tag k">✓ 已知</span> <strong>PaperTokenomics</strong>（<code>0x7517…63D9</code>）：铸造曲线与“staker LP 溢出”的计算合约，就是排放曲线和质押页那套数学的代码化身。合约命名把 Token / Staking / Tokenomics 拆成三个，说明这两页文档讲的规则不是营销话术，是有专门合约执行的——以后去 HyperEVMScan 核对铸造事件，来这个地址。</p>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>BatchExecutor</strong>（<code>0x233F…626E</code>）：把一批批“签好名的用户意图”批量提交给 Exchange。关键词是<strong>意图（intent）</strong>：你不是发一笔“给我按市价开多 BTC”的链上交易，而是签一个意图交给协议，由这个执行器合约攒成批、统一替你执行。这补上了一块拼图——<strong>为什么所有人都在同一个区块粒度的中间价成交、且没有自己的成交 tx</strong>：下单动作的用户签名是有的，但执行被打包归协议了。你的四个高手账户的“秒级入场规律”发生在提交意图的时刻，链上看不到执行层面的先后，只有结算结果。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>SessionKeyManager</strong>（<code>0x8326…B108</code>）：会话密钥（session key：你登录网页后，前端代你下单用的那把“临时钥匙”，不用每笔都解锁钱包签名）的注册、校验、吊销合约。这是网页交易平台的标配安全设计：钥匙权限有限、随时可吊销。对你的含义：想要“签名级”的原始行为数据，理论上要从这个合约的事件里找注册/吊销记录，但下单内容本身不在链上（见 BatchExecutor）。</p>
+    <p><span class="tag n">★ 新细节 ③</span> <strong>DepositProxyFactory</strong>（<code>0x1629…b38F</code>）：存款代理工厂——给每个用户“推算并部署”专属存款地址。你在平台上看到的入金地址不是你的钱包地址，而是工厂按你的账号算出来的一个独立合约地址，钱进这里再归集进协议。你若去核对某账户的 USDC 入金流水，认准这个工厂派生出来的地址，别跟用户钱包混淆。</p>
+    <p>防钓鱼三原则（这页唯一的“操作安全”内容，值得记）：</p>
+    <ul>
+      <li><strong>整串核对</strong>：假合约常仿造真地址的开头 6 位和结尾 4 位（钱包通讯录和浏览记录通常只显示首尾），所以“看着眼熟”毫无意义，必须整串比对，或干脆只用这页的超链接点过去。</li>
+      <li><strong>书签进场</strong>：把 docs.papertrade.xyz 和本页加入浏览器书签，永远从书签进官网，不从搜索结果进——假官网 + 假合约是 HyperEVM 生态最常见的组合拳。</li>
+      <li><strong>先查再签</strong>：任何要求你签名或转账的界面，先在 HyperEVMScan 上确认目标地址确实是本页清单里的合约（而不是某个长得像的个人钱包）。</li>
+    </ul>
+    <p>与区块浏览器对照的具体姿势：HyperEVMScan 就是这条链上的“Etherscan”（以太坊最常用的区块浏览器），界面和用法几乎一样，会看 Etherscan 就会看它。建议四步：① 每个地址点进去先看是不是<strong>合约</strong>（有代码）而非普通钱包；② 用 “Read as Proxy” 功能看 Exchange 这类代理背后真正的实现合约地址，确认没被换过；③ 看合约是否开源可验证（verified）——不开源的主合约是红旗；④ 盯 <strong>Events</strong>（事件流）：结算、赔付、PAPER 铸造都是公开事件，这是验证你调研结论（队列还债节奏、排放速度）最硬的原始数据。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-collateral">2 · Collateral and governance：钱是什么、谁管钥匙</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> <strong>USDC</strong>（<code>0xb883…630f</code>）：抵押品是 HyperEVM 上 Circle 官方原发（native：Circle 自己在这条链上发行的，不是第三方桥接跨过来的“仿品”）的 USDC。你全部回测按 USDC 计价、按 1 美元处理的假设成立；这也排除了“抵押品本身是桥接资产、有跨链托底风险”这一类担忧。</p>
+    <p><span class="tag n">★ 新细节 ④</span> <strong>Timelock</strong>（<code>0xB915…EA0F</code>）：7 天时间锁——协议的全部合约由它“拥有”，owner 要做的任何改动（改费率、改清算参数、升级合约）都得先在它这里排队，<strong>公开晾 7 天</strong>才能执行。这是给你的最大福利：任何危险变更都有 7 天预警期。你不需要信任官方的公告，只需要盯这个地址的排队记录——比任何社区传闻都快、都准。</p>
+    <p><span class="tag n">★ 新细节 ⑤</span> <strong>Multisig</strong>（<code>0x6962…d1F6</code>）：多签钱包（multisig：一把锁配多把钥匙，凑够规定数量才能开），这里是 3 把钥匙凑 2 把才能动。它拥有 Timelock，是唯一能安排、执行、取消 owner 操作的主体。意思是：改协议 = 3 人中至少 2 人同意 + 全网公开等 7 天。丢 1 把钥匙平台不会被劫持；作恶则需要串通 2 人且留下 7 天逃命窗口。对交易所来说这属于相当克制的权力配置——但要诚实地说一句：多签 + 时间锁管的是“协议规则”，管不住影子盘本身——订单流细节不透明这件事，链上治理再干净也改变不了。</p>
+    <p>这节和你影子盘研究的合读结论：papertrade 是“<strong>微观是影子，宏观是玻璃</strong>”。微观订单流（谁挂谁吃、限价单细节）链上没有，txHash 零命中已经证明拿不回来；但宏观资金流（每笔结算、每次赔付、每枚 PAPER 铸造、每个 owner 操作）全是上面这些合约的公开事件。以后想做长周期的平台行为验证（比如“赔付队列到底有没有按 FIFO 还债”“排放曲线跟文档一致吗”），路线就是：本页拿地址 → HyperEVMScan 拉 Events → 对你调研里的公式。这笔数据资产现在就躺在链上，随时可取。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>3 · 读完这页：本板块小结</h2>
+    <p>Developer reference 板块在快照里目前就收了这一页——这本身就是个信号：官方文档的“开发者”部分，核心就是这份地址清单，其余都靠区块浏览器和合约源码自己看。所以这页的读法是<strong>工具书</strong>：不用背，用的时候回来查。</p>
+    <p>带走的只有三样：① Exchange 是主账本，你的一切链上验证从它出发；② “意图批量执行 + 会话密钥 + 存款工厂”三个工具合约解释了交易是怎么发生的——用户签名意图，协议批量按 BBO 中间价成交，微观订单流天然不在链上；③ Timelock 的 7 天队列是免费的“危险变更预警器”，值得在 HyperEVMScan 上长期关注。至此“合约长什么样”看完，回到主线：下一轮按带读顺序继续读 How it actually works 板块的机制页。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

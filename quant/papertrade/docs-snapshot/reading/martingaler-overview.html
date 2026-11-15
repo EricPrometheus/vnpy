@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Martingaler LP Overview — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Martingaler LP · Overview」（LP 从零自举总纲）</h1>
+  <div class="sub">papertrade 官方文档 · Martingaler LP 板块（全板块唯一一页）· 带读第 4 轮 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/Martingaler-LP/martingaler-overview.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Overview</h1>
+    <p class="doc-lead">How Papertrade's LP bootstraps from zero with no upfront capital. A summary of the relevant parts of the Martin Galer whitepaper.
+    （Papertrade 的 LP 如何在没有任何先期资金的情况下从零自举起步。本页摘录 Martin Galer 白皮书中与平台直接相关的部分。）</p>
+
+    <h2 id="o-why-mechanism">Why this mechanism</h2>
+    <p>Papertrade's LP is built on the Martingaler mechanism, designed to launch an asynchronous speculation game with no upfront LP capital and no constraints on bet size. The full whitepaper walks through the theory; this page captures the parts directly relevant to Papertrade.</p>
+    <p>【译】Papertrade 的 LP 建立在 Martingaler 机制之上：它让一个<strong>异步投机游戏</strong>能在零 LP 本金、注单大小不设上限的条件下开张。完整理论在白皮书里；本页只摘与 Papertrade 直接相关的部分。</p>
+    <p>Traditional onchain speculation games (SatoshiDice, Bustabit, Etheroll, EtherCrash) all needed an LP pool seeded upfront. That meant either centralised capital (with all the trust and incentive design that entails) or token rewards that complicated the protocol's economics. EtherCrash famously had its LP drained by a bad actor; Rollbit-style platforms still face the same solvency anxiety from users.</p>
+    <p>【译】传统链上博彩（SatoshiDice、Bustabit、Etheroll、EtherCrash）都得先凑一笔 LP 本金垫底。这要么意味着中心化资金（连带全部信任与激励设计难题），要么靠代币补贴、把协议经济学搅复杂。EtherCrash 出过著名的 LP 被恶意者抽干事件；Rollbit 一类平台至今仍要面对用户的偿付能力焦虑。</p>
+    <p>The Martingaler mechanism removes both constraints (no initial LP, no bet-size cap) by replacing instant-payout LP economics with a payout queue.</p>
+    <p>【译】Martingaler 机制把「即时赔付的 LP 经济学」换成了「赔付队列」，两个约束（要初始 LP、要限注）同时消失。</p>
+
+    <h2 id="o-payout-queue">The payout queue</h2>
+    <p>Instead of holding an LP that pays winners on demand, the protocol routes every winning wager through a FIFO queue. The protocol can be temporarily insolvent on aggregate, but every winner gets paid in order as soon as solvency permits.</p>
+    <p>【译】协议不再养一个「随时照付」的 LP，而是把每一笔赢注都送进 FIFO 队列（先进先出：像排队，先来先服务）。协议整体上可以暂时资不抵债，但每个赢家都会按顺序、在一有偿付能力时就拿到钱。</p>
+    <p>Per-wager logic:（每笔注单的处理逻辑：）</p>
+    <ol type="1">
+      <li>A new wager is placed and wins.</li>
+    </ol>
+    <p>【译】1. 一笔新注下单并赢了。</p>
+    <ol type="1" start="2">
+      <li>If a queue already exists:
+        <ul>
+          <li>Add the wager to the back of the queue.</li>
+          <li>Evaluate whether the <em>front</em> of the queue can now be paid out (per the solvency ratio).</li>
+          <li>If yes, pay it out.</li>
+        </ul>
+      </li>
+    </ol>
+    <p>【译】2. 如果队列已存在：把这笔赢注排到队尾；再按偿付率（solvency ratio，判断队首能否兑付的标尺）评估队首现在能不能付；能就付掉。</p>
+    <ol type="1" start="3">
+      <li>If no queue exists:
+        <ul>
+          <li>Evaluate whether this wager can be paid out directly.</li>
+          <li>If yes, pay it. Otherwise, start a queue of length one with this wager.</li>
+        </ul>
+      </li>
+    </ol>
+    <p>【译】3. 如果没有队列：评估这笔赢注能否直接兑付；能就直接付；不能就用它开出一条长度为 1 的新队列。</p>
+
+    <figure style="margin:22px 0">
+      <img alt="Payout queue FIFO diagram" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNzIwIDI4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBheW91dCBxdWV1ZSBGSUZPIGRpYWdyYW0iIHN0eWxlPSJ3aWR0aDoxMDAlO2hlaWdodDphdXRvO2Rpc3BsYXk6YmxvY2s7YmFja2dyb3VuZDojRkFGNkVEO2JvcmRlcjoxcHggc29saWQgI0Q0Q0JCQTtib3JkZXItcmFkaXVzOjZweCI+CiAgICAgICAgICA8ZGVmcz4KICAgICAgICAgICAgPG1hcmtlciBpZD0iYXJNR2ciIHZpZXdib3g9IjAgMCAxMCAxMCIgcmVmeD0iOSIgcmVmeT0iNSIgbWFya2Vyd2lkdGg9IjYiIG1hcmtlcmhlaWdodD0iNiIgb3JpZW50PSJhdXRvIj48cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM1RjU2NEIiIC8+PC9tYXJrZXI+CiAgICAgICAgICAgIDxtYXJrZXIgaWQ9ImFyTUdnciIgdmlld2JveD0iMCAwIDEwIDEwIiByZWZ4PSI5IiByZWZ5PSI1IiBtYXJrZXJ3aWR0aD0iNiIgbWFya2VyaGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8iPjxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iIzJENUYzQSIgLz48L21hcmtlcj4KICAgICAgICAgIDwvZGVmcz4KICAgICAgICAgIDx0ZXh0IHg9IjM2MCIgeT0iMjgiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOEIyMDIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLjA0ZW0iPlBBWU9VVCBRVUVVRSAoRklGTyk8L3RleHQ+CgogICAgICAgICAgPHRleHQgeD0iMTQwIiB5PSI2MCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMyRDVGM0EiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnBhaWQgZmlyc3Q8L3RleHQ+CiAgICAgICAgICA8bGluZSB4MT0iMTQwIiB5MT0iNjgiIHgyPSIxNDAiIHkyPSIxMTMiIHN0cm9rZT0iIzJENUYzQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJNR2dyKSI+PC9saW5lPgoKICAgICAgICAgIDx0ZXh0IHg9IjYyMCIgeT0iNjAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5uZXcgd2FnZXJzIGFwcGVuZCBoZXJlPC90ZXh0PgogICAgICAgICAgPGxpbmUgeDE9IjYyMCIgeTE9IjY4IiB4Mj0iNjIwIiB5Mj0iMTEzIiBzdHJva2U9IiM1RjU2NEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2FyTUdnKSI+PC9saW5lPgoKICAgICAgICAgIDxyZWN0IHg9IjYwIiB5PSIxMjAiIHdpZHRoPSI2MDAiIGhlaWdodD0iODAiIHJ4PSI2IiBmaWxsPSJyZ2JhKDEzOSwzMiwzMiwwLjA2KSIgc3Ryb2tlPSIjOEIyMDIwIiBzdHJva2Utd2lkdGg9IjEuNSIgLz4KICAgICAgICAgIDx0ZXh0IHg9Ijc4IiB5PSIxMzgiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM5OThDNzYiIHRleHQtYW5jaG9yPSJzdGFydCI+4oaQIEZST05UPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iNjQyIiB5PSIxMzgiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM5OThDNzYiIHRleHQtYW5jaG9yPSJlbmQiPkJBQ0sg4oaSPC90ZXh0PgogICAgICAgICAgPGcgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxNZW5sbyxtb25vc3BhY2UiPgogICAgICAgICAgICA8cmVjdCB4PSIxMDAiIHk9IjE0NiIgd2lkdGg9IjgwIiBoZWlnaHQ9IjQ0IiByeD0iNCIgZmlsbD0iI0ZBRjZFRCIgc3Ryb2tlPSIjOEIyMDIwIiBzdHJva2Utd2lkdGg9IjEuNSIgLz4KICAgICAgICAgICAgPHRleHQgeD0iMTQwIiB5PSIxNjciIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMyQTI1MjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnfigoE8L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjE0MCIgeT0iMTgyIiBmb250LXNpemU9IjkiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnVzZXIgQTwvdGV4dD4KICAgICAgICAgICAgPHJlY3QgeD0iMTk1IiB5PSIxNDYiIHdpZHRoPSI4MCIgaGVpZ2h0PSI0NCIgcng9IjQiIGZpbGw9IiNGQUY2RUQiIHN0cm9rZT0iI0Q0Q0JCQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICAgICAgICAgIDx0ZXh0IHg9IjIzNSIgeT0iMTY3IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMkEyNTIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj534oKCPC90ZXh0PgogICAgICAgICAgICA8dGV4dCB4PSIyMzUiIHk9IjE4MiIgZm9udC1zaXplPSI5IiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj51c2VyIEI8L3RleHQ+CiAgICAgICAgICAgIDxyZWN0IHg9IjI5MCIgeT0iMTQ2IiB3aWR0aD0iODAiIGhlaWdodD0iNDQiIHJ4PSI0IiBmaWxsPSIjRkFGNkVEIiBzdHJva2U9IiNENENCQkEiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogICAgICAgICAgICA8dGV4dCB4PSIzMzAiIHk9IjE2NyIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzJBMjUyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+d+KCgzwvdGV4dD4KICAgICAgICAgICAgPHRleHQgeD0iMzMwIiB5PSIxODIiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+dXNlciBDPC90ZXh0PgogICAgICAgICAgICA8cmVjdCB4PSIzODUiIHk9IjE0NiIgd2lkdGg9IjgwIiBoZWlnaHQ9IjQ0IiByeD0iNCIgZmlsbD0iI0ZBRjZFRCIgc3Ryb2tlPSIjRDRDQkJBIiBzdHJva2Utd2lkdGg9IjEuNSIgLz4KICAgICAgICAgICAgPHRleHQgeD0iNDI1IiB5PSIxNjciIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMyQTI1MjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnfigoQ8L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjQyNSIgeT0iMTgyIiBmb250LXNpemU9IjkiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnVzZXIgRDwvdGV4dD4KICAgICAgICAgICAgPHJlY3QgeD0iNDgwIiB5PSIxNDYiIHdpZHRoPSI4MCIgaGVpZ2h0PSI0NCIgcng9IjQiIGZpbGw9IiNGQUY2RUQiIHN0cm9rZT0iI0Q0Q0JCQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICAgICAgICAgIDx0ZXh0IHg9IjUyMCIgeT0iMTY3IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMkEyNTIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj534oKFPC90ZXh0PgogICAgICAgICAgICA8dGV4dCB4PSI1MjAiIHk9IjE4MiIgZm9udC1zaXplPSI5IiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj51c2VyIEU8L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjU4NSIgeT0iMTcyIiBmb250LXNpemU9IjE0IiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7igKY8L3RleHQ+CiAgICAgICAgICA8L2c+CiAgICAgICAgICA8dGV4dCB4PSIzNjAiIHk9IjIyNiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1RjU2NEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkVhY2ggYm94IGlzIG9uZSB1bnBhaWQgd2lubmluZyB3YWdlci48L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSIzNjAiIHk9IjI0NiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1RjU2NEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkhhcnZlc3QgZmlyZXMgd2hlbmV2ZXIgdGhlIHByb3RvY29sIGNhbiBwYXkgdGhlIGZyb250LCBkcmFpbmluZyBwYXlvdXRzIGluIG9yZGVyLjwvdGV4dD4KICAgICAgICA8L3N2Zz4=" />
+      <figcaption>官方原图：赔付队列 FIFO 示意——每个盒子是一张未兑现的赢注白条（w₇₈ 用户 A 在队首最先兑付，新赢注 w₇₉…从队尾追加）；协议一能付队首就触发收割（Harvest），按顺序清偿。</figcaption>
+    </figure>
+
+    <p>The queue absorbs variance that an LP couldn't have absorbed on its own. Multiple front-of-queue payouts can fire per new wager when solvency allows. In Papertrade's deployed accounting, margin lost on positions opened from available balance becomes free LP cash (net of the 2% fee) while the queue is empty; while the queue is active it is earmarked in <code>sideBucket</code> and harvested into queued payouts instead of freeing LP cash ahead of them.</p>
+    <p>【译】队列吸收了 LP 单靠自己吸收不了的方差（结果波动）。只要偿付能力允许，一笔新注可以触发队首连续多次兑付。在 Papertrade 的实际记账里：队列空着时，用可用余额开的仓亏掉的保证金会成为自由 LP 现金（扣除 2% 费后）；队列活跃时，这笔钱被<strong>专款</strong>存入 <code>sideBucket</code>，经收割（harvest）流向排队赔付，而不会插到排队者前面先变成 LP 自由现金。</p>
+
+    <h2 id="o-token-emissions">Why token emissions help</h2>
+    <p>Token emissions let a positive-house-edge game present as <strong>+EV</strong> for the player by remunerating realised losses with a claim on future protocol value. Early participants, who carry the most variance risk, are rewarded most.</p>
+    <p>【译】代币排放让一个庄家占优的游戏在玩家账面上呈现 <strong>+EV（正期望值）</strong>：已实现的亏损会换来对「协议未来价值」的索取凭证。早期参与者承担的方差风险最大，所以拿的补偿也最多。</p>
+    <p>For Papertrade, this is implemented as the <a href="#/how/mint-curve">PAPER mint curve</a>: 100 tokens per dollar of loss mint basis while tracked LP is below $2M (the flat region, including underwater), then decaying asymptotically past that point. The flat-region rate is what makes early trading attractive even before the LP becomes solvent.</p>
+    <p>【译】Papertrade 把它实现为 PAPER 铸造曲线：当 tracked LP（记账口径的 LP）低于 $2M 时，每 1 美元合格亏损基数铸 100 枚 PAPER（平坦区，包括资不抵债的「水下」状态），过了这条线之后铸造率渐近衰减。正是平坦区的铸造率，让 LP 还没有偿付能力的起步期也足够吸引人。</p>
+
+    <h2 id="o-whitepaper">Whitepaper</h2>
+    <p>Full text: <a href="/martingaler-whitepaper.pdf" target="_blank" rel="noopener noreferrer">A Bootstrapping Mechanism for Sustainable Asynchronous Speculation Games of Chance</a> (Galer).</p>
+    <p>【译】白皮书全文：《一种让异步投机博彩可持续的自举机制》（Galer 著）。</p>
+    <p>The whitepaper also covers worked examples (a fair coin flip; a 3/4-chance-to-win-4/3 game with positive house edge), a yield-bearing-collateral variant, and a queue-redemption escape valve for stuck participants. Those are out of scope for Papertrade as deployed; this page summarises only the parts that map to the live system.</p>
+    <p>【译】白皮书还讲了三块 Papertrade 没有部署的内容：演算示例（公平硬币抛掷；一个「3/4 概率赢 4/3」的正庄家优势游戏）、生息抵押品变体、以及给困在队列里的人准备的「队列债权赎回」逃生阀。这些不在 Papertrade 实际部署范围内；本页只总结与线上系统对应的部分。</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>你的费率调研里，LP 的来历只有一句话：「LP 从 $0 自举（Martingaler Protocol），用户亏损充实 LP；LP 没钱赔时打白条进赔付队列（FIFO）」。这页就是那句话的<strong>出处页</strong>——Martingaler 板块全板块唯一一页，也是整个平台机制的「第零号图纸」：其他页讲的是这台机器怎么运转，这页讲的是<strong>这台机器凭什么不需要本钱就能开张</strong>。这是你此前完全没碰过的板块，下面从零讲起。</p>
+    <p>先回答最扎眼的问题——<strong>名字里的「马丁格尔」指什么</strong>。martingale（马丁格尔）是一种古老的赌法：每次输掉，下一注就翻倍，直到赢一次——赢的那次能把之前输的全收回来还多赚一手底注。它数学上必败（资金有限的人迟早遇上连输到加不动的那一手），却是赌场最「欢迎」玩家使用的策略。而这页给出了名字的另一半：导语写 <em>the Martin Galer whitepaper</em>，文末署名 (Galer)——<strong>Martingaler = 作者名 Martin Galer 与赌术词 martingale 的合体拼写</strong>，一眼的文字双关。</p>
+    <p>再深一层有个耐人寻味的呼应（以下是我方解读，文档没挑明）：马丁格尔玩家承诺「输了加倍」却资金有限，迟早爆仓；Martingaler 的 LP 承诺「赔不起就打白条、迟早全赔」，靠的也不是本金，而是后续现金流。传统赌场开张条件是「本钱够厚」，Martingaler 把「本钱」这个概念从开张条件里整个删掉了——旧赌法的死穴（无限加注的承诺），被翻转成了新协议的卖点（无限赔付的承诺）。</p>
+    <p>全页 ✓/★ 总览：</p>
+    <table>
+      <tr><th>小节</th><th>定性</th><th>一句话</th></tr>
+      <tr><td>Why this mechanism</td><td><span class="tag n">★ 全新</span></td><td>历史包袱（四家老赌场 + EtherCrash 事故）调研没写过</td></tr>
+      <tr><td>The payout queue</td><td><span class="tag k">✓ 骨架已知</span></td><td>FIFO 白条你已懂；但「一次清多张」「2% 费的精确位置」「sideBucket 的专款性质」是新细节</td></tr>
+      <tr><td>Why token emissions help</td><td><span class="tag k">✓ 已知</span></td><td>100 PAPER/$1 平坦区你调研过；「+EV 叙事」的机制逻辑是补课</td></tr>
+      <tr><td>Whitepaper</td><td><span class="tag n">★ 全新</span></td><td>白皮书三块未部署内容，别当成线上功能</td></tr>
+    </table>
+    <p>读的时候会和已带读的页互相指认（lp-queue、solvency-queue、mint-curve），末尾卡片给交叉索引。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-why-mechanism">1 · Why this mechanism（为什么需要这个机制）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> 整节历史背景你的调研都没写过。原文一口气点名四位链上博彩老前辈：SatoshiDice、Bustabit、Etheroll、EtherCrash（都是 2013–2017 年代以太坊上的元老级赌局）。它们有个共同点：<strong>开张前必须先募一笔 LP 本金垫在柜台里</strong>——类比：开赌场先押一箱现金在兑奖窗口，保证赢家随时能当场兑现。</p>
+    <p>凑这箱本钱只有两条老路，原文说两条都是坑：</p>
+    <ul>
+      <li><strong>中心化资金</strong>——钱是项目方自己的。信任问题跟着钱走：你凭什么相信柜台里真有钱、跑路时不会先被内部人搬空？</li>
+      <li><strong>代币补贴</strong>——用发币募资。经济模型立刻复杂化：代币持有者、赌客、庄家三方利益搅在一起，协议经济学难以自洽。</li>
+    </ul>
+    <p>然后是那桩著名事故：<strong>EtherCrash 的 LP 被一个 bad actor（恶意参与者）抽干</strong>。这正是「即时赔付 + 有池子」模式的软肋——池子越肥越是靶子，一个时机刁钻的大赢家单就能掏空柜台。Rollbit 一类平台至今仍被用户用「偿付能力焦虑」的眼神盯着（solvency anxiety：万一我赢大了，你付得出吗？）。</p>
+    <p>Martingaler 的解法就一句话（原文最后一段，值得背下来）：<strong>把「即时赔付」换成「赔付队列」，两个约束同时消失</strong>。这里值得展开推一下为什么队列能一石二鸟（我方推理）：「即时赔付」意味着任何时刻来一张任意大的赢家单都必须当场兑付——所以柜台必须先押够钱（<strong>要初始 LP</strong>），且必须限制单笔大小（<strong>要限注</strong>，否则一张大单能掏空柜台）。改成「按序赔付」后，「付不起」不再等于违约，只是排号——大赢家单不再威胁系统，而是变成队列里长一点的白条。两个约束是被同一次替换连带消灭的，这是这套设计真正聪明的地方。</p>
+    <p>顺带一个反直觉点：EtherCrash 那种「池子肥」的赌场怕大赢家；Martingaler 这种「随时资不抵债」的赌场反而没有肥靶可打——你想抽干它，发现它本来就「干」着，你的赢家单只是给自己领了张白条。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-payout-queue">2 · The payout queue（赔付队列）</a><span class="tag n">★ 本页核心增量区</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 骨架与你调研一致：赢家不再当场拿钱，而是进 FIFO（先进先出）队列领白条；协议<strong>整体上可以暂时资不抵债</strong>（temporarily insolvent on aggregate——注意这个词的分量：传统金融里「资不抵债」约等于破产清算，这里被设计成了一个可持续的常态状态），但每张白条按顺序、一有偿付能力就兑。</p>
+    <p>每笔注单的处理逻辑（三步，值得在脑子里跑一遍）：新注赢了 → <strong>有队列</strong>就排到队尾，顺便按偿付率看看队首能不能付，能就付掉；<strong>没队列</strong>就直接试着付，付不起就用这张赢注开出一条长度为 1 的新队列。注意第二分支的一个细节：<strong>排在队尾的这位，付账动作发生在「自己入场结算」的瞬间</strong>——你赢一注，系统先把你挂到队尾，再回头看前面的人能不能因为「市场里刚发生了新的结算」而拿到钱。每一笔结算既是新债，也是还债的机会。</p>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>一笔新注可触发队首连续多次兑付</strong>（<em>Multiple front-of-queue payouts can fire per new wager</em>）。一笔大输家的保证金进账，能一口气结掉队首好几张白条——不是「一进一出」的笨记账。预习：solvency-queue 页会看到协议 keeper 定期调 <code>harvest(32)</code>，一轮最多清 32 条，就是这个机制的具体实现。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>2% 费的精确位置</strong>：队列空着时，可用余额仓位亏掉的保证金「成为自由 LP 现金——<em>net of the 2% fee</em>（扣除 2% 费后）」。你的调研原话是「用户亏损充实 LP」，没提这一刀：<strong>充实 LP 的从来是净额，协议先切走 2%</strong>。做 LP 增长的精确复算时要记得这一步。</p>
+    <p><span class="tag n">★ 新细节 ③</span> <strong>sideBucket 的会计性质：earmarked（专款专用）</strong>。队列活跃时，输家的保证金不是先落进 LP 金库再分配，而是直接装进一个贴着「欠条还款专户」标签的信封（sideBucket，字面「侧桶」），收割时优先从这个信封出账，<strong>绝不插到排队者前面先变成自由现金</strong>。类比：兑奖窗口柜台没钱了，后来输家的钱不进金库，营业员直接把钱从「还款专户」信封里抽出来递给排队领奖的人——信封空了才轮得到金库。（solvency-queue 页的完整规则：harvest 先借记 sideBucket；队列清空且 sideBucket 仍有余，余款才释放回普通 LP 现金。）</p>
+    <p>「队列吸收方差」这句是本节的理论核心：单笔 LP 的<strong>偿付能力是存量问题</strong>（柜里现金就那么多，垫不起所有赢家同时兑付），队列把它改写成<strong>时间问题</strong>（债挂在账上排队，后续亏损这笔增量按序还债）。类比：彩票柜台今晚卖爆了，中奖总额超过柜里现金——不关门、不赖账，贴出告示「兑奖请按号码排队」，明天彩民继续买票，柜台按号付钱。它赌的不是「我有本金」，而是「赌局本身会持续产生现金流」。</p>
+    <p>落回你自己关心的<strong>仓位行为</strong>：你每一笔仓位的对手方都是这个池子，而池子的偿付状态决定两件事——<strong>你赢</strong>：拿到的是现金还是白条（白条余额就是后来 wins-losses 页说的「排队余额」，用它还能再开仓）；<strong>你亏</strong>：你的保证金是进金库（队列空时）还是进还款专户（队列活跃时）。LP 自举不是抽象故事，它直接改写每一笔结算的资金路径。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-payout-queue">3 · 中间那张 FIFO 队列图</a><span class="jump">↑ 图在 The payout queue 节内</span></h2>
+    <p>官方原图一图道尽队列的全部纪律，五个要素：</p>
+    <ul>
+      <li><strong>一排盒子</strong>：每个盒子是一张未兑现的赢注白条，从 w₇₈（用户 A）到 w₈₂（用户 E），末尾省略号表示队伍可以无限长；</li>
+      <li><strong>← FRONT / BACK →</strong>：左边是队首（最先兑付），右边是队尾（新赢注追加处）——纪律感全在这条线上，<strong>谁都不能插队</strong>；</li>
+      <li><strong>paid first</strong>（绿箭头，指向队首）：兑付永远从队首开始；</li>
+      <li><strong>new wagers append here</strong>（灰箭头，指向队尾）：新债只从队尾进；</li>
+      <li><strong>图底两行注脚</strong>：每个盒子 = 一张未付赢注；只要协议付得起队首，收割（Harvest）就会触发，按顺序清偿。</li>
+    </ul>
+    <p>这张图和你在 lp-queue 页看到的那张「LP HEALTHY vs LP LOW」双景图是一对：那张讲「什么时候进队列」（LP 垫不起才进），这张讲「进了队列之后怎么出来」（按序、有现金流就收）。两张合起来，白条的一生就闭环了。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-token-emissions">4 · Why token emissions help（发币为什么有用）</a><span class="tag k">✓ 数字已知 · 逻辑补课</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>先铺两个术语（本页第一次出现）：<strong>house edge（庄家优势）</strong>——游戏规则本身让庄家长期平均每局抽一点，比如轮盘上的 0 和 00；<strong>+EV（positive expected value，正期望值）</strong>——玩家长期玩下去平均是赚的。一个庄家占优的游戏，对玩家天生是 -EV；要让玩家觉得 +EV，缺的那块收益必须从别处补。这节讲的就是补的那块从哪来。</p>
+    <p>答案：<strong>把「对协议未来价值的索取权」当作亏损补贴发给输家</strong>（claim on future protocol value——一张写着你未来能分 Protocol 增长好处的凭证）。类比：赌场不退你输掉的钱，但按亏损额发你「赌场的分红权凭证」——输得越多凭证越多；赌场将来越赚钱，凭证越值钱。单看这一局你是输家，把凭证折算进去，整个账面被拉回 +EV。这就是标题里 <em>present as +EV</em>（「呈现为」正期望）措辞的诚实之处：发币不改变游戏本身的期望，只是往账上贴了一层未来收益的贴现。</p>
+    <p>第二句是本节的灵魂：<strong>早期参与者承担的方差风险最大，所以补偿给得最多</strong>。想想早期玩家面对的是什么：LP 从 $0 起步、白条队列最长、协议前途最不确定——他们拿的白条最可能长时间兑不了现，等于借钱给一个刚创业的赌场。风险定价的常识：风险越大，利率越高。<strong>平坦区铸造率（100 PAPER/$1）就是这笔「早期风险的高利率」</strong>——原文点破：正是这条平坦线，让 LP 还没有偿付能力的起步期也吸引人进场。</p>
+    <p><span class="tag k">✓ 已知</span> PAPER 铸造曲线的数字与你的调研完全一致：tracked LP &lt; $2M 时平坦区 100 PAPER/$1（含资不抵债的水下状态），之后渐近衰减。曲线的精确形状在 how-mint-curve.html。你调研里还有一条能和本页对上的：<strong>上线初 PAPER 不可转账、只能质押</strong>——放在本页语境里看就顺理成章了（解读）：起步期的 PAPER 本质是欠条性质的权益凭证，锁住转让等于锁住「把协议的未来折价卖掉」的捷径，逼持币者与协议长期绑定。</p>
+    <p>最后连成闭环：同一笔亏损有<strong>双轨去向</strong>——钱这条轨充实 LP（或还款专户），币这条轨铸 PAPER 给亏损者本人。而铸造率随 LP 水位自适应：LP 越穷铸得越快，系统最需要吸储的时候自动给出最高「利率」；LP 过 $2M 后衰减，早期红利关闭。亏损养池子、池子兑白条、白条兑现撑起 PAPER 的未来价值——三件事互为因果，这就是「自举」二字的完整含义。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-whitepaper">5 · Whitepaper（白皮书）</a><span class="tag n">★ 未部署内容清单</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>白皮书标题直译：《一种让异步投机博彩可持续的自举机制》（Galer 著）。这里的关键词是 <strong>asynchronous（异步）</strong>：传统赌局要求庄家和玩家同一时间同一张桌（同步）；「异步」意味着玩家各自在任意时刻下单，<strong>对手不是某个具体的人，而是「池子 + 队列」这套记账系统</strong>。你半夜三点开一仓，不需要另一个真人此刻在对面看盘——你的对手方是账本本身。这解释了为什么白皮书管它叫 speculation game（投机游戏）而不是 casino：它没有「桌子」，只有规则。</p>
+    <p><span class="tag n">★ 新细节</span> 白皮书还有三块内容，原文明确划了界：<em>out of scope for Papertrade as deployed</em>（不在 Papertrade 实际部署范围内）：</p>
+    <ul>
+      <li><strong>演算示例</strong>：公平硬币（无庄家优势的基线情形）+ 一个「3/4 概率赢 4/3」的正庄家优势游戏——白皮书用这两个 toy example 把队列的数学跑给你看；</li>
+      <li><strong>生息抵押品变体</strong>（yield-bearing collateral）：让押进来的资产本身带收益的机制版本；</li>
+      <li><strong>队列赎回逃生阀</strong>（queue-redemption escape valve）：给困在队列里的人一条提前退出通道，不用被白条锁死到天荒地老。</li>
+    </ul>
+    <p>这条边界标注其实是读协议文档最常见的坑：<strong>白皮书 ≠ 线上产品</strong>。白皮书里的机制设计意图往往远大于实际部署的部分，把没部署的内容当功能分析（比如假设 papertrade 有「排队债权折价赎回」），结论会整个歪掉。你后面如果去读那份 PDF，记得带着「哪些映射到线上系统」这张本页给的清单。</p>
+    <p>技术细节：白皮书 PDF 链接（<code>/martingaler-whitepaper.pdf</code>）指向原站 docs.papertrade.xyz，本地快照没有存这份 PDF，想深读需要去原站下载。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>6 · 读完这页：Martingaler 板块收束与指路</h2>
+    <p>本板块只有这一页，但机制细节散在你已带读/待带读的页面里，交叉索引：</p>
+    <table>
+      <tr><th>想深挖的点</th><th>去哪</th></tr>
+      <tr><td>白条的真实形态（真链上债务，<em>not a refund, not a haircut, just a delay</em>）</td><td>learn-lp-queue.html</td></tr>
+      <tr><td>你的本金永不排队（只有利润部分会进队列）</td><td>learn-lp-queue.html</td></tr>
+      <tr><td>三桶账本、harvest 批量清偿（32 条/批）、sideBucket 优先出账</td><td>how-solvency-queue.html</td></tr>
+      <tr><td>PAPER 铸造曲线的精确形状与衰减公式</td><td>how-mint-curve.html</td></tr>
+      <tr><td>用「排队余额」开仓的结算差异（两种身份对照表）</td><td>learn-wins-losses-对照阅读.html 卡 3</td></tr>
+    </table>
+    <p>全流程一张图（从 $0 到自举完成）：</p>
+    <div class="flow">t=0   LP = $0（无种子资金、无人能直接存款）
+  │  第一个用户开仓、亏了
+  ▼
+第一批自由 LP 现金（净额，扣 2% 费）★
+  │  某个大赢家单来了，LP 垫不起
+  ▼
+第一张白条进 FIFO 队列（赢家=排队余额持有者）
+  │  后续亏损持续进账
+  ▼
+队列活跃：亏损款进 sideBucket 专款信封 ★
+harvest 按队首顺序清偿（一次可清多张）★
+  │  tracked LP 突破 $2M
+  ▼
+PAPER 铸造率离开平坦区、渐近衰减
+（早期高利率关闭，自举完成）
+
+★ = 本页读出的新细节</div>
+    <p>一句话总结这页：老赌场是「先有本钱再开张」，Martingaler 是「先开张——赢家的钱打白条，输家的保证金按序赎白条，再给输家发点未来股份当利息」。<strong>庄家的本钱就是赌客自己，垫付能力就是排队秩序本身。</strong></p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Paper Emissions — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Paper Emissions」（PAPER 排放）</h1>
+  <div class="sub">papertrade 官方文档 · How it works 板块（原文路由 learn/paper-emissions）· 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-paper-emissions.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研第六节一致
+    <span class="badge new">★ 新细节</span>调研没展开、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+<h1>Paper Emissions</h1> <p class="doc-lead">Why PAPER exists, how you earn it, and why the rate is biggest at the start.（PAPER 为什么存在、你怎么赚到它、以及为什么铸造率在最初最高。）</p> <h2 id="o-fair">A fair launch by construction</h2> <p>PAPER starts at <strong>zero supply</strong>. No pre-mint, no team allocation, no VC allocation, no airdrop, no vesting. Every token that will ever exist has to be minted through the emissions curve described below, and the only people who can trigger a mint are the traders who close at a loss or get liquidated. The supply is purely community-owned by definition. At launch PAPER can't be transferred between wallets, only staked and unstaked.</p><p>【译】PAPER 从零供应起步：没有预挖、没有团队份额、没有 VC 份额、没有空投、没有解锁期。将来存在的每一枚代币，都必须经由下面这条排放曲线铸出；而唯一能触发铸造的人，是亏损平仓或被清算的交易者。因此供应在定义上就完全属于社区。上线初期 PAPER 不能在钱包间转账，只能质押与取消质押。</p> <h2 id="o-why-exists">Why PAPER exists</h2> <p>PAPER is the LP's fee-claim token. Staking it gives you a pro-rata share of the protocol's future revenue. There is no other path to LP exposure: minting PAPER is how the protocol bootstraps an LP without any upfront capital, by routing a token reward to the people who put money in (which, in this design, means the people who lose trades).</p><p>【译】PAPER 是 LP 的收费权代币：质押它，你就能按比例分享协议未来的收入。除此之外没有任何获得 LP 敞口的途径——铸造 PAPER 就是这套协议在零前期资金下“造出 LP”的方法：把代币奖励发给真正投钱进来的人（而在这个设计里，投钱进来的人就是亏钱的人）。</p> <h2 id="o-earn">How you earn it</h2> <p>PAPER mints to your account whenever you close a trade at a loss or get liquidated. Nothing else mints PAPER. The amount minted scales with your eligible realised loss basis: bigger losses mint more PAPER.</p><p>【译】只要你亏损平仓或被清算，PAPER 就会铸进你的账户；除此之外没有任何铸造来源。铸造量与你的“合格已实现亏损基数”成正比：亏得越多，铸得越多。</p> <h2 id="o-rate">When the rate is highest</h2> <p>The mint rate isn't fixed. It depends on where the LP is sitting:</p> <ul> <li>While tracked LP is below <strong>$2M</strong> (including any time it's underwater), the rate is a flat <strong>100 PAPER per $1 of eligible loss basis</strong>.</li> <li>Above $2M, the rate decays smoothly as the LP grows. The further the LP gets, the less PAPER each new dollar of loss mints.</li> </ul><p>【译】铸造率不是固定的，它取决于 LP 当前坐在曲线的哪个位置：tracked LP 低于 $2M 时（包括 LP 水下的所有时期），铸造率是平坦的——每 1 美元合格亏损基数铸 100 枚 PAPER；超过 $2M 后，铸造率随 LP 增长平滑衰减——LP 走得越远，每 1 美元新亏损能铸出的 PAPER 越少。</p> <p>Early traders earn materially more PAPER per dollar lost than late traders. By design: early activity carries the most variance risk and is rewarded the most.</p><p>【译】同样的亏损，早期交易者铸到的 PAPER 实质性多于晚期交易者。这是刻意设计：最早期的活动承担的方差风险最大，因此获得最多的奖励。</p> <figure style="margin:22px 0"> <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNzAwIDMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik1pbnQgcmF0ZSB2cyBMUCBiYWxhbmNlLCBzaW1wbGlmaWVkIiBzdHlsZT0id2lkdGg6MTAwJTtoZWlnaHQ6YXV0bztkaXNwbGF5OmJsb2NrO2JhY2tncm91bmQ6I0ZBRjZFRDtib3JkZXI6MXB4IHNvbGlkICNENENCQkE7Ym9yZGVyLXJhZGl1czo2cHgiPgogICAgICAgICAgPHJlY3QgeD0iODAiIHk9IjUwIiB3aWR0aD0iNTAiIGhlaWdodD0iMTcwIiBmaWxsPSJyZ2JhKDEzOSwzMiwzMiwwLjA2KSIgLz4KICAgICAgICAgIDxyZWN0IHg9IjEzMCIgeT0iNTAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIxNzAiIGZpbGw9InJnYmEoNDUsOTUsNTgsMC4wNikiIC8+CiAgICAgICAgICA8cmVjdCB4PSIyMDAiIHk9IjUwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjE3MCIgZmlsbD0icmdiYSgxMjIsOTgsNTMsMC4wNCkiIC8+CgogICAgICAgICAgPGxpbmUgeDE9IjgwIiB5MT0iMjIwIiB4Mj0iNjYwIiB5Mj0iMjIwIiBzdHJva2U9IiM3QTcwNjAiIHN0cm9rZS13aWR0aD0iMSI+PC9saW5lPgogICAgICAgICAgPGxpbmUgeDE9IjgwIiB5MT0iNTAiIHgyPSI4MCIgeTI9IjIyMCIgc3Ryb2tlPSIjN0E3MDYwIiBzdHJva2Utd2lkdGg9IjEiPjwvbGluZT4KCiAgICAgICAgICA8bGluZSB4MT0iMTMwIiB5MT0iNTAiIHgyPSIxMzAiIHkyPSIyMjAiIHN0cm9rZT0iIzhCMjAyMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIzIDMiPjwvbGluZT4KICAgICAgICAgIDx0ZXh0IHg9IjEzMCIgeT0iNDIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM4QjIwMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkxQID0gJDA8L3RleHQ+CgogICAgICAgICAgPGxpbmUgeDE9IjIwMCIgeTE9IjUwIiB4Mj0iMjAwIiB5Mj0iMjIwIiBzdHJva2U9IiM3QTYyMzUiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMyAzIj48L2xpbmU+CiAgICAgICAgICA8dGV4dCB4PSIyMDAiIHk9IjQyIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5IiBmaWxsPSIjN0E2MjM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4kMk08L3RleHQ+CgogICAgICAgICAgPHBhdGggZD0iTSA4MCA3MCBMIDIwMCA3MCBDIDI2MCA3MCwgMzYwIDE2NSwgNjYwIDE5OCIgc3Ryb2tlPSIjMkQ1RjNBIiBzdHJva2Utd2lkdGg9IjIuNSIgZmlsbD0ibm9uZSIgLz4KCiAgICAgICAgICA8dGV4dCB4PSIxNjUiIHk9IjkyIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzJENUYzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9IjYwMCI+MTAwIC8gJDwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjQzMCIgeT0iMTI1IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzdBNjIzNSIgZm9udC1zdHlsZT0iaXRhbGljIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5kZWNheXMgYXMgTFAgZ3Jvd3M8L3RleHQ+CgogICAgICAgICAgPHRleHQgeD0iMTA1IiB5PSIyNDQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjOEIyMDIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj51bmRlcndhdGVyPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMTY1IiB5PSIyNDQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMkQ1RjNBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5mbGF0PC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iNDMwIiB5PSIyNDQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E2MjM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj50YWlsIChMUCBncm93aW5nIOKGkik8L3RleHQ+CgogICAgICAgICAgPHRleHQgeD0iNzQiIHk9Ijc0IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9ImVuZCI+aGlnaGVzdDwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9Ijc0IiB5PSIyMDIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0iZW5kIj5sb3dlcjwvdGV4dD4KCiAgICAgICAgICA8dGV4dCB0cmFuc2Zvcm09InJvdGF0ZSgtOTAgMjYgMTM1KSIgeD0iMjYiIHk9IjEzNSIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM1RjU2NEIiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPm1pbnQgcmF0ZSAoUEFQRVIgcGVyICQxIGxvc3MgYmFzaXMpPC90ZXh0PgoKICAgICAgICAgIDx0ZXh0IHg9IjM3MCIgeT0iMjgyIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TWludCByYXRlIGlzIGhpZ2hlc3Qgd2hpbGUgdGhlIExQIGlzIHNtYWxsIG9yIHVuZGVyd2F0ZXIsIHRoZW4gZGVjYXlzIHNtb290aGx5IGFzIGl0IGdyb3dzLjwvdGV4dD4KICAgICAgICA8L3N2Zz4=" /> <figcaption>官方原图：PAPER 铸造率曲线——LP 水下段与平坦段（&lt;$2M）铸造率顶格 100 PAPER/$1，之后随 LP 增长平滑衰减；图底官方注脚：<em>Mint rate is highest while the LP is small or underwater, then decays smoothly as it grows.</em>（LP 小或水下时铸造率最高，随后随其增长平滑衰减。）</figcaption></figure>  <p>For the technical curve and exact formula see <a href="#/how/mint-curve">Mint curve</a>.</p><p>【译】技术曲线与精确公式见「Mint curve」（铸造曲线）页。</p> 
+
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>它是你 <code>papertrade-费率调研.md</code> 第六节「PAPER 代币」的官方原文出处：零供应公平启动、亏损/清算唯一铸造来源、LP &lt; $2M 平坦区 100 PAPER/$1、之后渐近衰减、上线初不可转账——调研里的每一条都能在这页找到原文，属于“对答案”页，✓ 已知的部分快速滑过。</p>
+    <p>真正的增量有两处：一是官方第一次把<strong>设计理由</strong>写出来（“公平是构造出来的”这个论证、“早期拿得多是因为早期风险大”这句风险定价），★ 新细节的部分停下来讲透；二是这页暴露了一个<strong>你研究里的口径盲点</strong>——四个账户的 PnL 从没算过 PAPER，第 5 张卡专讲。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-fair">1 · A fair launch by construction（公平是构造出来的）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 清单部分：零供应起步、无预挖、无团队/VC 份额、无空投、无 vesting（解锁期）、上线初只能质押（把币锁进协议换分红）不能转账——费率调研第六节逐条记录过，快过。</p>
+    <p><span class="tag n">★ 新细节</span> 标题里的 <strong>by construction</strong>（构造性）值得停一下。市面上的“公平启动”通常是<strong>承诺</strong>——“我们保证不偷跑”，信不信由你；这页说的是强得多的东西：<strong>公平是规则的数学推论</strong>。代币唯一的出生方式是“亏损平仓或被清算时铸造”，而会亏钱的只可能是普通交易者，所以“供应 100% 属于社区”不需要任何人守信——哪怕团队想给自己留份额，也<strong>不存在</strong>一条能铸出份额的路径。这和“LP 从 $0 自举、拒绝种子资金”是同一套哲学：不用信任去补，用规则去补。</p>
+    <p>顺带补上“初期禁止转账”的为什么：早期铸到的 PAPER 被锁死在“质押收分红”这一个用途上，转不走也卖不掉，早期玩家无法一铸出来就砸盘。等于官方替你保管看涨期权，直到平台先转起来。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-why-exists">2 · Why PAPER exists（PAPER 为什么存在）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 定性：PAPER 是 LP（liquidity pool，平台的“庄家资金池”，所有交易的对手方）的<strong>收费权分票</strong>——质押它就按持有比例分协议未来的收入（你调研里记过：质押者收益 = 交易费的一半 + LP 超 $5M 后的溢出，USDC 支付）。</p>
+    <p><span class="tag n">★ 新细节</span> 这段有两个原文首次明说的表述值得记：一是 <strong>"There is no other path to LP exposure"</strong>——想当“这台赌场的股东”，除了亏钱铸币<strong>没有第二扇门</strong>：不能买（不可转账）、不能挖、不能申请。二是括号里官方自己把话说破了：“把代币发给投钱进来的人（<em>在这个设计里，投钱的人就是亏钱的人</em>）”。你调研里“用户亏损充实 LP”是<strong>资金流</strong>视角，这页补的是<strong>所有权</strong>视角：输家不但提供了赌场的本金，还顺带拿到了赌场的分成凭证。</p>
+    <p>回照你的研究：这解释了为什么在这里“输”的体感和传统赌场不同——传统赌场输了就是纯输，这里输 = 给平台注资 + 换一份平台股份（虽然当期不值钱）。这种“亏损补偿”会系统性地改变亏家的留存和复注行为，属于微观结构里的行为参数，你的反推研究没有单独建模它。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-earn">3 · How you earn it（怎么赚）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 规则一句话：亏损平仓或被清算 → 铸 PAPER，别无他法；量随“合格已实现亏损基数”线性放大。</p>
+    <p><span class="tag n">★ 新细节</span> 两个容易读漏的词，都是从一个短语 <code>eligible realised loss basis</code> 里抠出来的：</p>
+    <ul>
+      <li><strong>realised（已实现）</strong>——只认<strong>落地</strong>的亏损，浮亏不铸。#7 的秒级止损、#9 的贴底清算，每笔落地亏损都在铸币；扛单扛回来的账户则把铸币时点一路推迟到爆仓。在平坦区（LP &lt; $2M）单位铸造率恒定（每亏 $1 铸 100 枚），“止损 50 次每次亏 $2”和“一次清算亏 $100”铸出总量一样——风格改变的不是效率，是<strong>兑现节奏</strong>。</li>
+      <li><strong>eligible（合格）</strong>——本页没定义哪些亏损“不合格”。wins-losses 页说过“每笔亏损结算时都计入 tracked LP，包括队列活跃期”，暗示绝大多数都算；但既然“合格”这个词存在，就有边界情形（口径应该在后面的 mint-curve 技术页）。读到时候回来核。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-rate">4 · When the rate is highest（铸造率何时最高——本页核心）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 曲线主干：LP &lt; $2M（含水下）→ 平坦区，每 $1 合格亏损铸 100 PAPER；超过 $2M → 随 LP 增长平滑衰减。你调研还记了衰减尺度参数 <code>tailDecayScaleUsd = $120M</code>。下方配图把三段画得很直白：<em>underwater</em>（水下，资不抵债）/ <em>flat</em>（平坦）/ <em>tail</em>（尾部）。</p>
+    <p><span class="tag n">★ 新细节</span> 官方第一次给出“为什么早期多拿”的理由：<strong>"early activity carries the most variance risk and is rewarded the most"</strong>（最早期的活动方差——结果的不确定性——最大，所以奖励最多）。展开说：平台刚上线时 LP 里没几个钱——你赢了可能领不到现金（进赔付队列打白条），铸到的 PAPER 又不能转账，赚的每一分都是纸面数字。这时候参与等于陪平台穿越冷启动期，承担的是“平台可能活不成”的全额不确定性；等平台成熟、风险落地，铸造率同步衰减。<strong>早期的额外 PAPER 本质是风险补贴，是发给时间轴最前端的人的工资</strong>——用金融的话说是一张看涨期权（赌平台将来值钱的凭证）：高铸造率 × 零当期价值 × 高不确定性，赌的是平台做大的那一份。</p>
+    <p>「为什么平台要在 LP 最穷的时候激励交易」——把整条因果链拉直：</p>
+    <div class="flow">LP 穷（&lt;$2M，甚至水下=资不抵债、老赢家白条未清）
+   ↓ 铸造率顶格：100 PAPER / $1 亏损
+亏家亏 $1 → USDC 全额进 LP，同时铸出 100 PAPER
+   ↓ PAPER = 未来平台收入的分成权（质押收 50% 交易费 + LP&gt;$5M 溢出）
+亏损被隐性打折：账面 -100%，实际换回一份“未来收入的分成凭证”
+   ↓ 亏的痛感被对冲 → 亏家更容易留下来继续玩
+亏损继续充实 LP → 池子爬回 $2M 上方 → 铸造率衰减 → 激励退坡
+   ↓
+平台成熟：激励从“补贴亏损”切换到“分成收入”</div>
+    <p>点破一层：这条曲线把<strong>“平台最缺钱的时刻”和“用户亏损的边际补偿最高”直接焊在一起</strong>——LP 水下（赔不起老赢家）时铸造率照样顶格，字面意思就是“平台越还不起钱，越要多发股份请你来送钱”。冷酷但自洽：LP 穷时最需要的就是新的亏损现金流，而 PAPER 恰好是一种<strong>不用付现金的补偿工具</strong>——它发的是未来收入的债权，不挤占当下本已枯竭的 USDC。对比一下就明白它的高明：常规激励是降费/返现，返现要从 LP 掏真金白银（穷池子掏不起）；PAPER 是印未来，印的只是记账数字。这是典型的<strong>反脆弱</strong>设计：越接近破产，对边际交易者的吸引力越大，自我修复的现金流越强。</p>
+    <p>但期权的另一面也要写清楚：这张凭证兑现的前提是平台活到分红可观的那天。PAPER 持有人拿的是费的一半，费来自交易，交易来自还有人玩——它是<strong>食物链末端的索取权</strong>，底层假设是“平台能持续有人亏钱”。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>5 · 口径盲点：你的研究把 PAPER 记成了零</h2>
+    <p>对照一下你的研究：复查 <code>quant/strategy_reverse/</code> 全部报告，“PAPER”一词<strong>零出现</strong>——四个研究对象（#3 NBS、#6 acc6、#7 acc7、#9 acc9）的逐笔 PnL、费率复算、回测判决，全部是纯 USDC 口径。而按这页的规则，他们四个全是高杠杆高频风格，止损/清算落地极频繁，<strong>每笔合格亏损都在铸 PAPER——四个账户都收到过 PAPER，研究里一分钱都没算</strong>。</p>
+    <p>当时的忽略本身是对的：PAPER 不可转账（无市价）、LP 水位下质押分红约等于零（费基小、无 $5M 溢出），当期价值 ≈ 0，剔除它让 PnL 干净可比。问题不在算不算，在于它是<strong>一个没有写出来的假设</strong>：你全部核心结论——“规律规则化全负”“只有 NBS 动量腿为正”——都隐含“PAPER 价值 = 0”这个前提，但它没被声明。将来若 PAPER 有市价（哪怕 0.001 USDC），四个账户的真实收益要整体上修，其中亏损大户（#9 七次清算、清算按<strong>全额</strong>损失铸币）上修最多；极端情形下，一个“USDC 口径亏损”的策略可能靠铸币补偿整体打平——结论的排序可能被这一个参数撬动。</p>
+    <p>低成本的补救：不必重跑研究，把四个账户的<strong>合格亏损总额</strong>从现有逐笔数据汇总出来（平坦区内 PAPER 铸量 ≈ 亏损总额 × 100），存一行“铸币量待估值”。等 PAPER 有了价格，一行乘法补算，不用回炉。这也是读协议文档的通用教训：<strong>“你计量了什么”和“协议实际发了什么”要两张清单对账</strong>——这页就是后一张清单。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>6 · 读完这页：配对页预告</h2>
+    <p>本页讲的是 PAPER 的<strong>发行侧</strong>（怎么铸出来、铸多快）；它的<strong>价值侧</strong>在配对页「Staking dividends」（质押分红：PAPER 靠什么变成钱——费的一半 + LP 超 $5M 的溢出）。建议接下来读那页，“一枚 PAPER 到底值多少”有了锚，再回看第 5 张卡的盲点会更有体感。原文尾注指向的 <code>#/how/mint-curve</code>（铸造曲线技术页，含精确公式）在 How it actually works 板块，快照目录 <code>How-it-works/</code> 下有对应 md——那是把“渐近衰减”补成精确形状的地方。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · $PAPER Overview — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「$PAPER Overview」（PAPER 代币总览）</h1>
+  <div class="sub">papertrade 官方文档 · $PAPER 板块第 1 页（共 2 页） · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/PAPER/paper-overview.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1 id="overview">Overview</h1>
+    <div class="doc-lead">$PAPER is Papertrade's native token. It captures a share of protocol revenue when staked and is minted to traders against losing closes and liquidations.</div>
+    <p>【译】$PAPER 是 Papertrade 的原生代币。质押它，就能按份额分走协议收入；它是铸给交易者的——每当你亏损平仓或被清算，就铸一批给你。</p>
+
+    <h2 id="o-what">What $PAPER is</h2>
+    <p>$PAPER is an ERC-20-style token with two roles. At launch it can't be transferred between wallets, but minting, staking, unstaking, and claims all work.</p>
+    <p>【译】$PAPER 是一种 ERC-20 风格的代币，身兼两个角色。上线之初，它不能在钱包之间转账；但铸造、质押、解押、领取这四件事全部正常工作。</p>
+    <ul>
+      <li><strong>Revenue share.</strong> Staked $PAPER earns a pro-rata share of half the protocol's trading fees, plus LP surplus above the staker reward cap, paid in USDC.
+        <p>【译】收入分成。质押中的 $PAPER 按持有比例，分走协议交易费的一半，外加 LP 池超过质押者奖励上限的溢出部分——全部以 USDC 支付。</p>
+      </li>
+      <li><strong>Loss-backed supply.</strong> $PAPER is minted to a trader when they realise an eligible loss (closing at a loss or being liquidated) as a consolation claim on future protocol value.
+        <p>【译】亏损背书的供应量。当你实现一笔“合格亏损”（亏损平仓，或被清算）时，$PAPER 铸给你——官方的定性是：一张对未来协议价值的安慰性索取权。</p>
+      </li>
+    </ul>
+
+    <h2 id="o-fair-launch">Fair launch</h2>
+    <p>$PAPER is a fair launch in the strictest sense. Supply starts at <strong>zero</strong>. No pre-mint, no team allocation, no VC allocation, no airdrop, no vesting schedule. Every token that will ever exist must be minted through the on-chain emissions curve, and the only people who can trigger a mint are traders who close at a loss or get liquidated. The supply is purely community-owned by definition: anyone who wants exposure has to participate.</p>
+    <p>【译】$PAPER 是最严格意义上的公平发射。供应从零起步：没有预挖、没有团队份额、没有 VC 份额、没有空投、没有解锁时间表。未来存在的每一枚代币，都必须经过链上排放曲线铸出，而唯一能触发铸造的人，是亏损平仓或被清算的交易者。所以“供应完全归社区”不是承诺，是定义使然：谁想要敞口，谁就必须亲自下场。</p>
+
+    <h2 id="o-supply">How supply grows</h2>
+    <p>Supply expands purely from trading activity. The <a href="https://docs.papertrade.xyz/#/how/mint-curve">mint curve</a> is front-loaded: while tracked LP is below the <strong>$2M flat threshold</strong> (including underwater), every $1 of eligible loss mint basis mints <strong>100 PAPER</strong>. Above that threshold, the rate decays asymptotically as cumulative LP gain grows.</p>
+    <p>【译】供应只从交易活动中生长。铸造曲线是前置加载的：当跟踪 LP（含资不抵债状态）低于 200 万美元的平坦阈值时，每 1 美元合格亏损铸造 100 枚 PAPER。越过阈值后，铸造率随累计 LP 增益的增长渐近衰减。</p>
+
+    <h2 id="o-stakers">What stakers earn</h2>
+    <p>Two revenue streams route to staked PAPER.</p>
+    <p>【译】两条收入管道通向质押中的 PAPER。</p>
+    <ul>
+      <li><strong>Fee share.</strong> Half of every 2% fee: the win fee out of a winning close's gain, and the LP-side fee carved from the LP's gain on losing closes and on liquidations of positions opened from available balance. The other half goes to the dev fee recipient. Fees are paid out only while the payout queue is empty and the LP can cover them.
+        <p>【译】费用分成。每笔 2% 费用的一半归质押者：盈利平仓时，从盈利者的收益里收那笔赢家费；亏损平仓时，以及清算“从可用余额开的仓位”时，从 LP 的收益里切出那笔 LP 侧费。另一半归开发费收款地址。费用只在赔付队列为空、且 LP 覆盖得住时才实际派发。</p>
+      </li>
+      <li><strong>LP excess sweep.</strong> Once tracked LP climbs above the <strong>$5M staker reward cap</strong>, every dollar of further LP gain past that point is fully distributable to stakers via the public <code>pushStakerFees()</code> call.
+        <p>【译】LP 溢出扫出。一旦跟踪 LP 爬过 500 万美元的质押者奖励上限，此后 LP 每多赚的 1 美元，都全额可供质押者分配——通过公开的 <code>pushStakerFees()</code> 调用。</p>
+      </li>
+    </ul>
+    <p>Both streams pay out as USDC, claimable through the staking flow with a wallet signature.</p>
+    <p>【译】两条管道都以 USDC 结算，在质押流程里用钱包签名即可领取。</p>
+
+    <h2 id="o-contracts">Contracts</h2>
+    <p>See <a href="https://docs.papertrade.xyz/#/dev/contract-addresses">Contract addresses</a> for the on-chain addresses of <code>PaperToken</code>, <code>PaperStaking</code>, and <code>PaperTokenomics</code>.</p>
+    <p>【译】三个合约 <code>PaperToken</code>、<code>PaperStaking</code>、<code>PaperTokenomics</code> 的链上地址，见「合约地址」页。</p>
+
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（对照你的费率调研与回测）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>这是 $PAPER 板块的开篇页，也是整份文档里你调研密度最高的一页——你的费率调研第五节（费用去向）、第六节（PAPER 经济模型）几乎逐条预写了这页的内容。通读下来，<strong>10 处与调研一致，只有 5 处真增量</strong>，而且全在表述层和合约交互层，不动摇你已建立的模型。</p>
+    <table>
+      <tr><th>小节</th><th>与调研的关系</th></tr>
+      <tr><td>What $PAPER is</td><td><span class="tag k">✓</span> 两角色、四功能 = 调研第六节浓缩；<span class="tag n">★</span> ERC-20-style 措辞、官方“安慰券”定性</td></tr>
+      <tr><td>Fair launch</td><td><span class="tag k">✓</span> 五零清单 = 调研 91 行原话；本节重点是讲透“为什么”</td></tr>
+      <tr><td>How supply grows</td><td><span class="tag k">✓</span> $2M 门槛 + 100 PAPER/$1 + 渐近衰减；<span class="tag n">★</span> 衰减驱动变量与门槛变量是两个量</td></tr>
+      <tr><td>What stakers earn</td><td><span class="tag k">✓</span> 双源、谁出钱、派发闸门 = 调研 84–87 行；<span class="tag n">★</span> 溢出靠公开 <code>pushStakerFees()</code> 主动推</td></tr>
+      <tr><td>Contracts</td><td><span class="tag n">★</span> 三个合约名首次出现</td></tr>
+    </table>
+    <p>一句话定位：这页是 PAPER 的“电梯演讲”，把铸造（第六节）和质押（第五节）各压成一段——细节都散在你已经读过的 how/ 板块里。它的新价值在于官方亲口给出的两个定性：<em>consolation claim</em>（安慰券）和 <em>fair launch in the strictest sense</em>（最严格意义的公平发射）。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-what">What $PAPER is —— 两个角色，一项被锁死的功能</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span>两角色定位就是你调研第六节的原样：收入分成（交易费一半 + $5M 溢出，USDC 结算）+ 亏损铸造（平仓亏或被清算，按合格亏损额铸）。官方导语一句话把两边都说完了。</p>
+    <p><span class="tag n">★ 新细节</span>“<strong>ERC-20-style</strong> token”这个措辞值得停一下。ERC-20 是以太坊上“同质化代币”的标准接口——转账、查余额、授权第三方代扣这一套函数签名。用“-style（风格）”而不是直接说 ERC-20，大概率因为 PAPER 部署在 HyperEVM + HyperCore 双层架构上（你调研确认过的平台机制），标准语义不完全适用——也可能暗示转账限制不是“暂停开关”而是合约层就没实现开放转账。留到 contract-addresses 页对着合约验证，不下结论。</p>
+    <p><span class="tag k">✓ 已知</span>上线初“不可转账”但 <strong>mint / stake / unstake / claim 四项全开</strong>——你调研 95 行写了“只能质押/取消质押”，87 行写了分红随时 claim，快照把四项凑成完整清单。翻译一下：早期 PAPER 是<strong>纯锁定凭证</strong>，能挣、能押、能领息，唯独不能卖、不能送、不能场外交易。</p>
+    <p><span class="tag n">★ 新细节</span>官方亲口给 PAPER 定性：“<strong>a consolation claim on future protocol value</strong>”——对协议未来价值的安慰性索取权。两半都重要：<em>consolation</em>（安慰）承认你拿到它只是因为亏了钱，它不是奖励、不是折扣券；<em>claim on future protocol value</em>（未来协议价值的索取权）说明它的价值锚不在自身，而在协议未来的费用流。串起你已知的 LP 自举机制：LP 从 $0 起步，早期每笔亏损都在真实充实 LP——LP 越穷，铸造越慷慨（见下节 $2M 平坦区），等于早期亏损者用真金白银换了一张“协议长大后费用池的看涨凭证”。<strong>官方自己承认这是亏损保险，不是福利。</strong></p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-fair-launch">Fair launch —— 五个“零”，各堵死一条庄家路</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span>五零清单与你调研 91 行逐字对应：零供应起步、无预挖、无团队/VC 份额、无空投、无 vesting。这页的增量不在事实而在<strong>把五个零当成五条独立防线来读</strong>——每个零堵的不是同一个漏洞：</p>
+    <table>
+      <tr><th>零</th><th>堵死哪条路</th><th>没有它会怎样</th></tr>
+      <tr><td>no pre-mint（零预挖）</td><td>部署者自留</td><td>部署合约的人在创始区块给自己铸一笔，上线即坐庄</td></tr>
+      <tr><td>no team allocation（零团队份额）</td><td>项目方砸盘</td><td>“团队锁仓到期抛售”这个币圈经典尾部风险，直接不存在</td></tr>
+      <tr><td>no VC allocation（零 VC）</td><td>低价筹码收割</td><td>机构以几分之一价格进场，解锁后在二级市场对散户出货</td></tr>
+      <tr><td>no airdrop（零空投）</td><td>女巫撸毛</td><td>批量小号刷交互领币，上线即砸——想拿 PAPER 没有第二条路，必须真亏出来</td></tr>
+      <tr><td>no vesting（零解锁时间表）</td><td>未来抛压预期</td><td>别的项目讲公平是“我们的解锁曲线很公平”，这里压根没有“解锁”这个概念——因为没有任何人持有待解锁的筹码</td></tr>
+    </table>
+    <p><span class="tag k">✓ 已知</span>结尾那句推论值得记：“supply is purely community-owned <strong>by definition</strong>”——供应归社区不是治理承诺（可被投票推翻的那种），是数学必然：铸造入口只有一个（亏损），入口之外无出口（上线初锁转账），所以早期每一枚 PAPER 都对应一笔链上可查的真实亏损。想持有它，要么自己亏，要么等转账开放后从亏损者手里买。</p>
+    <p>顺带想一层“项目方图什么”：dev 的收入是每笔 2% 费用的另一半（调研 84 行，owner 可设置的 dev fee recipient），现金流来自交易量而非卖币——fair launch 对项目方是零成本还白送“绝对公平”的叙事。当然也要记住你调研 112 行那条风险：参数可改、合约可升级，当前口径都非硬承诺，“零”字清单同样写在可升级合约上。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-supply">How supply grows —— 铸造数学的预告片</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span>核心参数全部对上你调研 92–94 行：tracked LP 低于 <strong>$2M 平坦阈值</strong>（<strong>含水下</strong>，即 LP 资不抵债、欠着赔付白条的状态也算“低于 $2M”）时，每 1 美元合格亏损铸 <strong>100 PAPER</strong>；越过 $2M 后渐近衰减，你调研里还多记了一个快照没给的参数 <code>tailDecayScaleUsd = $120M</code>。完整曲线公式在 how/mint-curve 页（同系列对照阅读会展开数学，reading 目录里已备好生成脚本）。</p>
+    <p>平坦区为什么定 100:1 这么高？看 LP 自举的时间线就懂：LP 从 $0 起步，冷启动期的每 1 美元亏损不是“亏给了交易所”，而是直接变成了 LP 本体（ Martingaler 协议的机制）。LP 最穷、最需要钱的阶段，铸造率给到最满——补偿力度与“亏损对 LP 的边际贡献”同向。等 LP 厚了，每 1 美元亏损对 LP 只是九牛一毛，铸造率随之衰减。100 PAPER 本身价值多少，早期无人能定价——它的价值兑现在未来费用流的分享权上，这是上一节“future protocol value”的数学面。</p>
+    <p><span class="tag n">★ 新细节</span>原文埋了一个你调研没记的精微区分：<strong>门槛变量和衰减变量是两个不同的量</strong>。门槛看 “tracked LP”（当前净值，会因赔付、白条减少甚至转负），衰减却看 “<strong>cumulative LP gain</strong>”（累计增益——历史净赚的总和，只增不减）。这个区分的实际含义：LP 可以亏回水下（门槛重新落入平坦区），但累计增益不会缩水，所以<strong>铸造率不会因 LP 回撤而回弹</strong>。“亏损越狠铸得越多”只在门槛维度成立，不在衰减维度成立。等 mint-curve 页给出精确公式时，回来验证“门槛 = tracked LP、衰减 = cumulative gain”这个读法。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-stakers">What stakers earn —— 两条管道、三道闸门</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span>双源收益逐条对上调研 84–86 行：每笔 2% 费用五五分（50% 质押者 + 50% dev fee recipient）；tracked LP 过 <strong>$5M staker reward cap</strong> 后的增量全部可分给质押者。你甚至比快照多一处细节：调研 76 行记了“用<strong>排队余额</strong>开的仓位被清算不收清算费”，快照只写了正向限定（available balance 开的仓才收）。</p>
+    <p><span class="tag k">✓ 已知</span>“谁出钱”的三条管道调研同样全覆盖：赢家费从盈利者折减后的收益里收（只作用于盈利平仓）；亏损平仓时从 LP 收益里切 LP 侧费；清算费从没收的保证金里收。输家从头到尾不付任何附加费——他只赔 PnL，还倒拿 PAPER。费用流向图：</p>
+    <div class="flow">盈利平仓 → 赢家收益 −2% ──┐
+亏损平仓 → LP 收益   −2% ──┼─→ 50% stakers + 50% dev
+清算(可用余额仓) → 保证金 −2% ──┘
+清算(排队余额仓) → 豁免，不收费</div>
+    <p><span class="tag k">✓ 已知</span>派发的三道闸门（调研 70/85 行）：赔付队列为空、LP 自由现金覆盖得住，费用才实际落账；队列活跃时豁免，盈利者的排队债权在平仓瞬间就已扣掉这份费——只是分配延后，<strong>费用永远从你的应得里拿走，不因排队而免单</strong>。</p>
+    <p><span class="tag n">★ 新细节</span>溢出的分发机制：不是自动到账，而是靠公开函数 <code>pushStakerFees()</code> 主动“推”，<strong>任何链上账户都能调用</strong>（调用者自付 gas）。这是典型的拉取式结算：协议不设定时器，把“何时结算”交给市场——LP 溢出累积得够多时，自然有套利者或机器人为了不放过这笔链上可见的钱来代跑。对你的含义：<strong>溢出收益存在时滞</strong>，从“LP 过了 $5M”到“钱实际进了分红账本”之间隔着有人愿意付 gas 调用的时间，实际年化要看链上机器人的勤快程度。</p>
+    <p><span class="tag k">✓ 已知</span>结算货币 USDC、质押流程内签名领取，对应调研 87 行“无锁定、无冷却、无 vesting、claim 无手续费”。把整页串起来看：质押者的收益画像不是固定票息，而是“LP 健康度的看涨头寸”——LP 赔付力强，费用流连续；LP 打白条，stakers 一起断粮；LP 长过 $5M，增量全归你。机制在激励所有 PAPER 持有者关心同一件事：LP 做大。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-contracts">Contracts —— 三个合约，一个分工预告</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span>三个合约名首次出现：<code>PaperToken</code>（代币本体：铸造、转账限制）、<code>PaperStaking</code>（质押、解押、分红领取）、<code>PaperTokenomics</code>（从命名看，大概率承载铸造曲线与费用分账逻辑——五五分账、$5M cap、<code>pushStakerFees()</code> 应该都在这里；具体分工到 contract-addresses 页对合约验证，不提前下结论）。</p>
+    <p>这一节本身只是路标，零信息量，快速通过。真正值得记的是命名透露的架构观：<strong>代币、质押、经济模型是三个独立合约</strong>——意味着升级与授权边界可以分开划，也意味着你以后在区块浏览器上查任何一笔 PAPER 流水，都要先分清它发生在哪一层。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>读完后 · $PAPER 板块小结与下一页</h2>
+    <p><strong>本页一句话</strong>：PAPER 把亏损变成对协议未来的看涨凭证，把费用流变成质押者的粮票；五零 fair launch + 锁转账 + 唯一铸造入口，三者咬合，让“早期持有者 = 真实亏损者”成为定义而非承诺。</p>
+    <p><strong>对照 emissions 数学</strong>（本页任务的留口）：快照只给了 $2M / 100 PAPER / 渐近衰减三个词，你调研多出的 <code>tailDecayScaleUsd=$120M</code> 和这次读出的“门槛看 tracked LP、衰减看 cumulative gain”都要在 how/mint-curve 页拿公式验证。曲线的形状（平坦区多宽、尾部多平）直接决定“早期亏损者相对晚期亏损者的补偿倍数”——这是评估 PAPER 值不值得“为拿币而亏”的核心变量。</p>
+    <p><strong>下一页：$PAPER Staking</strong>（板块第 2 页）——讲 stake/unstake/claim 的操作细节与分红账本。你调研 87 行的“无锁定、无冷却、无 vesting、claim 无手续费”会逐条对上，重点看它有没有本次没暴露的新约束（比如分红快照粒度、领取的 gas 成本由谁担）。</p>
+    <p><strong>和你回测的一个接口</strong>：你唯一可机械化的 NBS 纯动量腿（200x、总财富 3.27x、145 笔仅 1 清算）若搬到 papertrade 实盘，每笔亏损平仓都会按合格亏损额掉 PAPER，清算同样按全额损失铸——200 倍杠杆下亏损是常态，PAPER 返还是会持续累积的。只是记住：上线初锁转账，这些币在可转让之前只是账面凭证，别把它计进回测收益。</p>
+  </div>
+
+</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Solvency &amp; queue — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Solvency &amp; queue」（偿付状态与赔付队列）</h1>
+  <div class="sub">papertrade 官方文档 · How it actually works 第 4 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-solvency-queue.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+<h1 id="solvency--queue">Solvency &amp; queue</h1>
+<p class="doc-lead">Papertrade's LP can be temporarily insolvent. A FIFO payout queue and a parked-funds side bucket guarantee winners eventually get paid, in order, while keeping the protocol from blocking new trades.（Papertrade 的 LP 会处于“暂时资不抵债”状态：一个 FIFO 赔付队列，加一个把专款封存起来的 sideBucket，保证赢家最终按先来后到拿到钱，同时协议不会因此卡死新交易。）</p>
+<h2 id="o-model">The model</h2>
+<p>Conceptually, Papertrade has three separate accounting buckets:</p><p>【译】概念上，Papertrade 有三个相互独立的记账桶：</p>
+<ul>
+<li><strong>LP cash</strong>: the part of the Exchange's
+<code>treasury</code> that isn't owed to anyone else.
+<code>treasury</code> is all the USDC the Exchange holds; subtract
+users' available balances, margin locked in open positions, and accrued
+fees, and what remains is free LP cash. Cannot go negative.<p>【译】LP 现金：金库 treasury 中不欠任何人的那部分。treasury 是交易所持有的全部 USDC；减去用户可用余额、未平仓锁定的保证金和应计费用，剩下的就是自由 LP 现金。不可为负。</p></li>
+<li><strong><code>sideBucket</code></strong>: loss proceeds parked while
+the queue is non-empty, earmarked inside that cash. Drained first by
+harvest into queue payouts.<p>【译】sideBucket：队列非空期间“就地封存”的亏损收益，是这笔现金内部的专款标记；harvest 还债时第一个动它。</p></li>
+<li><strong>Payout queue</strong>: a FIFO of unpaid winning closes. Each
+entry: <code>(user, amount)</code>.<p>【译】赔付队列：未支付的盈利平仓组成的 FIFO（先来先服务）队列，每个条目是 (user, amount)。</p></li>
+</ul>
+<p>This is the <a href="../Martingaler-LP/martingaler-overview.md">Martingaler
+mechanism</a>: instead of holding pre-funded LP that pays winners on
+demand, the protocol queues winners when reserves are short, and clears
+them as future losses replenish the LP.</p><p>【译】这就是 Martingaler 机制：协议不预筹一个“随叫随付”的 LP，而是在储备不足时让赢家排队，用未来的亏损持续回填、逐步清偿。</p>
+<p><strong>What enters the queue and what doesn't.</strong> The queue
+holds <em>only what the LP owes on a close but cannot pay from its
+available budget at close time</em>: profit after the win fee on a
+USD-funded close, or the surviving claim on a debt-funded close. Several
+things explicitly stay out:</p><p>【译】入队的只有“平仓时 LP 应付但付不起”的部分：USD 仓是扣完 2% 赢家费后的利润，债务仓是存续债权。以下几样明确不入队：</p>
+<ul>
+<li><strong>Margin / collateral</strong> on a USD-funded close —
+returned to <code>balances[user]</code> immediately via
+<code>marginCredit</code> (see <code>QueueLib.settle</code>:
+<code>marginOut = size256</code>). The user can withdraw or reuse it
+without waiting on the queue.<p>【译】USD 仓的保证金/抵押品——经 marginCredit 立即退回 balances[user]（见 QueueLib.settle: marginOut = size256），用户可立即提走或复用，不等队列。</p></li>
+<li><strong>Fees ahead of queued winners</strong> — never paid. Every
+winner pays the 2% win fee, but it reaches stakers and the dev only when
+the queue is empty and the LP can fund it as well; otherwise it isn't
+paid out, and the winner's queued claim is that much smaller. Loss and
+liquidation fees are waived while the queue is non-empty.<p>【译】排在队前的赢家应得的费用——永不支付。每个赢家都缴 2% 赢家费，但只有队列清空且 LP 现金也宽裕时，它才真正发到质押者和 dev 手里；否则不发放，赢家的排队债权是扣费后的净额。队列非空期间，亏损费和清算费一律豁免。</p></li>
+<li><strong>USD-funded losses while queue non-empty</strong> — earmarked
+in <code>sideBucket</code> instead of becoming free LP cash. They still
+credit tracked LP in full when they settle; harvest uses available
+queue-backing cash and debits <code>sideBucket</code> first.<p>【译】队列非空期间的 USD 亏损——封存进 sideBucket，而不是变成自由 LP 现金。结算时它们仍全额计入 tracked LP；harvest 用可用的备付现金付款，并优先扣减 sideBucket。</p></li>
+</ul>
+<figure style="margin:22px 0">
+<img
+alt="Three-bucket model diagram（三桶模型：LP cash / sideBucket / payout queue）" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNzYwIDQ0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlRocmVlLWJ1Y2tldCBtb2RlbCBkaWFncmFtIiBzdHlsZT0id2lkdGg6MTAwJTtoZWlnaHQ6YXV0bztkaXNwbGF5OmJsb2NrO2JhY2tncm91bmQ6I0ZBRjZFRDtib3JkZXI6MXB4IHNvbGlkICNENENCQkE7Ym9yZGVyLXJhZGl1czo2cHgiPgogICAgICAgICAgPGRlZnM+CiAgICAgICAgICAgIDxtYXJrZXIgaWQ9ImFyU1FnIiB2aWV3Ym94PSIwIDAgMTAgMTAiIHJlZng9IjkiIHJlZnk9IjUiIG1hcmtlcndpZHRoPSI2IiBtYXJrZXJoZWlnaHQ9IjYiIG9yaWVudD0iYXV0byI+PHBhdGggZD0iTSAwIDAgTCAxMCA1IEwgMCAxMCB6IiBmaWxsPSIjNUY1NjRCIiAvPjwvbWFya2VyPgogICAgICAgICAgICA8bWFya2VyIGlkPSJhclNRYnIiIHZpZXdib3g9IjAgMCAxMCAxMCIgcmVmeD0iOSIgcmVmeT0iNSIgbWFya2Vyd2lkdGg9IjYiIG1hcmtlcmhlaWdodD0iNiIgb3JpZW50PSJhdXRvIj48cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM3QTYyMzUiIC8+PC9tYXJrZXI+CiAgICAgICAgICA8L2RlZnM+CiAgICAgICAgICA8dGV4dCB4PSIxODAiIHk9IjM0IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9Ii4wNGVtIj5VU0QtRlVOREVEIExPU1MgLyBMSVFVSURBVElPTjwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjU4MCIgeT0iMzQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLjA0ZW0iPldJTk5JTkcgQ0xPU0U8L3RleHQ+CiAgICAgICAgICA8bGluZSB4MT0iMTgwIiB5MT0iNDQiIHgyPSIxODAiIHkyPSI3NCIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNhclNRZykiPjwvbGluZT4KICAgICAgICAgIDxsaW5lIHgxPSI1ODAiIHkxPSI0NCIgeDI9IjU4MCIgeTI9Ijc0IiBzdHJva2U9IiM1RjU2NEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2FyU1FnKSI+PC9saW5lPgogICAgICAgICAgPHRleHQgeD0iMTgwIiB5PSIxMDAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5pZiBxdWV1ZSBlbXB0eTwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjU4MCIgeT0iMTAwIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+aWYgcXVldWUgZW1wdHkgQU5EIHNvbHZlbnQ8L3RleHQ+CiAgICAgICAgICA8cGF0aCBkPSJNIDE4MCAxMTAgUSAxODAgMTMwIDEwMCAxNjUiIHN0cm9rZT0iIzVGNTY0QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjYXJTUWcpIiAvPgogICAgICAgICAgPHBhdGggZD0iTSAxODAgMTEwIFEgMTgwIDEzMCAzMjAgMTY1IiBzdHJva2U9IiM1RjU2NEIiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2FyU1FnKSIgLz4KICAgICAgICAgIDxwYXRoIGQ9Ik0gNTgwIDExMCBRIDU4MCAxMzAgNDYwIDE2NSIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIgbWFya2VyLWVuZD0idXJsKCNhclNRZykiIC8+CiAgICAgICAgICA8cGF0aCBkPSJNIDU4MCAxMTAgUSA1ODAgMTMwIDY2MCAxNjUiIHN0cm9rZT0iIzVGNTY0QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjYXJTUWcpIiAvPgogICAgICAgICAgPHRleHQgeD0iMTE1IiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj55ZXM8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSIyNDUiIHk9IjE0MCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPm5vPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iNTAwIiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj55ZXM8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSI2NDAiIHk9IjE0MCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPm5vPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iMjAiIHk9IjE3MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxMDAiIHJ4PSI2IiBmaWxsPSJyZ2JhKDQ1LDk1LDU4LDAuMDgpIiBzdHJva2U9IiMyRDVGM0EiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogICAgICAgICAgPHRleHQgeD0iMTAwIiB5PSIyMDAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMkQ1RjNBIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5MUCBjYXNoPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMTAwIiB5PSIyMjIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5mcmVlIHRyZWFzdXJ5PC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMTAwIiB5PSIyNDgiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPmNhbm5vdCBnbyBuZWdhdGl2ZTwvdGV4dD4KICAgICAgICAgIDxyZWN0IHg9IjI0MCIgeT0iMTcwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgcng9IjYiIGZpbGw9InJnYmEoMTIyLDk4LDUzLDAuMDgpIiBzdHJva2U9IiM3QTYyMzUiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogICAgICAgICAgPHRleHQgeD0iMzIwIiB5PSIyMDAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjN0E2MjM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5zaWRlQnVja2V0PC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMzIwIiB5PSIyMjIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5wYXJrZWQgbG9zcyBwcm9jZWVkczwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjMyMCIgeT0iMjQ4IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zdHlsZT0iaXRhbGljIj5kcmFpbmVkIGJ5IGhhcnZlc3Q8L3RleHQ+CiAgICAgICAgICA8cmVjdCB4PSI0MDAiIHk9IjE3MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxMDAiIHJ4PSI2IiBmaWxsPSJub25lIiBzdHJva2U9IiM3QTcwNjAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNCAzIiAvPgogICAgICAgICAgPHRleHQgeD0iNDgwIiB5PSIyMDUiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5wYXkgdXNlciBkaXJlY3Q8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSI0ODAiIHk9IjIyNiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc3R5bGU9Iml0YWxpYyI+ZGViaXRzIExQIGNhc2g8L3RleHQ+CiAgICAgICAgICA8cmVjdCB4PSI1ODAiIHk9IjE3MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxMDAiIHJ4PSI2IiBmaWxsPSJyZ2JhKDEzOSwzMiwzMiwwLjA4KSIgc3Ryb2tlPSIjOEIyMDIwIiBzdHJva2Utd2lkdGg9IjEuNSIgLz4KICAgICAgICAgIDx0ZXh0IHg9IjY2MCIgeT0iMjAwIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzhCMjAyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+cGF5b3V0IHF1ZXVlPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iNjYwIiB5PSIyMjIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5GSUZPIG9mIHVucGFpZCB3aW5zPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iNjYwIiB5PSIyNDgiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPnVzZXIgb3dlZCBidXQgdW5wYWlkPC90ZXh0PgogICAgICAgICAgPHBhdGggZD0iTSAzMjAgMjcyIEMgMzIwIDMyMCwgNjYwIDMyMCwgNjYwIDI3MiIgc3Ryb2tlPSIjN0E2MjM1IiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIgbWFya2VyLWVuZD0idXJsKCNhclNRYnIpIiAvPgogICAgICAgICAgPHRleHQgeD0iNDkwIiB5PSIzMzgiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjN0E2MjM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5oYXJ2ZXN0PC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iNDkwIiB5PSIzNTMiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPmRyYWlucyBzaWRlQnVja2V0IGludG8gcXVldWUgcGF5b3V0cyAoYW55b25lIGNhbiBjYWxsKTwvdGV4dD4KICAgICAgICAgIDxsaW5lIHgxPSI2MCIgeTE9IjM3NiIgeDI9IjcwMCIgeTI9IjM3NiIgc3Ryb2tlPSIjRDRDQkJBIiBzdHJva2Utd2lkdGg9IjEiPjwvbGluZT4KICAgICAgICAgIDx0ZXh0IHg9IjM4MCIgeT0iNDAwIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLE1lbmxvLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzJBMjUyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+bmV0IExQIGVxdWl0eSA9IExQIGNhc2ggKGluY2wuIHNpZGVCdWNrZXQpIOKIkiBxdWV1ZVRvdGFsPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMzgwIiB5PSI0MjAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiIGZpbGw9IiM4QjIwMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNBTiBnbyBuZWdhdGl2ZTogdGhhdCYjMzk7cyB0aGUgTWFydGluZ2FsZXIgJnF1b3Q7dGVtcG9yYXJ5IGluc29sdmVuY3kmcXVvdDsgYnkgZGVzaWduPC90ZXh0PgogICAgICAgIDwvc3ZnPg==" />
+<figcaption>USD-funded loss/liq proceeds become LP cash (queue empty) or
+park in <code>sideBucket</code> (queue active); debt-funded losses bring
+in no cash and only shrink the user's queue claim (a liquidation wipes
+it). Wins pay direct from LP cash when solvent, else queue. Harvest pays
+queued claims from available backing cash and debits
+<code>sideBucket</code> first.<br><span style="color:var(--muted)">【译】USD 仓的亏损/清算收益：队列空→直接变成 LP 现金；队列活跃→封进 sideBucket。债务仓的亏损不带现金进来，只会让用户的白条缩水（清算则整条清零）。赢家在 solvent 时从 LP 现金直付，否则入队。harvest 用可用的备付现金给队列付款，优先扣减 sideBucket。</span></figcaption>
+</figure>
+
+<h2 id="o-winning">Winning closes</h2>
+<p>When a user closes at a profit, the 2% win fee comes off the profit
+whatever the LP's state. Then:</p><p>【译】用户盈利平仓时，无论 LP 处于什么状态，先从利润中扣掉 2% 赢家费。然后：</p>
+<ol type="1">
+<li>If the queue is empty: pay the user immediately from the LP's free
+cash, up to the payout. The fee goes to stakers and the dev only if free
+cash covers it as well; otherwise it isn't paid out.<p>【译】队列空：立即从 LP 自由现金支付，最多付到 payout 为止。只有自由现金连费用也能覆盖时，费用才发给质押者和 dev；否则不发放。</p></li>
+<li>Append whatever the LP couldn't pay (the whole payout if the queue
+is non-empty) to the back of the queue as <code>(user, payout)</code>.
+LP cash is unchanged for the queued part.<p>【译】LP 付不起的部分（队列非空时则是整笔 payout）以 (user, payout) 追加到队尾。排队的那部分不动用 LP 现金。</p></li>
+</ol>
+<p>A debt-funded position settles the same way, except the LP owes its
+whole surviving claim: margin plus profit after the win fee, or margin
+minus the loss. The queue claim it consumed at open was contingent
+collateral, not money the user held.</p><p>【译】债务仓的结算方式相同，只是 LP 欠的是整条存续债权：保证金 + 扣费后利润，或保证金 − 亏损。开仓时消耗的那笔队列债权只是“或有抵押品”，不是用户持有的钱。</p>
+<h2 id="o-losing">Losing closes &amp;
+liquidations</h2>
+<p>When a USD-funded position closes at a loss (or is liquidated):</p><p>【译】USD 仓亏损平仓（或被清算）时：</p>
+<ol type="1">
+<li>If the queue is empty: the LP-retained slice (loss minus 2% fee)
+becomes LP cash directly.<p>【译】队列空：LP 留存的部分（亏损 − 2% 费）直接成为 LP 现金。</p></li>
+<li>If the queue is non-empty: the loss proceeds stay in
+<code>treasury</code> but are earmarked in <code>sideBucket</code> for
+queued payouts instead of becoming free LP cash, and the loss or
+liquidation fee is waived. They still count toward tracked LP when they
+settle. PAPER mint still fires for realised losses, including insolvent
+close losses and liquidations; the cash routing to
+<code>sideBucket</code> does not suppress PAPER emission.<p>【译】队列非空：亏损收益留在 treasury 里，但被标记进 sideBucket 专用于队列赔付，而不是变成自由 LP 现金；亏损费/清算费豁免。它们结算时仍全额计入 tracked LP。已实现亏损（包括资不抵债期的平仓亏损和清算）照常触发 PAPER 铸造；现金改道 sideBucket 不会抑制铸币。</p></li>
+</ol>
+<p>A debt-funded loss or liquidation brings in no cash: the destroyed
+part of the user's queue claim simply stops being owed, so nothing
+becomes LP cash or goes to <code>sideBucket</code>. On a losing close,
+the surviving claim is paid or queued like a win, and the 2% LP-side
+loss fee is paid from free LP cash only when the queue is empty and that
+cash covers the surviving claim plus the fee; otherwise it is waived. A
+liquidation destroys the whole claim and charges no fee.</p><p>【译】债务仓的亏损或清算不带来任何现金：用户队列债权中被摧毁的部分直接“不再被欠”，所以既没有钱变成 LP 现金，也不进 sideBucket。亏损平仓时，存续债权像盈利一样被支付或排队；2% LP 侧亏损费只在队列空、且自由现金能同时覆盖存续债权加这笔费时才收，否则豁免。清算摧毁整条债权且不收费。</p>
+<h2 id="o-harvest">Harvest</h2>
+<p>A keeper periodically calls <code>harvest(maxEntries)</code>:</p><p>【译】keeper（链上定时工）周期性调用 harvest(maxEntries)：</p>
+<ol type="1">
+<li>Walk the queue head forward, paying out each entry
+<code>(user, amount)</code> from available queue-backing cash.<p>【译】从队首向前逐条付款，每条 (user, amount) 都从可用的备付现金中支付。</p></li>
+<li>Debit <code>sideBucket</code> first for the amount paid. If
+available backing cash runs out before the queue is clear, stop. Future
+losses or freed cash can fund later harvests.<p>【译】每付一笔先扣减 sideBucket。若备付现金在队列清空前耗尽就停下；未来的亏损或被释放的现金可以支撑后续 harvest。</p></li>
+<li>If the queue empties with <code>sideBucket &gt; 0</code>, the
+residual is released back into ordinary LP cash. Neither harvest nor
+this release changes tracked LP; the loss already counted when it
+settled.<p>【译】若队列清空时 sideBucket 仍有残余，剩余部分释放回普通 LP 现金。harvest 和这次释放都不改变 tracked LP——亏损在结算时已经计入过了。</p></li>
+</ol>
+<p>Harvest is permissionless; anyone can run it, though the caller isn't
+paid. The protocol's queue-harvest keeper calls <code>harvest(32)</code>
+on new blocks whenever there is cash to pay out, so users don't have
+to.</p><p>【译】harvest 无需许可，任何人都能调用，但调用者没有报酬。协议自己的队列 keeper 只要有现金可付，就在每个新区块调用 harvest(32)，用户不用自己动手。</p>
+<h2 id="o-invariants">Invariants</h2>
+<ul>
+<li><code>treasury</code> and <code>sideBucket</code> are unsigned, so
+neither can go negative.<p>【译】treasury 和 sideBucket 都是无符号整数，不可能为负。</p></li>
+<li>Free LP cash for new payouts (<code>lpBankrollAvailable()</code>) is
+zero whenever anything is queued, so a new winner can never be paid
+ahead of earlier queued ones.<p>【译】只要队列里还有东西，用于新赔付的自由 LP 现金（lpBankrollAvailable()）就是 0——新赢家永远不可能排到先排队的人前面。</p></li>
+<li>Net LP equity = LP cash (including <code>sideBucket</code>) −
+<code>totalQueued</code>. <strong>This can go negative</strong>; that's
+the Martingaler "temporary insolvency" by design.<p>【译】净 LP 权益 = LP 现金（含 sideBucket）− totalQueued。这可以为负——这就是设计之内的 Martingaler“暂时资不抵债”。</p></li>
+</ul>
+<h2 id="o-user">What the user sees</h2>
+<p>Opening a position is unaffected by queue state except for normal OI
+caps and debt-queue gas limits. Closing at a profit may either pay you
+directly or queue you, depending on solvency. The UI shows both an
+"available" balance (paid out) and a "queued" balance (waiting on
+harvest); both are spendable for new opens, because queued balance can
+be consumed as position collateral.</p><p>【译】开仓不受队列状态影响（正常的 OI 上限和债务队列 gas 限制除外）。盈利平仓可能直接到账，也可能排队，取决于偿付状态。UI 同时显示“可用余额”（已支付）和“排队余额”（等待 harvest）；两者都能用来开新仓，因为排队余额可以作为仓位保证金被消耗。</p>
+<p>Source: <code>contracts/src/QueueLib.sol</code> and the
+close/liquidate flows in <code>contracts/src/Exchange.sol</code>.</p><p>【译】来源：contracts/src/QueueLib.sol，以及 contracts/src/Exchange.sol 中的平仓/清算流程。</p>
+
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>你已经读过「The LP and the payout queue」（learn 版，用户视角：保证金永不入队、排队余额也能开仓）。这页是<strong>同一机制的合约视角</strong>——learn 版讲"你会看到什么"，这页讲"钱在账本上怎么走"：三个桶怎么分账、白条怎么还、哪些事在排队期照常、哪些停摆。它也是全文档最长的一页（原文 13.6K 字），因为这里是"这个赌场到底会不会赖账"这个问题的最终答案。</p>
+    <p>你的 <code>papertrade-费率调研.md</code> 已写了骨架（风险点 1、§4.3/4.4、§5）：LP 从 $0 起步、赔不起就打 FIFO 白条、队列活跃时亏损保证金进 <code>sideBucket</code>、费用暂停派发——这些全部得到原文逐句确认（<span class="tag k">✓ 已知</span>）。增量（<span class="tag n">★ 新细节</span>）集中在四件事：<strong>三个桶的精确定义</strong>、<strong>赢家结算的"能付多少先付多少"算法</strong>、<strong>债务仓（用排队余额开的仓）的债权口径</strong>、<strong>harvest 还债机制与三条不变量</strong>。</p>
+    <p>先给结论：全页的"偿付状态机"其实只有一个开关——<strong>队列空不空</strong>。空 = solvent（资可抵债），不空 = insolvent（暂时资不抵债）。两种状态不是两套规则，是同一套结算函数里的一个 if。另外，本页反复出现的 <code>tracked LP</code>（账面 LP 口径，铸币曲线和质押上限的自变量）和亏损侧铸币口径，是下一页 mint-curve 的直接伏笔。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-model">1 · The model（三个桶：钱到底放在哪）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 白条 + FIFO + 队列活跃时亏损进 <code>sideBucket</code>，与调研一致。但"三个桶"的精确定义是增量，尤其是 <strong>LP cash 不是"交易所的钱"，而是"交易所持有的钱里不欠任何人的那部分"</strong>：</p>
+    <div class="flow">treasury（金库：交易所持有的全部 USDC）
+ − 用户可用余额（balances[user]）
+ − 未平仓仓位锁定的保证金
+ − 应计费用
+ = LP cash（自由 LP 现金，unsigned，不可为负）</div>
+    <p>这个分账值得停下来想一下：你充进去的 USDC 从来到不了 LP 的口袋，它一直记在你名下，第一行就被减出去了。<strong>"LP 没钱赔"永远不等于"交易所挪用了用户本金"</strong>——排队赔的只能是 LP 自己的钱。这就是 $0 自举敢玩的原因：赔不起就打白条，但用户的本金从未进过资金池。</p>
+    <p><span class="tag n">★ 新细节</span> <code>sideBucket</code> 极易误读成"另一个池子"——不是。原文的措辞是 <em>earmarked inside that cash</em>：<strong>同一笔 treasury 现金上贴的封条</strong>。队列活跃时你的亏损保证金不是被搬进某个保险柜，而是原地贴上"专款，只许赔给排队的人"的标签，harvest 还债时第一个动它。它就是一个 unsigned 整数、一个记账标记，不是一个独立账户。</p>
+    <p><span class="tag n">★ 新细节</span> "什么进队列、什么不进"把白条的边界画得非常干净——<strong>入队的只有"平仓时 LP 应付但付不起"的部分</strong>：USD 仓是扣完 2% 后的利润，债务仓是存续债权。三个明确排除：</p>
+    <ul>
+      <li><strong>保证金即时退</strong>——原文给了函数级证据：<code>QueueLib.settle</code> 里 <code>marginOut = size256</code>，USD 仓平仓时保证金经 <code>marginCredit</code> 立刻回到 <code>balances[user]</code>，不等队列。调研里"本金保证金永不入队"这句话的合约依据就在这。</li>
+      <li><strong>排在前面的赢家应得的费，never paid</strong>——注意不是"延后"。2% 赢家费在平仓瞬间已从你的应得里扣走（你的白条是扣费后的净额），只是这钱到不了 stakers 和 dev 手里，除非队列清空且现金宽裕。而亏损/清算费在队列活跃期干脆<strong>豁免</strong>（免单，不是挂账）。两条合起来：<strong>排队期 = 全平台抽成停摆期</strong>，平台在还债期不挣钱，赢家的白条先行。</li>
+      <li><strong>队列活跃期的 USD 亏损封进 <code>sideBucket</code></strong>，不变成自由现金，但结算时<strong>全额计入 tracked LP</strong>（tracked LP = 账面 LP 口径，铸币曲线和 $5M 质押上限都以它为自变量，本页和后两页反复用到）。</li>
+    </ul>
+    <p>本节中间那张三桶图把全页逻辑画成了一张图：左上"USD 亏损/清算收益"分流——队列空则直接落进 LP cash，队列活跃则封进 <code>sideBucket</code>；右上"赢家平仓"分流——solvent 时直付（从 LP cash 扣），否则整笔入队；<code>sideBucket</code> 经 harvest 流向队列赔付。图底一行是全页最重的话：<em>net LP equity = LP cash（含 sideBucket）− queueTotal，CAN go negative</em>——账面可以资不抵债，这是 Martingaler（就是 $0 自举机制的正式名字）的设计特性，不是事故。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-winning">2 · Winning closes（赢家结算：付不起的入队，能付多少先付多少）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 2% 赢家费无论 LP 状态先扣——调研 §4.2 第 3 条"只要盈利平仓就先扣"逐字对应。</p>
+    <p><span class="tag n">★ 新细节 ①</span> 赢家结算不是"全付"和"全排队"二选一，是<strong>部分直付 + 部分入队</strong>：队列空时"pay the user immediately ... <em>up to</em> the payout"——现金够几成先付几成，付不起的尾巴入队尾。调研里"盈利的利润部分进入队列"其实已是这个意思，但这页写成了显式算法。<strong>对我们回测引擎的含义要记下：引擎按"赢了全额即时到账"记账，等价于"队列永远为空"假设</strong>——对利润的存在性没影响（白条也是足额真债权），对"何时能提现"有影响。</p>
+    <p><span class="tag n">★ 新细节 ②</span> 费用优先级写得很直白：现金必须同时覆盖 payout <em>和</em> fee，fee 才真正发出去；只够付赢家时，赢家全额拿、fee 不发。优先级永远是<strong>老赢家 &gt; 平台抽成</strong>——宁可 dev 和质押者这轮没收入，不能欠排队的人。</p>
+    <p><span class="tag n">★ 新细节 ③</span> 债务仓的结算口径：LP 欠的是<strong>整条存续债权</strong> = 保证金 + 扣费后利润（赢）或保证金 − 亏损（输）。理解钥匙是这句：<em>The queue claim it consumed at open was contingent collateral, not money the user held</em>——你开仓时"押进去"的那笔排队余额，本来就不是你手里的钱，是 LP 欠你的白条；你只是把白条押回给 LP 当抵押（contingent collateral，或有抵押品：只有你赢了它才变成真钱）。赢了，白条换成更大的白条；输了，白条变小；清算，白条归零。</p>
+    <p>对照你的研究：四位真人的逐笔数据没有资金来源字段，无法判别哪些仓是债务仓（此前的仓位结构分析默认全部可用余额口径，样本声明照旧）。以后若分析排队期活跃的账户，这一段口径必须加进 PnL 复算。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-losing">3 · Losing closes &amp; liquidations（输家与清算：钱封存、白条缩水、铸币不停）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> USD 亏损：队列空 → LP 留存部分（亏损 − 2% 费）直接成为 LP 现金；队列活跃 → 封进 <code>sideBucket</code>、亏损/清算费豁免——与调研 §4.3/§4.4 逐字对应。</p>
+    <p><span class="tag n">★ 新细节 ①</span> 本节最重要的一句：<em>PAPER mint still fires for realised losses, <strong>including insolvent close losses and liquidations</strong>; the cash routing to sideBucket does not suppress PAPER emission.</em>——LP 资不抵债期间发生的亏损<strong>照样铸 PAPER</strong>，钱被 sideBucket 封存<strong>不阻断铸币</strong>。接上你的调研：铸币率在 LP &lt; $2M 时最高（100 PAPER/$1），而排队期恰恰是 LP 最穷的时候——<strong>输家在平台最缺钱的时候拿到最多的代币补偿</strong>。亏损的 mint basis（合格亏损基数：用来乘铸币率的"亏损额"口径）在排队期、水下期、清算时全部有效。这是下一页 mint-curve 的伏笔。</p>
+    <p><span class="tag n">★ 新细节 ②</span> 债务仓的亏损<strong>零现金流</strong>：白条中亏损掉的部分"stops being owed"——直接减记，不产生 LP 现金、不进 sideBucket。亏损平仓时剩下的存续债权"paid or queued like a win"，对持有者而言和赢的处理一样；清算则整条白条蒸发、零费用。这给 learn-wins-losses 讲解卡里的"排队债权注销"补上了合约级完整口径——<strong>排队债务的自愈机制</strong>：白条持有者拿白条再赌，赌输则 totalQueued 变小，LP 的债务自我收缩；赌赢则债务变大但 sideBucket 也被充实，两头都在往"还得起"的方向使劲。</p>
+    <p>对照回测：清算全损与队列状态无关——不管 solvent 与否，清算都是 −100% 保证金。规律策略 1000x 忠实版回测的 46 笔清算全部按全损建模，这页确认建模安全，无需为"排队期清算"打补丁。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-harvest">4 · Harvest（还债机制：每区块批量兑付 32 条）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 全节新</span>（调研只写了"队列延迟支付"，没写怎么还）。<code>harvest(maxEntries)</code> 三步：</p>
+    <div class="flow">keeper（链上定时工）定期调用 harvest(maxEntries)
+ ① 从队首往前逐条付款 (user, amount)
+ ② 每付一笔先扣 sideBucket；备付现金耗尽即停
+ ③ 队列清空后，sideBucket 残余释放回普通 LP cash</div>
+    <p>三个值得记的点：</p>
+    <ul>
+      <li><strong>tracked LP 全程不动</strong>——harvest 只是"挪现金还债"，亏损在结算那一刻就计入过 tracked LP 了。tracked LP 是"历史亏损充实了多少"的累计账面，还债不改写历史，铸币曲线和质押上限的输入不受影响。</li>
+      <li><strong>permissionless（无需许可）且调用者没钱拿</strong>——任何人都能跑 harvest，纯公共品。协议自己的 keeper 在每个"有现金可付"的新区块调 <code>harvest(32)</code>，用户不用自己发交易催债。</li>
+      <li><strong>还债以区块为节拍、每块最多 32 条</strong>——队列深时回款按块推进。原文没给块时间，回款耗时取决于队列深度和后续亏损流入速度，别拿这个数算精确 ETA。</li>
+    </ul>
+    <p>打个比方：赌场资金链断了，按登记顺序给赢家打白条；清盘员每开一轮盘，先拿当轮赌场收入还 32 个号，<code>sideBucket</code> 是他抽屉里的专款信封，信封空了就等下一轮营收。谁都可以替他跑腿发钱，但没有工资。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-invariants">5 · Invariants（不变量与偿付状态机）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>三条不变量各管一件事：</p>
+    <ul>
+      <li><strong>unsigned 不可负</strong>——<code>treasury</code> 和 <code>sideBucket</code> 是无符号整数，物理上写不进负数，"超付"在合约层就不存在，白条系统变不成印钞机。</li>
+      <li><strong><code>lpBankrollAvailable()</code> 有排队即 0</strong>——全页最硬的一条：不是"规则上禁止插队"，而是"能付新赢家钱的那个变量被强制归零"。<strong>FIFO 不是君子协定，是算术。</strong></li>
+      <li><strong>净 LP 权益可以为负</strong>——= LP cash（含 sideBucket）− totalQueued。负值 = 设计内"暂时资不抵债"。</li>
+    </ul>
+    <p>把全页收拢成状态机，其实只有一比特：</p>
+    <div class="flow">队列空？──空──→ SOLVENT：赢家直付；fee 照发；亏损直接充实 LP cash
+      │
+      └─非空─→ INSOLVENT：新赢家整笔入队尾；亏损封 sideBucket；
+                 亏损/清算费豁免；PAPER 照铸；
+                 harvest 每块还 32 条
+      还清 → 自动回 SOLVENT，sideBucket 残余释放</div>
+    <p>注意 <strong>insolvent ≠ 停机</strong>：开仓、交易、铸币全部照常，"资不抵债"只是"付新账要排队"的记账状态。导语里 <em>keeping the protocol from blocking new trades</em> 说的就是这个——传统交易所挤兑时冻结提款，这里改成"永不冻结、按序慢付"。</p>
+    <p>最扎心的问题——<strong>破产时赢家债权怎么处理</strong>——原文的答案是"什么都不发生"：白条不折价、不清零、不重排，<code>(user, amount)</code> 在 FIFO 里等着，靠 sideBucket 专款 + 未来亏损持续回填 + 每块 32 条兑付。白条消失只有两条合法路径，且都来自你自己：拿去开仓赌输（减记），或被清算（整条蒸发）。合约层面没有"赖账"路径——但记住调研风险点 2：owner 可调整参数并可升级合约，"最终兑付"是当前版本合约的承诺，不是永久承诺。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-user">6 · What the user sees（用户视角：两个余额都能开仓）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 框架（learn 版已带读）：开仓不受队列影响（OI 上限照旧）；赢可能直付也可能排队；UI 有 available / queued 两个余额。</p>
+    <p><span class="tag n">★ 新细节</span> 两处：一是 <strong>debt-queue gas limits</strong>（用排队余额开仓时的 gas 限制，原文一笔带过没展开，知道有这回事即可）；二是最后一半句的分量——<em>both are spendable for new opens, because queued balance can be consumed as position collateral</em>。<strong>排队中的白条可以直接当保证金押上牌桌。</strong></p>
+    <p>这个设计值得停十秒：它把"提现权"变成了"再赌的筹码"。排队者本来就是最想继续玩的人群（白条在手、想翻本），现在白条还能当子弹；他们继续亏，一边充实 sideBucket（还别人的债），一边可能减记甚至清零自己的白条（降 totalQueued）。<strong>LP 的偿付压力被玩家自己的行为吸收了一部分</strong>——精明，也狠。对你个人的操作含义：排队期继续交易 = 接受"你的新盈利也要排在旧债后面"；用 queued balance 开的高杠杆仓一旦被清算，白条直接蒸发，连"等回款"都省了。</p>
+    <p>末行给了源码坐标：<code>contracts/src/QueueLib.sol</code>（队列与结算库）+ <code>contracts/src/Exchange.sol</code> 的 close/liquidate 流程。想在链上验证这页的任何一句话，从这两个文件入手。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>7 · 对照数据：NBS 53 笔里能看到的排队痕迹（和看不到的）</h2>
+    <p>拿归档的 <code>trades_NBS_3.json</code>（53 笔全量，10-12 13:41 → 10-13 10:01）对着这页做了一次数据取证：</p>
+    <ul>
+      <li><strong>能看到 ①：赢家费无条件先扣。</strong>每笔盈利平仓 feeUsd / pnlUsd 精确等于 2%（首笔 194.10 / 9704.76 = 2.000%），逐笔无一例外——印证原文"2% win fee comes off the profit <em>whatever the LP's state</em>"；同时确认账面 pnlUsd 是"折减后、扣费前"口径。</li>
+      <li><strong>能看到 ②：盈利笔 paperMinted 全为 0。</strong>铸币只发生在亏损侧，与本节"PAPER mint still fires for realised losses"的另一半（亏损侧才铸）互为印证。</li>
+      <li><strong>看不到：哪笔直付、哪笔入队、哪些仓是债务仓。</strong>get_trade_history 不暴露资金来源和队列状态字段。NBS 在上线初期（LP 从 $0 自举阶段）约 20.5 小时净赚约 $502K、前 8 笔胜单占毛利 90%——若队列当时活跃，他这种成簇的大额胜单正是典型的整条入队对象。但"利润的现金可用性"无法从归档数据判别，要确证得读链上队列事件，未做，不下结论。</li>
+    </ul>
+    <p>对回测的结论不变：引擎按 API 口径"赢了全额即时记账"，与本页"白条也是足额真债权"一致，利润存在性不受影响；只有做"提现时序/现金流动性"类研究时，才必须补队列延迟模型。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>8 · 读完这页，下一页预告</h2>
+    <p>下一页：<strong>mint-curve（PAPER 铸造曲线）</strong>。本页两次露脸的两个词——<code>tracked LP</code> 和 <em>PAPER mint still fires</em>——正是那页的主角：tracked LP 是铸造曲线的自变量（LP 越低，每美元亏损铸得越多），mint basis 是"哪些亏损算数"的口径，本页已确认排队期亏损、资不抵债期亏损、清算全都算数。本页讲"白条怎么还"，下一页讲"亏损怎么按曲线换成 PAPER"。读完 mint-curve，再往后是 how-deposits（充值技术细节）和 how-risk（风险清单），How it actually works 板块就收尾了。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

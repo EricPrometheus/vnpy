@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · What is Papertrade? — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「What is Papertrade?」</h1>
+  <div class="sub">papertrade 官方文档 · Introduction 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/Introduction/intro-what-is-papertrade.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+<h1 id="o-top">What is Papertrade?</h1>
+<p class="doc-lead">Papertrade is a fair-launched, fully on-chain perpetuals exchange built on Hyperliquid, with several unique features:（Papertrade 是一个公平发射、完全上链的永续交易所，构建在 Hyperliquid 之上，有几个独特卖点：）</p>
+<ul>
+<li>1000× leverage</li>
+<li>One-click Buy/Sell, no orderbook</li>
+<li>Zero slippage</li>
+<li>No funding costs</li>
+<li>Self-bootstrapping LP</li>
+<li>No spread</li>
+</ul>
+<p>【译】1000 倍杠杆；一键买/卖，没有订单簿；零滑点；没有资金费；LP 自我造血（自举）；没有点差。</p>
+<h2 id="o-how-it-runs">How it runs</h2>
+<p>Papertrade's smart contract uses Hyperliquid's <a href="#/how/pricing-bbo" title="官方文档路径 #/how/pricing-bbo">BBO mid as an oracle</a> to create synthetic
+swaps between the user and the LP. No perpetual contracts are traded on
+Hyperliquid itself. The contract lives on the HyperEVM L1 and reads
+HyperCore state through precompiles.</p>
+<p><a href="https://papertrade.xyz">papertrade.xyz</a> is the first
+canonical frontend for the protocol, built to make the initial trading
+experience seamless and responsive.</p>
+<p>【译】Papertrade 的智能合约用 Hyperliquid 的 BBO 中间价（BBO mid：盘口最优买价与最优卖价的正中间）当预言机，在用户与 LP（流动性池）之间做「合成永续互换」。Hyperliquid 本身上没有任何真的永续合约在被交易。合约住在 HyperEVM L1 上，通过预编译（precompile）读取 HyperCore 的状态。</p>
+<p>【译】papertrade.xyz 是这个协议的第一个 canonical（官方正典）前端，为的是让初次交易的体验顺滑、响应快。</p>
+<h2 id="o-how-trades-work">How trades work</h2>
+<p>All trades on Papertrade are synthetic swaps between the user and the
+LP: no orderbook, no matching engine, no other counterparty. When you
+open a position, the contract reads Hyperliquid's <a href="#/how/pricing-bbo" title="官方文档路径 #/how/pricing-bbo">BBO mid through a precompile</a> and locks that
+price as your entry. When you close, the contract reads BBO mid again
+and settles PnL directly against the LP.</p>
+<p>Because no actual perpetual contract changes hands on Hyperliquid,
+there are no funding costs. There is also no slippage: you get the BBO
+mid regardless of size, subject to per-instrument OI safety caps.</p>
+<p>【译】Papertrade 上所有交易都是用户与 LP 之间的合成互换：没有订单簿、没有撮合引擎、没有其他对手方。开仓时，合约通过预编译读 Hyperliquid 的 BBO 中间价，把它锁定为你的入场价；平仓时再读一次 BBO 中间价，直接跟 LP 结算盈亏。</p>
+<p>【译】因为 Hyperliquid 上没有真的永续合约易手，所以没有资金费。也没有滑点：不管单子多大，你都拿到 BBO 中间价——前提是不超过各品种的 OI 安全上限。</p>
+<h2 id="o-lp-paper">The LP and PAPER</h2>
+<p>The LP bootstraps itself from zero using the Martingaler Protocol.
+All trades face the LP directly, and the LP grows over time from
+cumulative user losses. If the LP goes insolvent, it issues debt into a
+queue, which pays out as soon as the LP receives funds from another
+user's loss.</p>
+<p>Trading while the LP is low or insolvent is incentivised: PAPER mints
+fastest in that regime, and the queue pays out automatically as future
+losses refill the LP.</p>
+<p><a href="#/paper/overview" title="官方文档路径 #/paper/overview">PAPER</a> is the LP fee-claim token,
+minted from realised user losses. There is no way to deposit directly
+into the LP; the only path to exposure is through trade losses that mint
+PAPER for you. PAPER is a <strong>fair launch</strong>: supply starts at
+zero, with no pre-mint, no team allocation, no VC allocation, no
+airdrop, and no vesting. Every token in existence has to be minted
+through the on-chain emissions curve. At launch PAPER can't be
+transferred between wallets; it can only be staked and unstaked. The
+mint rate is flat at <strong>100 PAPER per $1 of loss mint
+basis</strong> while tracked LP is below <strong>$2M</strong> (including
+underwater), then decays asymptotically past that point.</p>
+<p>Staked PAPER earns USDC from two sources. <strong>(1) 1% of
+PnL:</strong> stakers receive 1% of the realised PnL of settled trades,
+winning or losing, while no payouts are queued and the LP can cover it
+(liquidations of positions opened from queued balance excepted).
+<strong>(2) LP overflow:</strong> once tracked LP climbs above the
+<strong>$5M staker reward cap</strong>, every dollar of further LP gain
+past that point is fully distributable to stakers via the keeper's
+<code>pushStakerFees()</code> call. Below $5M, stakers only receive the
+1% share.</p>
+<p>【译】LP 用 Martingaler Protocol 从零自举。所有交易都直接面对 LP，LP 靠累计的用户亏损随时间长大。LP 资不抵债时，它开出欠条进队列，一旦 LP 从别的用户的亏损里收到钱，队列立刻赔付。</p>
+<p>【译】LP 很低或资不抵债时，交易反而受鼓励：这种状态下 PAPER 铸造得最快，而且队列会在未来的亏损回填 LP 时自动完成赔付。</p>
+<p>【译】PAPER 是 LP 的收费权代币，从已实现的用户亏损中铸造。没有办法直接向 LP 存款；获得敞口的唯一路径，就是你自己的交易亏损替你铸出 PAPER。PAPER 是公平发射（fair launch）：供应从零开始——没有预铸造、没有团队分配、没有 VC 分配、没有空投、没有锁仓释放。存在着的每一枚代币都必须经链上排放曲线铸出。上线初 PAPER 不能在钱包之间转账，只能质押与解押。在 tracked LP 低于 $2M（含水下欠账）时，铸造速率平价为「每 $1 亏损铸造基数铸 100 PAPER」，越过 $2M 后渐近衰减。</p>
+<p>【译】质押的 PAPER 从两个来源赚 USDC。(1) PnL 的 1%：在「没有赔付排队、且 LP 覆盖得起」的前提下，质押者拿已结算交易已实现 PnL 的 1%——赢的和输的都算（用排队余额开的仓被清算的情况除外）。(2) LP 溢出：一旦 tracked LP 爬过 $5M 的质押者奖励上限，其后 LP 的每一美元增益都可经 keeper 的 pushStakerFees() 调用全额分给质押者。$5M 以下，质押者只拿 1% 份额。</p>
+<h2 id="o-fees">No conventional trading fee</h2>
+<p>Papertrade has no notional swap fee, no spread, and no funding cost.
+At 1000× leverage, none of those would scale sustainably. Instead, the
+protocol takes its cut from profitable closes, as an <a href="#/how/asymmetric-impact" title="官方文档路径 #/how/asymmetric-impact">asymmetric impact</a> haircut on the
+gain. Losses pay nothing on top of the loss itself.</p>
+<p>【译】Papertrade 没有名义互换费、没有点差、没有资金费。放到 1000 倍杠杆下，这些收费没有一样撑得下去。协议改成从盈利平仓里抽成——作为对盈利的「不对称影响」折减。亏损的话，在亏损本身之外一分不多付。</p>
+
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>这是整份文档的<strong>电梯演讲页</strong>：六个卖点 + 四个小节，回答「papertrade 是个什么东西」。它也是你覆盖得最透的一页——六个卖点全部在费率调研里逐条拆过，四个小节分别对应 FAQ 页的第 2/5/8/9 问的展开版。本页已在聊天中带读过，这次做成对照页并补齐讲解。</p>
+    <p>全页共 <strong>8 处「✓ 已知」、4 处「★ 新细节」</strong>，是所有页面里 ✓ 密度最高的一页。★ 只有四个点：<strong>canonical frontend 的说法</strong>、<strong>$2M 铸造门槛「含水下」的口径</strong>、<strong>质押 1% 的发放前提</strong>、<strong><code>pushStakerFees()</code> 函数名</strong>。标 ✓ 的快速对答案，标 ★ 的停一下。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-top">1 · 开篇六个卖点</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 六条全部与调研一致：1000 倍杠杆、一键买卖无订单簿、零滑点、无资金费、LP 自举、无点差——逐条对应你确认过的平台机制清单。</p>
+    <p>值得停半秒的是<strong>卖点的排列方式</strong>：六条里三条是「没有」（无滑点/无资金费/无点差），一条是「自举」（没人注资、靠亏损长大）。常规交易所的卖点全是加法（更多品种、更深流动性、更快撮合），这里全是减法。减法能当卖点，前提是「对手盘是一个算法池子」——没有撮合，点差和滑点就没有立足点；没有真永续合约易手，资金费就无处征收。而「Self-bootstrapping LP」写进正面清单是个诚实的信号：官方不藏着「LP 的每一块钱都来自用户亏损」，反而当特色宣传。同一事实两种读法：对 PAPER 质押者是「无需许可、公平生长」；对交易者是「你的对手盘只会越来越有钱，且每一块都是从你这样的亏损者身上长的」。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-how-it-runs">2 · How it runs（怎么跑起来的）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> BBO 中间价当预言机、用户与 LP 做合成互换、Hyperliquid 上无真永续合约在动、合约住 HyperEVM L1 经预编译读 HyperCore——与「钱与账本分离」的架构结论逐条一致（FAQ 第 1/2/3 问已展开过）。</p>
+    <p><span class="tag n">★ 新细节</span> <strong>canonical frontend（官方正典前端）</strong>：官方第一次给 papertrade.xyz 这样定位——「第一个」意味着预期还会有更多前端。但要接上 FAQ 最后一问的结论（✓ 已知）：前端可以百花齐放，<strong>交易动作只能经官方 relayer 上链</strong>，合约不收第三方的开平仓、注册、质押。所以「canonical」真正的含义是：这只是官方交易入口的一张皮。对你想做的第三方工具（包括 MCP 这类自动化入口），这就是天花板——你能生成同样的签名意图，但递单、批量打包、上链节奏全在 relayer 手里；策略看得再准，执行的延迟与确定性卡在别人手上。秒级入场规律即使真被机械化了，这一层也是绕不开的执行瓶颈。</p>
+    <p><span class="tag k">✓ 已知</span>（风险记账）合约 owner 掌握市场上新权：协议可上架任何 HL 永续、含 HIP-3 市场（Hyperliquid 上「用抵押品即可部署新永续市场」的机制），但上不上、何时上由 owner 定。这是明确的中心化风险点——不影响单笔结算的正确性，但决定这个交易所「会长成什么样」。好在 owner 动作要过 Timelock 公开晾 7 天（合约地址页已确认），监视有抓手：盯地址排队记录比盯公告快。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-how-trades-work">3 · How trades work（交易怎么成交）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 开仓锁定 BBO 中间价、平仓再读一次再结算、无资金费（因为 HL 上没有真合约易手）、无滑点但受各品种 OI 安全上限约束（单仓名义 $10M 封顶）——全是调研确认过的口径。</p>
+    <p><strong>影子盘结论的官方出处就在这节</strong>：你在 HL 主网 909 万笔成交里 txHash 零命中，源头就是「合成互换、HL 上无真永续合约易手」这句话——成交发生在 papertrade 合约内部，从来就不打算出现在 HL 订单簿上。官方开篇就写在明面上，你的零命中是实证验证，不是新发现。</p>
+    <p>「regardless of size, subject to per-instrument OI safety caps」这句的立场要读对：无滑点对你是福利，<strong>cap 保护的是 LP</strong>。无滑点等于 LP 无条件照单全收，不限总量的话一笔巨单就能把池子打穿——OI 上限是 LP 的救生圈，不是给你的福利（对你的实际影响：极端行情大家挤同一边时，你的单可能开不满）。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-lp-paper">4 · The LP and PAPER（本页最重的一节）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> LP 从零自举、靠累计亏损长大、资不抵债打白条进队列（FIFO，亏损资金到账即自动赔付）、LP 低企时 PAPER 铸造最快——solvency-queue 与排放调研的核心结论。官方把「LP 穷时交易更划算」明写成激励机制，与你调研读出的方向一致。</p>
+    <p><strong>Martingaler Protocol 这个正式名字值得展开</strong>：Martingale（马丁格尔）是赌场里「输了加倍下注直到回本」的策略，数学上期望为负、终局归零。给 LP 的自举机制起这个名字，是自嘲式的诚实——LP 从 $0 起步、无人注资，赔穿了不认输，等下一批亏损者把钱送进来续命。机制与名字完全同构，名字把「这个系统的钱从哪来」写在了脑门上。</p>
+    <p><span class="tag k">✓ 已知</span> fair launch 的「零」字清单：供应从零起步，无预铸、无团队分配、无 VC 分配、无空投、无锁仓释放；唯一铸造路径是亏损；上线初不可转账、只能质押。FAQ 第 8 问已逐条对过。这里补一层含义：<strong>不可转账 + 只能质押 = 早期持有者（全是亏损者）被锁在「吃收益」的位置</strong>，想卖也没地方卖。防砸盘与锁流动性是同一枚硬币的两面，「公平」叙事的资金面支撑就在这。</p>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>铸造门槛「including underwater」</strong>：判断「每 $1 亏损铸 100 PAPER」平价区的 $2M 门槛，看的 tracked LP 把水下欠账（欠队列的白条）也算在内——按总盘子算，不是扣掉欠账后的净额。总盘子 ≥ 净额，所以门槛更容易被越过、平价铸造更早进入衰减。对质押者是保守设计（LP 资不抵债时铸造不会加速放水）；对「亏损挖矿」策略则意味着：别指望把 LP 打穷来加速铸币，欠账越多衰减来得越早。</p>
+    <p><span class="tag k">✓ 已知</span> 质押收益双源：(1) 已实现 PnL 的 1%，<strong>输赢双方都抽</strong>——赢家费里有一份，亏损侧从 LP 收益里切的那笔里也有一份；(2) tracked LP 超过 $5M staker reward cap 后，溢出的每一美元全额分给质押者。与调研第 10 条一致。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>1% 的发放前提</strong>：「no payouts are queued and the LP can cover it」——赔付队列为空、且 LP 覆盖得起，1% 才发；例外：用排队余额开的仓被清算时，那笔的 1% 不发。含义：质押者分红与 LP 偿付能力挂钩，<strong>LP 最缺钱时质押者先让路</strong>——赔付优先级高于分红。以后算质押收益建模，要给「队列活跃期 1% 归零」留出空间。</p>
+    <p><span class="tag n">★ 新细节 ③</span> <strong><code>pushStakerFees()</code></strong>：$5M 以上的溢出不是自动到账，要靠 keeper（协议养的链上机器人）主动调用这个函数，把钱推进质押池。钱记在账上不会丢，但分发节奏在 keeper 手里——这是「链上账本透明 ≠ 到账实时」的一个具体例子，对照合约地址页的 keeper 角色一起记。</p>
+    <p>最后把两个数字放进同一张图：<strong>$2M（铸造衰减门槛）→ $5M（质押溢出门限）之间隔着一条过渡带</strong>——LP 在 $2M 内铸造最肥；$2M→$5M 铸造渐瘦、质押者只有 1% 流量收入；破 $5M 后质押者开始分存量增值。三个区间三种激励结构，谁该在场、谁该进场，取决于 LP 当时落在哪一段。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-fees">5 · No conventional trading fee（为什么不收常规费）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 无名义互换费、无点差、无资金费；协议只从盈利平仓抽成（0.2 bps 死区 → 不对称影响折减 → 2% 赢家费），亏损只赔 PnL——费率调研的主体结论。</p>
+    <p>原文给的理由「At 1000× leverage, none of those would scale sustainably」值得算一遍：点差、资金费、名义费全都按名义敞口（保证金 × 杠杆）计。1000 倍杠杆下名义敞口是保证金的 1000 倍——任何 bps 级名义费率乘上 1000，都变成对保证金百分之几的重税；对秒级进出的策略，每枪付一遍，直接全灭。你研究的那批账户（机械版 19 枪/小时、真人 1.7 枪/小时）能够存在，前提就是这个「常规成本全免」——<strong>这个成本结构是你研究对象的生存土壤</strong>。</p>
+    <p>反向读同一句话：平台把常规成本全免、把全部变现压在「你赢」这一个事件上（0.1% 波动约砍 26% 的不对称折减），等于<strong>只有赢家付钱，且付得极重</strong>。对高频试错者是零摩擦的天堂，对稳定盈利者是隐形成本最高的地方——同一个结构，站在哪个账户上读，结论完全相反。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>读完后 · Introduction 收束与下一板块</h2>
+    <p>Introduction 三页的分工：本页是「这是个什么东西」（电梯演讲）、quick-start 是「怎么上手」、FAQ 是「细节查漏」（已做成对照页）。本页<strong>没有任何与你的结论冲突的内容，需要修正的为零</strong>；这次的净增量就是 ★ 标出的四个点（canonical frontend、$2M 含水下口径、1% 发放前提、pushStakerFees 函数名）。</p>
+    <p>下一板块 <strong>How it works</strong>（#/how/…）开始拆机制细节——本页的六个卖点每一条都会在那里展开成专门的一页：Pricing &amp; BBO（零滑点从哪来）、Asymmetric impact（赢家费怎么算）、Risk（清算与门禁）……那些页信息密度大，讲解会比原文更长。先把电梯演讲的口径钉在这，后面逐条验证。</p>
+  </div>
+
+</div>
+
+</div>
+
+</body>
+</html>

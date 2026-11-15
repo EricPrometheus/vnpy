@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Session keys — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+  .original ul { margin: 0 0 14px; padding-left: 24px; }
+  .original li { margin-bottom: 6px; font-size: 15.5px; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Session keys」（会话密钥）</h1>
+  <div class="sub">papertrade 官方文档 · How it works 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-session-keys.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Session keys</h1>
+    <p class="doc-lead">Why you don't get a wallet popup on every trade, and what's actually being authorised.
+    （为什么你每笔交易不会弹出钱包签名框，以及实际被授权的到底是什么。）</p>
+
+    <h2 id="o-why-one-click">Why one click is enough</h2>
+    <p>When you first connect your wallet to Papertrade, the app asks you to sign a single message to register a <strong>session key</strong>. After that, your individual trades (opens and closes) don't pop a wallet signature. The session key signs them on your behalf, scoped to your account, for a window of time, and the relayer/batcher submits the signed intents onchain.</p>
+    <p>【译】当你第一次把钱包连接到 Papertrade 时，应用会请你签一条单独的消息来注册一个 <strong>session key（会话密钥）</strong>。之后，你的每一笔交易（开仓与平仓）都不再弹出钱包签名。session key 会代表你签署它们——作用域限定在你的账户、限定在一段时间窗口内，然后由 relayer/batcher（中继器/打包器）把签名好的交易意图提交上链。</p>
+
+    <h2 id="o-can-do">What a session key can do</h2>
+    <ul>
+      <li>Open positions on your account, funded from your available balance or your queued balance.</li>
+      <li>Close positions on your account.</li>
+    </ul>
+    <p>【译】在你的账户上开仓，资金来自你的<strong>可用余额</strong>或<strong>排队余额</strong>；在你的账户上平仓。仅此两条。</p>
+
+    <h2 id="o-cannot-do">What a session key cannot do</h2>
+    <ul>
+      <li><strong>It cannot withdraw your funds.</strong> Withdrawals always require your real wallet's signature.</li>
+      <li>It cannot stake, unstake, or claim PAPER rewards. Those are signed by your wallet too.</li>
+    </ul>
+    <p>【译】<strong>它不能提取你的资金。</strong>提现永远需要你真钱包的签名。它也不能质押、解押或领取 PAPER 奖励——这些操作同样要你的钱包亲自签名。</p>
+    <p>Worst case if a session key is compromised: an attacker can open and close positions on your account, and so could lose your balance in trades, but cannot withdraw it or move it anywhere else. You can revoke a session key at any time by calling <code>revokeSessionKey</code> on the SessionKeyManager from your wallet. It is a HyperEVM transaction, so it needs a little HYPE for gas. Trades the key signed that are still queued are cancelled.</p>
+    <p>【译】如果 session key 泄露，最坏的情况是：攻击者可以在你的账户上开仓和平仓，因此可能在交易中亏掉你的余额，但<strong>无法把它提走或转移到任何地方</strong>。你可以随时从自己的钱包调用 SessionKeyManager 上的 <code>revokeSessionKey</code> 来撤销 session key。这是一笔 HyperEVM 交易，所以需要一点点 HYPE 作为 gas。该密钥签署的、还在队列中的交易会被一并取消。</p>
+
+    <h2 id="o-expiry">Expiry</h2>
+    <p>Session keys last 30 days. Every trade a session key signs is valid for one hour, so the app asks you to sign a new session key once the current one has less than an hour left.</p>
+    <p>【译】session key 的有效期是 30 天。它签署的每一笔交易自签署起 1 小时内有效，所以一旦当前密钥的剩余有效期不足 1 小时，应用就会请你签一个新的 session key。</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>这是 How it works 板块里最短的页之一（原文不到 1.5K 字符），但它回答的问题你每天都在受益：<strong>为什么在 papertrade 上连续开十几枪，MetaMask 从来不弹窗烦你</strong>。你的费率调研和策略反推都没有覆盖这套机制，所以这是一页「补基础设施课」。</p>
+    <p>全页 ✓/★ 总览：内容<strong>几乎整体是 <span class="tag n">★ 新细节</span></strong>——session key 的代签范围、双层有效期、可撤销性，你的调研全没写过。能挂上已有结论的只有三个挂点：</p>
+    <ul>
+      <li><span class="tag k">✓ 已知</span> HyperEVM 交易、用 HYPE 付 gas——对应「平台部署在 HyperEVM L1」这条你的调研已确认的事实。</li>
+      <li><span class="tag k">✓ 已知</span> 可用余额 / 排队余额两种开仓资金来源——wins-losses 页已带读的两种开仓身份，这里只是被代签范围再次覆盖。</li>
+      <li><span class="tag k">✓ 已知</span> relayer 代发上链——正好是你「影子盘」结论（txHash 在 HL 主网 909 万笔成交中零命中）的机制侧拼图，卡片 1 展开。</li>
+    </ul>
+    <p>一句话定位：这页定义的是 papertrade 的<strong>信任边界</strong>——什么操作信任一把「子钥匙」，什么操作必须你本人出面。对策略研究是背景知识，对账户安全是生死线。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-why-one-click">1 · Why one click is enough（为什么一键就够）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> session key 本体。用大白话说，它是<strong>一把「作用域受限的子钥匙」</strong>：你的钱包私钥（主钥匙）只干一件事——签一条「授权子钥匙」的消息；之后所有日常操作都由这把子钥匙代签。原文一句话里给了三个限定词，缺一不可：<strong>scoped to your account</strong>（只能动你这一个账户）、<strong>for a window of time</strong>（只在时间窗内有效，见卡片 5）、<strong>signs on your behalf</strong>（代签）。</p>
+    <p>新词解释：<code>relayer/batcher</code>（中继器/打包器）= 替你把签名好的交易意图（signed intent）提交上链的服务方。你只负责签「意图」，跑腿上链是别人的事。</p>
+    <div class="flow">你的钱包私钥 ──签一次──▶ 注册 session key（30 天）
+                                 │
+每笔开/平仓 ◀──代签── session key ──▶ relayer/batcher ──提交──▶ HyperEVM 合约结算</div>
+    <p><span class="tag k">✓ 已知</span> 对照你的影子盘结论：signed intents 提交的是 papertrade 在 HyperEVM 上的合约，成交发生在合约内部记账（HyperCore USDC 账本），<strong>不进 Hyperliquid 主网的订单流</strong>。这就是你 909 万笔 txHash 零命中的机制侧原因——影子盘不是玄学，是架构必然，这页等于官方侧面承认了成交路径。</p>
+    <p><strong>为什么这页让高频机械交易成为可能</strong>：钱包弹窗等于给每笔操作插入几秒的「人类延迟」（看到弹窗 → 读内容 → 点确认）。#9 的秒级入场规律（HL 原生 1s 数据证实）如果每枪都要弹窗加手点，物理上不可能执行。免弹窗把签名成本从「每笔一次」摊薄成「30 天一次」，执行频率的上限就从人的手速变成了策略逻辑的速度——你的机械回测里 19 枪/小时的想象空间，前提就建立在这页上。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-can-do">2 · What a session key can do（能做什么）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>原文只列两条：开仓、平仓。其中开仓资金来源那条——<span class="tag k">✓ 已知</span> 可用余额或排队余额，正是 wins-losses 页讲过的两种开仓身份，代签范围把两种全覆盖，没有遗漏。</p>
+    <p><span class="tag n">★ 新细节</span>（换个视角看）这份清单真正的信息量在于<strong>它有多短</strong>。代签范围 = 「交易动作」的全集，一条不多——而交易恰好是平台上唯一一种「钱在账户内流动、但永远出不了账户」的动作。所有能让钱<strong>离开</strong>账户的操作（提现）、所有变更<strong>权益</strong>的操作（质押/解押/领 PAPER），全部被排除在外。</p>
+    <p>这就是最小权限原则（least privilege：只授予完成任务所必需的权限，一分不多给）的标准实现：攻击面被压缩成「用你的钱去交易」，而不是「拿走你的钱」。下一张卡看这个设计的直接后果。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-cannot-do">3 · What a session key cannot do（不能做什么）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> 红线清单：提现必须真钱包签名；质押/解押/领 PAPER 同样。翻译成人话——<strong>子钥匙能亏掉你的钱，但搬不走你的钱</strong>。</p>
+    <p>最坏情况演练（原文给了标准答案）：密钥被盗 → 攻击者只能开平仓 → 损失上限 = 你的余额在交易里亏完，一分都转不到他自己的口袋。顺带一个黑色幽默（我的推论，非原文）：按你已确认的「亏损铸造 PAPER」机制，被盗亏掉的钱会充实 LP、给<strong>你的账户</strong>铸 PAPER——最惨的被盗场景也有一部分以 PAPER 债券的形式流回你手里。</p>
+    <p><code>revokeSessionKey</code> 可随时撤销，从钱包调用 SessionKeyManager 合约即可。<span class="tag k">✓ 已知</span> 它是 HyperEVM 交易、要一点 HYPE 作 gas——注意这意味着<strong>安全兜底本身依赖钱包里有少量 HYPE</strong>，钱包彻底空了连撤销都发不起。</p>
+    <p>两个细节别读漏：</p>
+    <ul>
+      <li>撤销时「该密钥签署的、还在队列中的交易一并取消」——这里的 queued 指 relayer 的<strong>执行队列</strong>（签好了还没上链执行），与赔付队列（payout queue）完全是两回事，别和 wins-losses 页的 <code>sideBucket</code> 混淆。</li>
+      <li>撤销动作本身需要钱包签名（原文明说 from your wallet）——也就是说子钥匙<strong>撤销不了自己的授权</strong>，撤销权始终在主钥匙手里。被盗场景下你永远有最后一手。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2>4 · 安全权衡：免签名的另一面 = 手滑成本降低</h2>
+    <p>这张卡不对应某个原文小节，是整页读完后值得摆上桌面的权衡。钱包弹窗除了是摩擦，还是一道<strong>「强制过脑子」的刹车</strong>：每笔操作你都要亲眼确认「做什么、动多少钱」才点得下去。session key 把这道刹车拆了——手滑点错按钮就是立即成交，没有「等等让我再看一眼」的机会。这就是「免签名 = 手滑成本低」的双关：出手快了，错操作也快了，而且快到你来不及察觉。</p>
+    <table>
+      <tr><th></th><th>每笔都弹窗（传统 DEX 交互）</th><th>session key 代签（papertrade）</th></tr>
+      <tr><td>执行延迟</td><td>每笔几秒的人类延迟</td><td>零，意图直接进 relayer 队列</td></tr>
+      <tr><td>误操作拦截</td><td>弹窗即刹车，点确认前可反悔</td><td>无刹车，错了只能事后补救</td></tr>
+      <tr><td>被盗上限</td><td>每笔都在场，风险敞口分散</td><td>30 天窗口内余额可被亏光（但搬不走）</td></tr>
+      <tr><td>补救手段</td><td>不签名即不发生</td><td>平仓反向对冲 + 随时 revoke</td></tr>
+    </table>
+    <p>两点缓冲（我的推论，标注清楚）：① 误操作可逆——平仓用同一把子钥匙，手滑开的仓能立刻反向平掉，代价是白吃一次结算损耗（按你确认过的收费规则，亏损照赔、微利还会被折减咬一口）；② 灾难可兜底——真正可怕的「钥匙被盗」场景有双重保险：损失上限锁死在余额、随时可撤销。</p>
+    <p>对你研究的实际意义：#9 那种入场微观位置 0.171（对照 0.391）的秒级贴底打法，在需要逐笔签名确认的交易所上会被摩擦直接杀死——免弹窗是这类打法存在的<strong>基础设施前提</strong>。但你的回测同时证明：把签名摩擦降到零之后，机械规则化依然全负（19 枪/小时 vs 真人 1.7 枪/小时），所以瓶颈不在「出手多快」，在「何时出手」。这页对你不是策略素材，是解释「为什么 papertrade 上的真人打得出这种精度」的说明书。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-expiry">5 · Expiry（有效期）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> 双层时间锁，两层各管一件事：</p>
+    <ul>
+      <li><strong>密钥层：30 天</strong>。防止「一次授权管一辈子」——子钥匙本身会过期作废。</li>
+      <li><strong>签名层：每笔代签交易自签署起 1 小时有效</strong>。原文没解释为什么，合理解读是压缩重放窗口：即便某笔签名意图被截获，1 小时后就是废纸。</li>
+    </ul>
+    <p>续期体验：当前密钥剩不到 1 小时时，app 请你重签一个新的——也就是大约每 29 天 23 小时你会见到一次弹窗（30 天有效期减去 1 小时提前量）。这几乎是你在这个平台的全部「签名人生」：提现、质押，加上这次例行续期。</p>
+    <p>数字对照（呼应执行效率）：#9 真人节奏 1.7 枪/小时，30 天约 720 小时 ≈ <strong>1224 枪</strong>。一次授权摊到上千枪，单枪签名成本趋近于零；对比每枪都要签名确认的交互，这是数量级的差距。另外 1 小时有效期还意味着 relayer 队列里的意图<strong>不是永久挂单</strong>——签了没人执行，1 小时后自动死掉，不会留下陈年旧单在市场上乱炸。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>6 · 读完这页：板块收尾预告</h2>
+    <p>How it works 板块还剩最后一页没带读：<strong>Deposits &amp; withdrawals（存款与提取）</strong>。它正好是这页的下半场——这里只说了「提现必须真钱包签名」，那页讲提现全流程怎么走、排队余额（赔付队列里的债权）怎么变成能提走的真钱。</p>
+    <p>读完那一页，一笔 USDC 从充值 → 开仓 → 盈利/亏损 → 结算 → 提走的完整生命周期就闭环了，How it works 板块收工。届时 session keys 这页的「红线清单」可以直接对着提现流程再验证一遍：那条必须真钱包签名的路，就是资金唯一的出口。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

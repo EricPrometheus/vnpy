@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Staking Dividends — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Staking Dividends」（质押分红）</h1>
+  <div class="sub">papertrade 官方文档 · How it works 第 6 页 · 带读第 3 轮 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-staking-dividends.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Staking Dividends</h1>
+    <p class="doc-lead">What you can do with PAPER once you have it: stake to earn USDC, with no lockup.（拿到 PAPER 之后你能拿它做什么：质押赚 USDC，没有锁定期。）</p>
+
+    <h2 id="o-staking">Staking PAPER</h2>
+    <p>Stake any amount of PAPER, any time, with a wallet signature. Stake and unstake are both <strong>instant</strong>: there is no cooldown, no lockup, no vesting. Once your PAPER is staked, every distribution pays you a pro-rata share of the protocol's USDC dividends.</p>
+    <p>【译】任意数量、任意时间质押 PAPER，签一次钱包签名即可。质押与解除质押都是<strong>即时</strong>的：没有冷却期、没有锁定、没有线性释放（vesting，即“先承诺后按时间解锁”）。PAPER 一旦质押，每次派发你都按持有份额（pro-rata，占全部质押量的比例）分到协议 USDC 分红的一份。</p>
+
+    <h2 id="o-source">Where the dividends come from</h2>
+    <p>Two sources, both paid to stakers in USDC.</p>
+    <p>【译】两个来源，都以 USDC 支付给质押者（staker，把 PAPER 锁进质押合约换分红的人）。</p>
+    <p>1. <strong>Half of every trading fee.</strong> Winning closes pay a 2% fee out of the trader's gain; losing closes and liquidations carry a 2% fee carved from the LP's gain, not added to the trader's loss (liquidations of positions opened from queued balance carry none). Half of each fee goes to stakers and half to the dev fee recipient. Fees are paid out only while the payout queue is empty and the LP can cover them; queued winners always come first.</p>
+    <p>【译】① 每笔交易费的一半。盈利平仓从交易者的盈利中付 2%；亏损平仓和清算也带一笔 2% 的费，从 LP 的收益中切出，<strong>不</strong>加到交易者的亏损上（用排队余额开的仓位被清算时没有这笔费）。每笔费用一半给质押者、一半给 dev 收款地址（dev fee recipient，协议方的收钱地址）。费用只在赔付队列为空、且 LP 有钱支付时才实际派发；排队中的赢家永远优先。</p>
+    <p>2. <strong>An LP excess sweep.</strong> Once tracked LP (the protocol's running tally of LP profit and loss) grows past its <strong>$5M cap</strong>, every dollar past that point is sweepable to stakers. Below $5M, only the fee share routes to stakers; above, the surplus routes too.</p>
+    <p>【译】② LP 超额扫出。当 tracked LP（协议对 LP 盈亏的滚动累计值）涨过它的 <strong>$5M 上限</strong>后，超过的那每一块美元都可以扫给质押者。低于 $5M 时，只有费用份额路由给质押者；超过后，溢出部分也一起路由。</p>
+
+    <h2 id="o-claiming">Claiming</h2>
+    <p>Your accrued dividends sit in the staking contract until you claim. The frontend shows your accumulated balance live; you can claim at any time with a wallet signature and the USDC moves to your trading balance.</p>
+    <p>【译】你应计的分红留在质押合约里，直到你领取。前端实时显示你的累计余额；随时可以签一次钱包签名领取，USDC 会进入你的<strong>交易余额</strong>（站内账户余额，不是链上钱包）。</p>
+    <p>For the on-chain mechanics see Staking &amp; claims.（链上机制见「Staking &amp; claims」页，即本快照 PAPER/paper-staking.md。）</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>全 23 页里最短的一批（正文 1.4K 字符），但身份特殊：它就是 <code>papertrade-费率调研.md</code> <strong>第五节「费用的去向」的官方原文</strong>——调研那节的四条结论（50/50 分账、派发条件、$5M 扫出、无锁定随时领）就是照这类官方页记的，所以这页约九成内容是“对答案”。</p>
+    <p>全页 ✓/★ 总览：「Staking PAPER」节全 <span class="tag k">✓ 已知</span>；「Where the dividends come from」节主干 <span class="tag k">✓</span>，但藏着两个 <span class="tag n">★</span>（tracked LP 的官方括号定义——“输赢都算”的 staker 视角例外）；「Claiming」节一个 <span class="tag n">★</span>（claim 进的是站内交易余额，不是链上钱包）。</p>
+    <p>位置感：它和上一页 Paper Emissions 是一对——那页讲<strong>“输家怎么变成股东”</strong>（PAPER 只能靠亏损铸造，从哪来），这页讲<strong>“股东怎么分钱”</strong>（钱从哪来、到哪去）。读那页时攒下的 PAPER，到这页才开始生息。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-staking">1 · Staking PAPER（质押）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 无冷却、无锁定、无 vesting 三连，与调研五逐字一致。值得多想一层的是<strong>为什么它敢零锁定</strong>：分红是记账式的——stake/unstake 只改“你占质押总量的比例”这一个数字，不挪动任何资金，协议不需要防你跑；再加上 PAPER 上线初不可转账、只能质押（调研六），质押不是你的选择而是 PAPER 的默认存在方式，锁定毫无意义。</p>
+    <p>pro-rata 的实操含义：你的分红 = 当期分红池 ×（你的质押量 ÷ 全网质押总量）。份额是<strong>相对数</strong>——别人多质押，你就被稀释。好在 PAPER 总量有上限（只能靠亏损铸造），全网质押盘不会无限膨胀。</p>
+    <p>对操作的推论：既然随时可进可出、按时间累积，“择时质押”没有任何收益空间——拿到 PAPER 立刻质押就是最优解，无需任何策略。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-source">2 · Where the dividends come from（分红双源）</a><span class="tag n">★ 本页核心</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><strong>源一：每笔交易费的一半。</strong>原文一句话覆盖了三类平仓，把“谁掏钱、质押者分多少”拆成一张表：</p>
+    <table>
+      <tr><th>平仓类型</th><th>2% 费谁掏</th><th>质押者的半份 =</th></tr>
+      <tr><td>盈利平仓</td><td>赢家自己（赢家里拿 2%，得 98%）</td><td>折减后盈利的 1%</td></tr>
+      <tr><td>亏损平仓</td><td><strong>LP</strong>（从亏损换来的收益里切，输家照亏全额、零附加）</td><td>亏损额的 1%</td></tr>
+      <tr><td>清算（可用余额开仓、队列空）</td><td>被没收的保证金</td><td>没收保证金的 1%</td></tr>
+      <tr><td>清算（<b>排队余额</b>开仓）</td><td>没有这笔费</td><td><b>0</b>——这笔清算不产生任何分红</td></tr>
+    </table>
+    <p><strong>“输赢都算”的两种说法，对一下口径</strong>：你简报里记的“已实现 PnL 的 1%（输赢都算）”和原文“每笔费用的一半”是同一件事——2% × 50% = 1%。关键在<strong>视角切换</strong>：交易者视角，只有赢家掏钱（输家“只赔 PnL 无附加”说的就是这一侧）；换成 staker 收入视角，每一笔已实现 PnL——<strong>赢的亏的都是流水</strong>——各产出 1% 分红，唯二例外是排队余额清算（根本没这笔费）和队列活跃期（有费但暂停派发）。所以质押者的真实身份是<strong>赌场股东</strong>：全场每张牌桌的流水都有你一份，自己不用上桌。你研究的四个高手每笔 -100% 的清算，从他们自己看是爆仓，从股东名册看也记了一笔“1% 保证金”的收入（若当时队列是空的）。</p>
+    <p><strong>50/50 分账</strong>：另一半给 dev fee recipient。提醒一句调研八记过的风险——这个地址是 owner 可设置的参数，不是合约写死的；“五五开”今天是事实，不是硬承诺。</p>
+    <p><strong>派发条件（队列空且 LP 有钱）</strong>：容易被读成“排队期分红就没了”，其实不是。费用在平仓那一刻就从赢家应得里扣掉了（排队债权按扣费后记账），只是分给 stakers 的那半暂存在协议里不发。<strong>延后，不是没收</strong>。但另一面也要看到：LP 长期贫困时，源一的实际现金流是停摆的，质押者陪跑——LP 的贫富直接决定这页两种收入的占比。</p>
+    <p><strong>源二：$5M cap 溢出扫出。</strong><span class="tag n">★ 新细节 ①</span> 原文用括号给了 tracked LP 的官方定义——“<em>the protocol's running tally of LP profit and loss</em>”（协议对 LP 盈亏的<strong>滚动累计</strong>）。之前调研直接使用了这个词但没有解释：它不是“LP 池子里现在的现金”，而是记账意义上的累计盈亏，两者的差正是赔付队列那些白条。</p>
+    <p>$5M cap 的经济含义：LP 从 $0 自举（Martingaler 机制，用户亏损充实 LP），$5M 是这条自举路的<strong>毕业线</strong>。之下，LP 处于“补库存模式”——利润全部留着垫底，股东只有源一那点费率分成；之上，切换到“分红模式”——溢出的每一块美元都可扫给 stakers。这给 PAPER 估值提供了一个清晰的分界：<strong>LP 越接近 $5M，持有的 PAPER 越接近一张纯分红权证</strong>。</p>
+    <p><span class="tag k">✓ 对照费率调研第五节</span>：50/50 分账、queue 空 + LP 覆盖才派发、$5M 后溢出全分、claim 无手续费——四条逐一对上，<strong>零冲突</strong>。这页没读出新矛盾，调研可以直接引用它。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-claiming">3 · Claiming（领取）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> <strong>claim 的落点是 trading balance（站内交易余额），不是链上钱包</strong>。调研五只写了“随时 claim 无手续费”，没写钱到哪。想真正落袋，还要把这笔交易余额走一遍提现流程——恰好是下一页的主题。对研究的实际影响：以后把 staking 收益算进账户资金流时，注意它在站内余额里，<strong>只盯链上 USDC 变动会漏掉这一步</strong>。</p>
+    <p><span class="tag n">★ 新细节 ②</span>（小）“前端实时显示累计余额”暗示记账方式：应计分红<strong>存在质押合约里</strong>（<code>accrued dividends sit in the staking contract</code>），前端只是展示层——余额是链上状态，不是页面本地记的数。</p>
+    <p><span class="tag k">✓ 已知</span> 随时领、签一次钱包签名即可、无手续费（调研五）。结合源一“派发条件”理解：即使协议因队列活跃暂停派发，你<strong>已计入的应计余额不受影响</strong>，等条件恢复后照常可领。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>4 · 读完这页：下一页预告</h2>
+    <p>下一页「Deposits and withdrawals」（1.1K，全 23 页最短）：出入金规则——claim 进来的交易余额怎么回到链上钱包、10 USDC 最低额和 1 USDC 激活费在那页。它也是“资金进出”这条线的收尾。</p>
+    <p>本板块（How it works）此后还剩「The LP and the payout queue」（8.8K，本板块最长）和「Session keys」。lp-queue 是这页“派发条件”的底层——为什么队列活跃时要冻结分红、<code>sideBucket</code> 怎么运转，都在那页展开。本页读得快是应该的：它是你调研里已经写过的一节，官方逐字确认而已。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

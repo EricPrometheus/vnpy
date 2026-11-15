@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Builder codes — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+<style>
+  /* 本页补充样式（范本 style 块之外）：官方「Coming soon」提示框，仅此页的 .callout 使用 */
+  .original .callout {
+    border: 1px solid var(--line); background: #faf6ee; border-radius: 8px;
+    padding: 12px 16px; margin: 16px 0 22px;
+  }
+  .original .callout-head {
+    font-weight: 700; font-size: 13px; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Builder codes」（第三方前端的 1% 分润计划）</h1>
+  <div class="sub">papertrade 官方文档 · How it actually works 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-builder-codes.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1 id="o-top">Builder codes</h1>
+    <p class="doc-lead">A planned 1% revenue share for frontends that originate trades. Not yet live.（一项计划中的收入分成：给“带来交易的前端”分 1%。尚未上线。）</p>
+
+    <div class="callout">
+      <div class="callout-head">Coming soon（即将推出）</div>
+      <p>Builder codes are not yet live. This page describes the planned mechanism so integrators can see the shape of what's coming.</p>
+      <p>【译】Builder codes 尚未上线。本页描述的是计划中的机制，好让集成方（integrators，想把交易接入 papertrade 的第三方工具或前端）提前看到它的轮廓。</p>
+    </div>
+
+    <p>Builder codes will let any frontend earn a share of revenue from trades it originates. The model follows Hyperliquid's native builder-code design: a frontend tags its intents with a builder identifier, and when the trade settles the protocol routes <strong>1%</strong> of the LP-revenue carve to the builder's address.</p>
+    <p>【译】Builder codes 将让任何前端都能从“由它带来的交易”中分到收入。模式照搬 Hyperliquid 原生的 builder-code 设计：前端在自己的每笔交易意图上打一个建设者标识（builder identifier），交易结算时，协议把 LP 收入切出块（LP-revenue carve）中的 <strong>1%</strong> 划给建设者的地址。</p>
+
+    <h2 id="o-no-impact">No impact on the user</h2>
+    <p>Builder codes do not change anything the user pays. The 1% comes from the LP-revenue carve, the same source that funds <a href="#/paper/staking">staker dividends</a>. There is no additional fee on top of the user's trade. From the user's perspective, builder codes are invisible.</p>
+    <p>【译】Builder codes 不会改变用户支付的任何东西。这 1% 来自 LP 收入切出块——与给质押者分红（staker dividends）的是同一个资金来源。用户的交易之上没有任何附加费。从用户视角看，builder codes 是不可见的。</p>
+
+    <h2 id="o-who">Who can register</h2>
+    <p>Anyone running a frontend that drives volume to Papertrade, once builder codes launch.</p>
+    <p>【译】任何运营“给 Papertrade 带来交易量”的前端的人——等 builder codes 上线之后。</p>
+
+    <h2 id="o-canonical">papertrade.xyz is the first canonical frontend</h2>
+    <p><a href="https://papertrade.xyz">papertrade.xyz</a> is the canonical implementation operated by the protocol team, and the protocol's relayer submits every trade.</p>
+    <p>【译】papertrade.xyz 是协议团队亲自运营的标准实现，且每一笔交易都由协议的中继器（relayer）提交。</p>
+    <p>Permissionless builder codes are coming soon. Once the on-chain plumbing is finalised, any frontend will be able to register, tag its intents with a builder identifier, and earn the 1% revenue share on the volume it brings in.</p>
+    <p>【译】无需许可的 builder codes 即将到来。一旦链上管线敲定，任何前端都能注册、给自己的交易意图打上建设者标识、并按自己带进来的交易量赚取这 1% 收入分成。</p>
+
+    <h2 id="o-when">When</h2>
+    <p>No firm date. We will document the registration flow, the per-intent tagging surface, and the builder-payout claim mechanics here once the on-chain plumbing is finalised.</p>
+    <p>【译】没有确定日期。等链上管线敲定后，我们会在这里写清楚三样东西：注册流程、每笔意图的打标接口、以及建设者领付分成的机制。</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>整个快照里最短的一页（正文约 1.5K 字符），讲一个还停在图纸上的功能：<strong>Builder codes（建设者代码）</strong>。你研究过的部分——三层收费、LP 自举与赔付队列、PAPER 排放、质押分成——它一个字都没碰；它只回答一个问题：<strong>将来第三方入口怎么从协议这里分到钱</strong>。</p>
+    <p>它不影响你已确认的任何机制（收费公式、清算、排放曲线照旧），所以这页是“补一块新地图”，不是“对答案”。全页六处内容总览：</p>
+    <table>
+      <tr><th>位置</th><th>内容</th><th>标注</th></tr>
+      <tr><td>导语 + Coming soon 框</td><td>计划中、未上线、写给集成方看</td><td><span class="tag n">★ 新细节</span></td></tr>
+      <tr><td>主段（机制）</td><td>打标 → 结算 → 从流动性池（LP）收入划 1% 给 builder</td><td><span class="tag n">★ 新细节</span></td></tr>
+      <tr><td>No impact on the user</td><td>用户账单一分不变</td><td><span class="tag n">★ 新细节</span></td></tr>
+      <tr><td>Who can register</td><td>任何带量前端，上线后即可注册</td><td><span class="tag n">★ 新细节</span></td></tr>
+      <tr><td>canonical frontend 段</td><td>官方前端 + relayer 提交每笔交易</td><td><span class="tag k">✓ 已知</span></td></tr>
+      <tr><td>When</td><td>没有确定日期</td><td><span class="tag n">★ 新细节</span></td></tr>
+    </table>
+    <p>✓ 只有一条：因为“每笔交易都走协议 relayer”恰好是你影子盘研究反推过的架构事实，这页给了官方文字版。其余五条你的研究背景里本来就没有 builder codes 这一章——不是它们不重要，是这块地图你还没画过。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-top">1 · 开场：一张还没上线的图纸</a><span class="jump">↑ 对应左栏导语与提示框</span></h2>
+    <p><span class="tag n">★ 新细节</span> 原文用词很克制：planned（计划中的）、Not yet live（未上线），功能框干脆就叫 Coming soon。通篇没有一处“已经”——这是官方文档里少见的全虚拟语气页面。</p>
+    <p>留意目标读者：<strong>这页不是写给交易者的，是写给 integrators（集成方）的</strong>——“so integrators can see the shape of what's coming”（让集成方提前看到轮廓）。集成方指想把交易接进 papertrade 的第三方工具或前端；你正在用的 papertrade-ai 这类 MCP 工具就属于这个类别，最后一张卡专门对照。</p>
+    <p>模式来源一句话：照搬 Hyperliquid 原生的 builder-code 设计。在 HL 生态里，builder code 是第三方前端赚分成的基础设施——前端在下单时带上一个建设者标识，按带动的交易量分钱，这是 HL 上第三方前端的通行变现方式。papertrade 抄的是“打标 → 分钱”这个形，但钱从哪出完全不同：HL 用户付手续费，papertrade 用户零手续费，所以这 1% 只能从 LP 收入里出（下一卡）。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-top">2 · 1% 从哪来：从 LP 收入这块蛋糕上切</a><span class="jump">↑ 对应左栏 h1 下方主段</span></h2>
+    <p><span class="tag n">★ 新细节</span> 机制三步（本页核心）：</p>
+    <div class="flow">前端注册 builder code（上线后）
+   ↓
+它带动的每笔交易意图都盖上 builder 标识
+   ↓
+交易结算 → 协议把 LP 收入切出块的 1% 划给 builder 地址</div>
+    <p>术语先钉死：<strong>LP</strong> 是流动性池（用户直接对赌的那个资金池，你的研究主线）；<strong>carve</strong> 是“从池子收入里预先切出来的一块”。池子收入的来源你全部研究过：赢家的 2% 费、亏损侧的 2% LP 费等。所以 builder 的 1% 不是凭空印钱，是<strong>池子已有收入内部的再分配</strong>。</p>
+    <p>原文有个留白值得标注：措辞是 “1% <strong>of the LP-revenue carve</strong>”——是“切出块的 1%”还是“LP 收入的 1%”，本页没给基数定义。质押者分红也是从这同一口锅里出的（原文：the same source that funds staker dividends），两个“1%”的具体口径要等注册流文档化才见分晓。<strong>别急着把这个 1% 代入任何计算。</strong></p>
+    <p>方向性推断（不是原文数字）：这口锅现在的吃饭人是 PAPER 质押者——你研究过的双源收益（已实现 PnL 的 1%，输赢都算 + LP 超 $5M 后溢出全分）。builder 上线等于锅里多一张嘴，对质押者单位收益是<strong>稀释方向</strong>的。但功能未上线、口径未定，你的模型现在不用改，记一笔“质押收益未来有潜在分流”即可。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-no-impact">3 · 用户无感 + 谁能注册</a><span class="jump">↑ 对应左栏两个小节</span></h2>
+    <p><span class="tag n">★ 新细节</span> <strong>No impact on the user</strong>：用户支付的一切不变，交易之上零附加费，原话 “From the user's perspective, builder codes are invisible”（从用户视角看，这功能不存在）。1% 是池子收入内部分配的挪移，不从用户身上再刮一层。</p>
+    <p>为什么要特意设计成“用户无感”？因为 papertrade 的门面就是零成本交易——零手续费、零点差、零滑点、零 gas（你已确认：成交价直接取 HL 盘口中间价）。前端分成若要用户加钱，等于亲手拆自己的招牌。让 LP 出钱，逻辑上是个增长飞轮：<strong>入口带量 → 池子变大 → 池子从既有收入里分一点反哺入口</strong>。</p>
+    <p><strong>Who can register</strong>：一句话——任何“给 Papertrade 带交易量的前端”的运营者，上线后都能注册。没有写任何门槛（无 KYC、无持币要求），呼应下文的 permissionless（无需许可）。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-canonical">4 · 官方前端与 relayer：影子盘结论的官方印证</a><span class="tag k">✓ 已知</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><strong>papertrade.xyz</strong> 是协议团队亲自运营的标准实现（canonical implementation，官方钦定版本），将来第三方前端都照着它接入。</p>
+    <p>真正值得圈起来的是那半句：<strong>“the protocol's relayer submits every trade”</strong>——每一笔交易都由协议的中继器（relayer，代用户把交易广播上链的服务器）提交。这正是你影子盘结论的官方文字版：你曾在 HL 主网约 909 万笔成交里逐笔核对 txHash，零命中、订单流细节拿不到——因为 papertrade 的全部订单流都集中走协议自己的中继，根本不经过 HL 的公开下单路径。当时这是你从数据侧反推的，这页是协议方直接承认的架构事实。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-when">5 · When：没有日期</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> “No firm date”——没有确定日期，连链上管线（on-chain plumbing，合约层的底层管道）都还是“定稿之后”的假设语气。上线前会补三份文档：</p>
+    <ul>
+      <li><strong>注册流程</strong>（registration flow）——前端怎么领到自己的 builder code；</li>
+      <li><strong>每意图打标接口</strong>（per-intent tagging surface）——怎么在每一笔交易上盖 builder 章；</li>
+      <li><strong>领付机制</strong>（builder-payout claim）——分到的钱怎么领走。</li>
+    </ul>
+    <p>实用推论：这三样东西落地之前，任何“现在接入就能拿 papertrade 分成”的说法都超前于协议现状。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>6 · 对照：papertrade-ai 的商业模式拼图 + 下一页预告</h2>
+    <p>把本页放进你正在用的工具里看：<strong>papertrade-ai 是第三方 MCP 工具，替你构造并提交交易——正是本页定义的 “frontends that originate trades / integrators”</strong>（给协议带来交易量的入口方）。</p>
+    <p>builder codes 一旦上线，这类工具的商业模式就有了现成拼图：注册 builder code → 每笔交易打标 → 按带进来的量从 LP 收入分 1%，且用户一分钱不多付。换句话说，将来你用它，工具方赚的是“你的交易量”从池子收入里抽的成，不是向你收的费。</p>
+    <p>两个含义：</p>
+    <ul>
+      <li><strong>费用侧</strong>：现在没有这个费，上线后你也不多付一分钱——交易成本模型不用加任何项；</li>
+      <li><strong>激励侧</strong>：工具方收入 = 带动的交易量，“多开、开大”对它有利；而你的研究已证明这个池子的赢家靠少而精的出手（NBS 式少而大的打法），高频带量恰是输家画像。<strong>工具的激励与你的 PnL 最优不同向，下单节奏要握在自己手里。</strong></li>
+    </ul>
+    <p>现状一句话：未上线，第三方工具目前没有从协议侧分润的任何通道。</p>
+    <p>下一页预告：How it actually works 板块只剩最后一页「<strong>Risk</strong>」（风险）。读完它整个机制板块闭环——预计会展开清算与强平细节，届时可对照你回测的清算成本数字（例如合成策略回测 46 次清算，每次干净地 -100% 保证金）。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

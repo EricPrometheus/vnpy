@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · FAQ — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「FAQ」（常见问题）</h1>
+  <div class="sub">papertrade 官方文档 · Introduction 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/Introduction/intro-faq.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+    <h1>FAQ</h1>
+    <p class="doc-lead">Common questions about how Papertrade works, what it costs, and what's actually onchain.（关于 Papertrade 怎么运作、收多少钱、链上到底有什么的常见问题。）</p>
+    <h2 id="o-onchain">How is it onchain?</h2>
+    <p>All of Papertrade's trading logic lives entirely on the HyperEVM L1 (Hyperliquid's smart-contract layer), while USDC balances are held entirely on HyperCore (Hyperliquid's native spot ledger). The two are kept separate: the Exchange contract on HyperEVM tracks all trading state (positions, queue, per-user balances) and moves USDC through HyperCore via CoreWriter precompile actions.</p>
+    <p>【译】Papertrade 的全部交易逻辑完全住在 HyperEVM L1（Hyperliquid 的智能合约层）上，而 USDC 余额完全保存在 HyperCore（Hyperliquid 的原生现货账本）里。两者分开管：HyperEVM 上的 Exchange 合约记录所有交易状态（仓位、队列、每用户余额），并通过 CoreWriter 预编译动作在 HyperCore 上搬动 USDC。</p>
+    <p>For the gated trading surface, public maintenance paths, and admin-key model see <a href="#/how/risk" title="官方文档路径 #/how/risk">Risk</a>.</p>
+    <p>【译】受门禁保护的交易入口、公开维护路径和管理密钥模型见 Risk 一页。</p>
+    <h2 id="o-trades">How do trades work?</h2>
+    <p>Trades are synthetic swaps between the user and the LP. No perpetual contracts are traded on Hyperliquid. Each trade executes at Hyperliquid's order-book mid. No funding costs and no slippage: you get the BBO mid regardless of size, subject to the per-instrument OI cap.</p>
+    <p>【译】交易是用户与 LP（流动性池）之间的合成互换——不是真的交换资产，只是按价差结算的对手盘合约。Hyperliquid 上并没有真正的永续合约在被交易。每笔成交价 = Hyperliquid 订单簿中间价。无资金费、无滑点：不管单子多大都按 BBO 中间价给你成交，前提是不超过该品种的持仓量上限（OI cap）。</p>
+    <p>When you first connect, the app creates a <a href="#/learn/session-keys" title="官方文档路径 #/learn/session-keys">session key</a> for you, which eliminates the need to confirm future trades with a wallet signature.</p>
+    <p>【译】首次连接时，应用会自动为你创建一个会话密钥（session key），此后每笔交易都不再需要用钱包签名确认。</p>
+    <h2 id="o-oracle">How does the oracle work?</h2>
+    <p>Papertrade reads prices through <a href="#/how/pricing-bbo" title="官方文档路径 #/how/pricing-bbo">Hyperliquid precompiles</a>: a free, instant, reliable oracle that any HyperEVM contract can read directly from within the L1. No off-chain feed and no price signer.</p>
+    <p>【译】Papertrade 通过 Hyperliquid 预编译读价格：一个免费、即时、可靠的预言机，任何 HyperEVM 合约都能在 L1 内部直接读取。没有链下喂价，也没有价格签名者。</p>
+    <h2 id="o-markets">What markets are available, and what's the max leverage?</h2>
+    <p>Currently <strong>BTC</strong> and <strong>ETH</strong>, both with up to <strong>1000× leverage</strong>. A single position's notional (margin × leverage) can be up to <strong>$10M</strong>. The protocol can list any perpetual contract on Hyperliquid, including <strong>HIP-3</strong> markets. New markets are added by the contract owner.</p>
+    <p>【译】目前有 BTC 和 ETH 两个市场，都支持最高 1000 倍杠杆。单个仓位的名义价值（保证金 × 杠杆）上限 $10M。协议可以上架 Hyperliquid 上的任何永续合约，包括 HIP-3 市场。新市场由合约 owner 添加。</p>
+    <h2 id="o-cost">What does it cost to trade?</h2>
+    <p>In order to maintain solvency given the trader-favoured nature of offering no slippage at BBO, everything the protocol takes from a trader comes out of a winning close:</p>
+    <p>【译】为了在「按 BBO 无滑点成交」这种偏向交易者的设定下维持偿付能力，协议从交易者身上拿走的一切都出自盈利平仓：</p>
+    <ol type="1"> <li>A <strong>0.2 bps jitter-protection deadband</strong>: the gain is measured as if the exit were 0.2 bps less favourable, so a win smaller than that pays nothing (see <a href="#/how/risk" title="官方文档路径 #/how/risk">Risk</a> for details).</li> <li><strong><a href="#/how/asymmetric-impact" title="官方文档路径 #/how/asymmetric-impact">Asymmetric impact</a></strong>: a smooth haircut on the remaining gain that shrinks as the price move between entry and exit grows.</li> <li>A <strong>2% win fee</strong> on the gain after impact.</li> </ol>
+    <p>【译】① <strong>0.2 bps 抗抖动死区</strong>：盈利按「出场价差 0.2 bps」来计量，小于这个数的赢不收任何费（详见 Risk）。② <strong>不对称影响</strong>：对剩余盈利的平滑折减，入场→出场价格变动越大，折得越少。③ 对影响折减后的盈利再收 <strong>2% 赢家费</strong>。</p>
+    <p>Losses pay nothing on top of the loss itself. Losing closes and liquidations carry a 2% fee too, but it is carved from the LP's gain, not added to your loss, and it is charged only while the payout queue is empty and the LP can cover it. Liquidating a position opened from your queued balance never carries the fee. Fees are split between stakers and the dev fee recipient (see <a href="#/paper/staking" title="官方文档路径 #/paper/staking">Staking &amp; claims</a>).</p>
+    <p>【译】亏损只在亏损本身之外不多收一分。亏损平仓和清算同样有一笔 2% 费，但它是从 LP 的收益中切出的，不会加到你的亏损上；且只在赔付队列为空、LP 覆盖得起时才收。清算一个用排队余额开的仓永远不收这笔费。费用在质押者与开发费接收方之间分成（见 Staking &amp; claims）。</p>
+    <h2 id="o-margin">Can I add margin to my position?</h2>
+    <p>No. Every position is a discrete slug that cannot be modified once opened. If you want more headroom on a position, close it and reopen with more margin.</p>
+    <p>【译】不能。每个仓位都是一坨离散的独立单元，开仓后不可修改。想要更多空间？平掉重开、加大保证金。</p>
+    <h2 id="o-liquidation">What happens during a liquidation?</h2>
+    <p>Each position has a displayed <strong>bust price</strong>, which is deliberately set a small distance before the voluntary close path would exhaust the position's equity. Liquidation is a hard bust: crossing the displayed bust price forfeits the full isolated margin, even if a voluntary close immediately beforehand could return some equity. Once the BBO crosses that trigger, the position can be liquidated; the contract removes it and applies the full-margin liquidation accounting.</p>
+    <p>【译】每个仓位都有一个显示的强平价（bust price），它被故意设在「自愿平仓路径耗尽仓位权益」之前一小段距离。清算是硬性爆仓：越过显示的强平价就没收全部隔离保证金——哪怕在此之前一瞬自愿平仓本还能拿回一些权益。BBO 一越过触发价，仓位即可被清算；合约将其移除并按「全保证金没收」记账。</p>
+    <p>The protocol's liquidation keeper submits liquidations as soon as a position crosses its bust price.</p>
+    <p>【译】协议的清算 keeper（自动清算机器人）会在仓位一越过强平价时立刻提交清算。</p>
+    <h2 id="o-paper">Is PAPER fairly launched?</h2>
+    <p>Yes. PAPER starts from a supply of <strong>zero</strong>. There is no pre-mint, no team allocation, no VC allocation, no airdrop, and no vesting schedule. Every token in existence has been minted to a trader who closed at a loss or got liquidated. The supply is purely community-owned by definition: the only mint path is through trading. At launch PAPER can't be transferred between wallets; staking and unstaking still work.</p>
+    <p>【译】是。PAPER 从零供应起步：没有预铸造、没有团队分配、没有 VC 份额、没有空投、没有锁仓释放计划。存在着的每一个代币，都铸给了亏损平仓或被清算的交易者。供应按定义就是纯社区所有：唯一的铸造路径是交易本身。上线初期 PAPER 不能在钱包之间转账；质押与解押不受影响。</p>
+    <h2 id="o-lp">How can I deposit to the LP?</h2>
+    <p>You can't. The LP is made of cumulative user losses, and the PAPER token owns the future LP revenue. The only way to earn <a href="#/paper/overview" title="官方文档路径 #/paper/overview">PAPER</a> is to close a losing trade, which directly adds to the LP and mints PAPER for you. If you already hold PAPER, you can stake it to start earning the staker share of protocol fees and LP surplus, paid in USDC.</p>
+    <p>【译】不能。LP 由累计用户亏损构成，PAPER 代币拥有 LP 未来的收入。赚取 PAPER 的唯一方式是做一笔亏损平仓——它直接充实 LP 并为你铸造 PAPER。如果你已持有 PAPER，可以质押它，开始赚取协议费和 LP 盈余中属于质押者的份额，以 USDC 支付。</p>
+    <h2 id="o-frontend">Can I build my own frontend?</h2>
+    <p>Yes, but trading goes through Papertrade's relayer. A third-party frontend produces the same signed intents and submits them through the relayer, which batches them onchain; the contracts don't accept opens, closes, session-key registration, proxy deployment, or staking actions from anyone else. Withdrawals still require the user's real wallet signature.</p>
+    <p>【译】可以，但交易必须经过 Papertrade 的 relayer（中继器）。第三方前端产生同样的签名意图并经 relayer 提交，由它批量上链；合约不接受来自其他任何人的开仓、平仓、会话密钥注册、代理部署或质押动作。提现仍然需要用户真实钱包的签名。</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>FAQ 是整份文档的「压缩饼干」：你研究里的每个大结论——影子盘、三层收费、硬性清算、PAPER 亏损铸造——都能在这页找到一句官方的浓缩说法。它适合当<strong>对照答案纸</strong>：逐问读一遍，检查官方口径和你调研的口径有没有对不上的地方。本页已在聊天中带读过，这次做成对照页并补齐讲解。</p>
+    <p>10 问共 <strong>9 处「✓ 已知」（费率调研全覆盖，快速对答案）、9 处「★ 新细节」</strong>，集中在四个地方：CoreWriter 这个搬钱通道的名字、会话密钥、LP 侧 2% 费的收取条件、relayer 对提交通道的垄断。标 ✓ 的滑过，标 ★ 的停一下。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-onchain">1 · How is it onchain?（怎么上链的）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 交易逻辑住 HyperEVM（Hyperliquid 的智能合约层）、USDC 余额住 HyperCore（Hyperliquid 的原生现货账本），两边分开管——与你确认过的「钱与账本分离」架构一致。</p>
+    <p><span class="tag n">★ 新细节</span> <strong>CoreWriter</strong>：HyperEVM 合约往 HyperCore 账本搬 USDC 的官方通道（一类预编译动作）。名字之前没记过，机制就是「合约下指令、原生账本动钱」。</p>
+    <p>这节是<strong>影子盘结论的架构根源</strong>，值得把因果链说全：你在 HL 主网 909 万笔成交里 txHash 零命中，不是运气差，是架构注定——papertrade 的「成交」发生在 HyperEVM 合约内部（用户与 LP 池做合成互换），压根不在 Hyperliquid 主网的订单簿上发生。主网只能看到「这个合约的状态变了」，看不到「谁和谁在什么价位成了交」；链上能公开审计的只剩 HyperCore 账本上的 USDC 余额变动。订单流细节（想不想买、挂在哪、撤没撤）从来没上过链。你反推策略时只能拿到仓位切片、拿不到过程，源头就在这一节的两句话里。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-trades">2 · How do trades work?（交易怎么成交）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 用户与 LP 的合成互换、Hyperliquid 上没有真永续合约在动、按订单簿中间价（BBO mid）成交、无资金费无滑点——逐条对应你的费率调研。</p>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>per-instrument OI cap</strong>：每个品种有全市场持仓量上限（OI = open interest，未平仓合约总量）。单仓 $10M 的上限你已知，「整个品种最多容纳多少仓」是新的。含义：极端行情大家往同一边挤时，你的单子可能开不满。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>会话密钥（session key）</strong>：首次连接时应用自动替你建的一把「一段时间内免签名」的授权钥匙，之后每笔交易不用再掏钱包签名。这就是「降低手滑成本」的机制面——签名摩擦被拿掉后，开仓动作退化为「点一下」。对研究的两层含义：(a) #9、#7 那种秒级高频入场在操作上才成为可能——若每枪都要钱包确认，1.7 枪/小时都做不到；(b) 你自己试盘时，1000 倍杠杆下「点一下就成交」，仓位输入框是最后一道保险丝。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-oracle">3 · How does the oracle work?（预言机怎么工作）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 价格通过 Hyperliquid 预编译（precompile，链内建好、合约可直接调用的特殊接口）读 BBO 中间价：免费、即时、无链下喂价、无价格签名者。</p>
+    <p>补一句为什么这话重要：单一价格源 + 无签名者 = 喂价操纵这条路被焊死（预言机攻击做不了）；但代价是 papertrade 的盘口与 HL 主网<strong>完全同步</strong>——你在 Binance 看到的领先滞后、两边价差，在这里不存在。这正是你回测教训的镜像：HL 原生 1s 数据测得出秒级规律、Binance 代理版测不出——HL 的微结构与 Binance 不同步，借道 Binance 数据复现 HL 盘口节奏，架构上就先输了。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-markets">4 · 市场与最大杠杆</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> BTC / ETH 双市场、最高 1000 倍杠杆、单仓名义（保证金 × 杠杆）上限 $10M——与调研一致。</p>
+    <p><span class="tag n">★ 新细节</span> <strong>HIP-3 可扩展 + owner 上新</strong>：协议理论上能上架任何 HL 永续（HIP-3 是 Hyperliquid 上「用抵押品就能部署新永续市场」的机制），但新市场由合约 owner 添加。两点提醒：(a) 市场列表是可变的——你研究的四个账户目前只活动在 BTC/ETH 上，未来上新后秒级规律的样本结构会变；(b) 上市权是中心化的，不影响单笔结算，但决定这个交易所「会长成什么样」。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-cost">5 · What does it cost to trade?（交易成本）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 三层收费全部只作用于盈利平仓，与费率调研完全一致。开头那句是第一性原理：给了「无滑点 BBO」这种偏向交易者的待遇，就得在赢家身上收回来。</p>
+    <div class="flow">盈利平仓的三层：
+原始盈利
+ ↓ ① 0.2 bps 死区（小于它 = 白赢，不收费）
+ ↓ ② 不对称影响折减（scale ≤ 0.9，波动越小砍越狠）
+ ↓ ③ 2% 赢家费（收折减后的盈利）
+= 到手金额
+
+亏损平仓：只赔 PnL，用户侧无附加</div>
+    <p><span class="tag n">★ 新细节</span> 亏损侧那句要读细：亏损平仓和清算<strong>也有 2% 费，但从 LP 的收益里切，不加到你的亏损上</strong>，且只在赔付队列为空、LP 覆盖得起时才收；用排队余额开的仓被清算则永远不收。你调研的口径「亏损只赔 PnL 无附加」在用户侧成立，但 LP 赔钱时实际只出 98% 净额。对你 solvency 建模（LP 消耗速度）是个可补的修正项——而且它自带自我保护：<strong>LP 最缺钱的时候（队列活跃）这笔费反而收不到</strong>。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-margin">6 · Can I add margin to my position?（能加保证金吗）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 不能。仓位一次成型（discrete slug，离散的独立单元），开仓后不可加保证金、不可调杠杆；想加码只有一条路：平掉重开，或者另开一仓。</p>
+    <p>这节是 <strong>NBS 同秒拆单行为的官方出处</strong>。NBS（#3，876 倍杠杆动量猎手）在同一秒连发多笔同向单，不是分批建仓的艺术——是「加仓」这个动词在 papertrade 上的全部语法。想从 100 USDC 保证金加到 200？唯一动作是再开一仓。约束塑造行为：因为仓位不能改，「一次决策」天然会变成「一串订单」。</p>
+    <p>回测上的具体含义：机械版 19 枪/小时 vs 真人 1.7 枪/小时的对比里，「一枪」的计数口径值得再想——真人的同秒多单更像<strong>一次决策被拆成 N 笔</strong>。若按「同秒簇」合并后再数事件数、对照事件稀疏性假设，结论可能不一样（你现在的结论是稀疏性复制不了、规则化回测为负，这条不推翻，只是提示一个没试过的口径）。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-liquidation">7 · What happens during a liquidation?（清算时发生什么）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 清算 = 硬性没收全部保证金；bust 缓冲约 5 bps（1000 倍杠杆下价格反向约 0.052% 即清算）——与回测报告引用的清算成本口径一致。</p>
+    <p><span class="tag n">★ 新细节 ①</span> bust price 的设计意图：「<strong>故意设在自愿平仓路径耗尽权益之前一小段距离</strong>」。人话版：强平线画在你本来还能自己跑掉的位置的<strong>前面</strong>，越线那一刻，哪怕下一毫秒手动平仓也拿不回权益了。这就是「惩罚扛单」的制度化——扛单的尾部成本不是「亏光浮盈」，是「全额保证金蒸发」，没有中间态可谈。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>liquidation keeper</strong>：协议养的自动清算机器人，仓位一越线就提交清算，无延迟、无仁慈窗口。对照你的研究：NBS 145 笔里只有 1 次清算——高手都在刻意避开这条线；这里确认了机制面：清算在这个盘子上是确定性事件（BBO 越线即触发），不存在「差点爆掉但被宽限救回」的情节。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-paper">8 · Is PAPER fairly launched?（PAPER 是公平发射吗）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 从零供应起步：无预铸、无团队/VC 分配、无空投、无锁仓释放；唯一铸造路径 = 亏损平仓或被清算；上线初不可转账、只能质押——与调研的「LP 从 $0 自举」一致。</p>
+    <p>为什么坚持这么设计：LP 从零开始，就没有「池子里躺着的钱是谁的」这个终极问题——每一分钱都是输家的钱，每一个代币都是输家的收据。亏损者付出真金白银的同时铸出对未来的收费权，等于<strong>输家自动成为股东</strong>。这也是「没有庄家跑路风险」叙事的根基：庄家的钱从一开始就不存在，想跑也没得跑。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-lp">9 · How can I deposit to the LP?（能给 LP 存钱吗）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 不能。LP = 累计用户亏损；PAPER 拥有 LP 未来的收入；赚 PAPER 的唯一方式是做一笔亏损平仓；持币者质押后吃协议费 + LP 盈余（USDC 支付）。</p>
+    <p>一句话讲透为什么拒绝存款：如果允许外部注资 LP，「亏损铸造 PAPER」就不再是 LP 的唯一进项，「LP 越穷、每美元亏损铸币越多」的排放曲线也失去意义——输家收据会被稀释。整个代币经济学建立在「LP 只能靠亏损生长」这条单行道上，关闭存款入口是<strong>保护设计</strong>，不是功能缺失。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-frontend">10 · Can I build my own frontend?（能自建前端吗）</a><span class="tag n">★ 本页最值得停的一节</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> 能建前端，但<strong>所有交易动作必须走官方 relayer</strong>（中继器：替用户把签名意图打包提交上链的服务）。合约白名单了唯一提交通道：开仓、平仓、会话密钥注册、代理部署、质押，第三方一律不收；唯一例外是提现——必须用户真实钱包亲自签名。</p>
+    <p>三层含义：</p>
+    <ul>
+      <li><strong>安全面</strong>：私钥永远不交给前端，前端只能递签名意图；「提现要真签」保证被盗前端卷不走本金——门禁的口子留得很有分寸。</li>
+      <li><strong>研究面（重点）</strong>：不管界面长什么样，订单流都汇进同一个 relayer 再批量上链。这是影子盘的<strong>第二根源</strong>——第一根源是成交本身在合约内部对赌（第 1 节），第二根源是提交通道被垄断 + 批量打包：链上连「哪笔交易来自谁、什么意图」都被批次搅在一起。做数据挖掘的人只能拿到结果（仓位、余额），永远拿不到过程（挂单、改单、撤单）。第三方前端也一样——它产出的签名意图和官方前端完全相同，绕不开。</li>
+      <li><strong>生态面</strong>：前端没有护城河（人人产出同样的签名意图），护城河全在 relayer 和合约里——典型的「胖协议、瘦应用」。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2>读完后 · Introduction 板块小结</h2>
+    <p>Introduction 三页到此读完，回答的是同一个问题：「这是个什么东西」。FAQ 作为板块收尾，把前两页的机制用问答复述了一遍，并补了三个此前没明说的点：会话密钥、LP 侧 2% 费的收取条件、relayer 垄断。</p>
+    <p>对照你的研究：架构（影子盘根源）、成本（三层费）、清算（硬没收）、代币（亏损铸造）——Introduction 层面<strong>没有一条与你的结论冲突</strong>，需要修正的为零，值得记下的就是 ★ 标出的那几处。下一板块 How it works（#/how/…）开始拆机制细节，成员其实这页原文的链接已经剧透了：Risk、Asymmetric impact、Pricing &amp; BBO、Staking &amp; claims。那些页信息密度大，讲解会比原文更长。</p>
+  </div>
+
+</div>
+
+</div>
+
+</body>
+</html>

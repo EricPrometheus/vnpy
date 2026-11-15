@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Staking &amp; claims — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Staking &amp; claims」（质押与领取）</h1>
+  <div class="sub">papertrade 官方文档 · $PAPER 板块 第 2 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/PAPER/paper-staking.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Staking &amp; claims</h1>
+    <div class="doc-lead">
+      <p>Stake PAPER, earn a pro-rata share of protocol revenue in USDC. Stake and unstake are both instant: no cooldown, no lockup.</p>
+      <p>【译】质押 PAPER，按比例分享协议收入（以 USDC 支付）。质押和取消质押都是即时的：没有冷却期，没有锁仓。</p>
+    </div>
+
+    <h2 id="o-stake">Stake</h2>
+    <p>In the normal app flow, stake from the app with a wallet signature.
+    Your stake shares in every distribution from then on. No vesting, no
+    lockup.</p>
+    <p>【译】正常流程里，你在 App 内用钱包签名完成质押。从那一刻起的每一次分发你都有份。没有 vesting（线性解锁），没有 lockup（锁仓）。</p>
+    <p>The app submits your signed stake as <code>stakeBySig</code> through
+    the relayer; direct <code>stake</code> calls are disabled. The PAPER
+    token auto-approves the staking contract, so the user does not need a
+    separate approval transaction.</p>
+    <p>【译】App 会把你签好名的质押以 <code>stakeBySig</code> 的形式通过中继器提交；直接调用合约的 <code>stake</code> 被禁用。PAPER 代币已自动授权质押合约，所以你不需要单独发一笔授权（approval）交易。</p>
+
+    <h2 id="o-unstake">Unstake</h2>
+    <p>Unstake through the same staking flow, again with a wallet signature.
+    Your PAPER returns to your wallet balance immediately, your stake stops
+    earning fees, and any USDC rewards already accrued remain claimable.
+    There is <strong>no cooldown</strong>. The app submits it as
+    <code>unstakeBySig</code> through the relayer.</p>
+    <p>【译】取消质押走同一套流程，同样用钱包签名。你的 PAPER 立即回到钱包余额，质押停止产生收益，而已经累积、还没领的 USDC 奖励仍然可以领取。<strong>没有冷却期</strong>。App 以 <code>unstakeBySig</code> 通过中继器提交。</p>
+
+    <h2 id="o-claims">Claims</h2>
+    <p>Trading-fee revenue accrues as a per-stake claimable USDC balance via
+    the global <code>accRewardPerShare</code> accumulator. Claim any time
+    through the app; the claim credits your USDC balance on the Exchange
+    contract, and from there you can withdraw to HyperCore. The app submits
+    it as <code>claimBySig</code> through the relayer.</p>
+    <p>【译】交易费收入通过全局累加器 <code>accRewardPerShare</code>，累积成"每份质押可领取的 USDC 余额"。随时可以在 App 里领取：领取会把 USDC 记到 Exchange 合约上你的余额里，然后你可以从那里提现到 HyperCore。App 以 <code>claimBySig</code> 通过中继器提交。</p>
+    <p>Want to know your unclaimed balance without spending gas? Read
+    <code>PaperStaking.pendingReward(addr)</code>. It includes only rewards
+    that have already been distributed.</p>
+    <p>【译】想知道自己未领取的余额、又不想花 gas？读 <code>PaperStaking.pendingReward(addr)</code> 就行。注意：它只包含已经分发过的奖励。</p>
+
+    <h2 id="o-how-rewards-arrive">How rewards arrive</h2>
+    <p>Fee revenue lives in two places until distributed:</p>
+    <p>【译】在分发出去之前，手续费收入待在两个地方：</p>
+    <ol type="1">
+    <li>The <strong>Exchange's <code>stakerFeeAccumulator</code></strong>
+    collects the staker share of every trade fee. Anyone can call
+    <code>Exchange.pushStakerFees()</code> to forward the accumulated
+    balance, plus any LP excess above the staker
+    reward cap, to PaperStaking.</li>
+    </ol>
+    <p>【译】第一站：Exchange 合约的 <code>stakerFeeAccumulator</code>（质押者费用池）收下每笔交易费里属于质押者的份额。任何人都可以调用 <code>Exchange.pushStakerFees()</code>，把这里攒下的余额——连同 LP 超出 staker 奖励上限的全部溢出——一并推送给 PaperStaking。</p>
+    <ol start="2" type="1">
+    <li>Once received by PaperStaking, distribution updates the global
+    <code>accRewardPerShare</code> so all stakers' pending rewards advance
+    pro-rata. Direct public <code>distribute()</code> is disabled;
+    distribution runs as a keeper-signed <code>distributeBySig</code>
+    submitted through the relayer, which pushes fees first.</li>
+    </ol>
+    <p>【译】第二站：钱一到 PaperStaking，分发就会更新全局的 <code>accRewardPerShare</code>，所有质押者的待领奖励按比例一起前进。公开的 <code>distribute()</code> 被禁用；分发只能以 keeper（定时干活的机器人）签名的 <code>distributeBySig</code> 经中继器执行，而且签名消息里先推费、后分发。</p>
+    <p>The protocol's fee-push keeper does both, so users don't have to
+    think about it.</p>
+    <p>【译】协议的费用推送 keeper 把这两步都包了，用户完全不用操心。</p>
+
+    <h2 id="o-the-math">The math</h2>
+    <p>Each distribution splits the USDC that PaperStaking has newly
+    received across stakers in proportion to their staked balance at that
+    moment. There are no boosts, no lockups, no tiers: every staked PAPER
+    earns the same from a given distribution.</p>
+    <p>【译】每一次分发，把 PaperStaking 新收到的 USDC 按"分发那一刻各人的质押量"比例分掉。没有加速权重、没有锁仓加成、没有分级：同一笔分发里，每一份质押的 PAPER 赚得一样多。</p>
+
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 大白话讲解（对照你的调研）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>这是 $PAPER 板块的第 2 页。前一页（overview）讲 PAPER 这个代币是什么，本页讲它唯一的用法：押进去、领分红。你的费率调研第五节末条已经记过结论级的一句话——"随时 stake/unstake，无锁定、无冷却、无 vesting；分红 USDC 随时 claim，无手续费"——本页官方把这句话展开成了具体的合约动作，并第一次完整给出"钱从哪里流到哪里"。</p>
+    <p><span class="tag k">✓ 已知</span>（快速带过）：</p>
+    <ul>
+      <li>收益双源：每笔交易费的 staker 份额 + LP 超 $5M staker cap 的溢出——本页的 <code>stakerFeeAccumulator</code> 就是它的合约落点；</li>
+      <li>按质押比例分配（pro-rata），没有额外花样；</li>
+      <li>上线初期 PAPER 不可转账，质押/取消质押是这个代币仅有的两个动作（调研第六节）。</li>
+    </ul>
+    <p><span class="tag n">★ 新细节</span>（本页增量）：</p>
+    <ul>
+      <li>全部操作走 relayer（中继器：替你把签名交易广播上链的官方服务器，你全程不付 gas）的签名模式——<code>stakeBySig</code> / <code>unstakeBySig</code> / <code>claimBySig</code>，直接调合约的公开入口被禁；</li>
+      <li>PAPER 代币合约自动授权了质押合约，省掉一笔单独的 approve 交易；</li>
+      <li>claim 领到的 USDC 先记在 Exchange 合约上，还要再提一步才到 HyperCore；</li>
+      <li><code>pendingReward()</code> 免 gas 查未领余额，但只统计已分发的部分；</li>
+      <li>分发由协议的 fee-push keeper 驱动：先推费、后分发，公开 <code>distribute()</code> 被禁。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-stake">1 · Stake：签一次名就完成</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 无 vesting、无 lockup——这正是调研第六节"上线初期 PAPER 不可转账，只能质押/取消质押"的另一面：既然不能卖，押进去和取出来就是这个代币的全部玩法，官方把这两个动作做到了零摩擦。</p>
+    <p><span class="tag n">★ 新细节</span> 之一：从质押成功那一刻起，之后每一次分发都按比例有你的份（"shares in every distribution from then on"）——不是按月结算，是每笔分红流过都记账。</p>
+    <p><span class="tag n">★ 新细节</span> 之二：<code>stakeBySig</code> 走 relayer。你的钱包只负责签名，"发上链"这件事由官方服务器代劳，所以质押也是零 gas——和平台"交易无点差、无滑点、无资金费、无用户 gas"是同一套设计哲学。</p>
+    <p><span class="tag n">★ 新细节</span> 之三：自动 approve。在标准 ERC20 流程里，想把代币押进某个合约，得先发一笔 approve 交易（授权：允许目标合约动用你的代币），再发第二笔质押交易——两笔交易两份 gas。PAPER 代币合约直接写死了对质押合约的授权，第一步被省掉，用户体感是"签一次名就完成"。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-unstake">2 · Unstake：退出是立即生效，不是申请</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 无冷却、无锁仓——费率调研第五节末条原话，本页证实。对照一下常见做法：中心化交易所的活期理财常有解绑期（7~14 天），DeFi 里更常见"锁越久权重越高"的设计。这里 un-stake 不是"提交退出申请"，签名一落立即生效。</p>
+    <p><span class="tag n">★ 新细节</span> 退出瞬间同时发生三件事，文档一句带过但很关键：① PAPER 立即回钱包；② 从此停止产生收益；③ 已经累积、还没领的 USDC 不会被没收——仍然可领取。"停押"和"清账"是两回事，账上的钱永远是你的。</p>
+    <p>为什么敢做成即时退出？一个机制层面的解读（文档没解释，这是从规则推出来的）：质押池里从来不存在"你的本金"——分红是从外面（手续费收入）流进来的，退出的人不带走池子里的一分钱，只是以后不再参与分。没有挤兑风险，自然就不需要用锁仓来防挤兑。协议留住人的方式不是锁，而是分红流本身。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-claims">3 · Claims：随时领、零手续费，但"领了"不等于"到账"</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 随时 claim、无手续费——调研第五节末条，本页证实。</p>
+    <p><span class="tag n">★ 新细节</span> 之一：<code>accRewardPerShare</code> 怎么理解。想象食堂的一本公共账：全网只有这一个数，质押池每收到一笔钱，这个数就按"每一份质押该摊多少"往上涨一格；你的待领奖励跟着你押的份数一起涨。这是 DeFi 分红的经典写法——分发时不用挨个遍历所有质押者，只动一个全局数，每个人自己的账在自己领的时候现算。</p>
+    <p><span class="tag n">★ 新细节</span> 之二：领取是两步，不是一步。claim 之后 USDC 先记在 Exchange 合约上你的余额里（和你的交易保证金同一本账），要再发起一次提现才真正回到 HyperCore。所以"领了"不等于"到账钱包"，中间还差一次提现动作。</p>
+    <p><span class="tag n">★ 新细节</span> 之三：<code>PaperStaking.pendingReward(addr)</code> 是链上只读调用——不发交易、不花 gas，随时查未领余额。但官方特意补了一句：它只包含"已经分发到质押池"的奖励。结合下一节就明白：如果 keeper 还没把 Exchange 里攒的钱推过来，这里查出来的数会偏小——钱在半路上，不是丢了。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-how-rewards-arrive">4 · How rewards arrive：钱分两站走</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>本页信息量最大的一节——你研究里"质押者收益双源"在这里看到了合约实现。钱的路径：</p>
+    <div class="flow">每笔交易费（盈利费/亏损侧费/清算费中属于 staker 的份额）
+  │
+  ├─ 第 1 站  Exchange.stakerFeeAccumulator
+  │           收两样：① 每笔交易费里属于 staker 的份额
+  │                   ② tracked LP 超出 $5M staker cap 的全部溢出
+  │           pushStakerFees()：任何人可调，把攒的余额推给 PaperStaking
+  │
+  └─ 第 2 站  PaperStaking 分发
+              更新 accRewardPerShare → 所有质押者待领奖励按比例前进
+              公开 distribute() 被禁 → 只能 keeper 签名 distributeBySig
+              （keeper 的签名消息里先推费、后分发）</div>
+    <p><span class="tag k">✓ 已知</span> 两处对照调研：① staker 份额 = 每笔 2% 费用的 50%（另一半给 dev fee recipient）——折算下来就是你研究的"已实现 PnL 的 1%（输赢都算）"；② 溢出 = tracked LP 超过 $5M staker reward cap 的部分全分（调研第五节）。</p>
+    <p><span class="tag n">★ 新细节</span> 之一：<code>pushStakerFees()</code> 是无许可的——任何人都能调。keeper 只是替大家勤快地按这个按钮。反过来说：没有 gas 补贴的话，没人会专门付 gas 替别人推钱，所以协议自己养了一个 fee-push keeper 把"推费"和"分发"两步都包了，用户无感。</p>
+    <p><span class="tag n">★ 新细节</span> 之二：公开 <code>distribute()</code> 被禁，必须走 keeper 签名。一个可能的理由（推测）：分发改变 accRewardPerShare，若任何人能在任意时机触发，理论上可以用临时借来的大额质押"闪进闪出"截留刚进池的那笔钱；把触发权收进 keeper，至少节奏可控。文档没写动机，这一段是机制推演。</p>
+    <p><span class="tag k">✓ 已知</span> 本页没提、但你调研里记着的一条：派发有条件——payout queue 为空且 LP 自由现金能覆盖时才实际派发；盈利者的排队债权在平仓时就已扣掉这份费用，只是分配延后，排队期间费用暂停派发（调研第五节末条 + 第八节风险点 1）。所以 keeper 不是每秒都在分：LP 水下或赔付队列活跃时，accRewardPerShare 会停涨，pendingReward 不动不是 bug，是机制。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-the-math">5 · The math：绝对拉平，不造特权仓位</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 按比例（pro-rata）分配本身没有意外。算个例子演示口径（数字是编的，只演示算法）：某次分发池里新到 1,000 USDC，全网质押 100,000 PAPER，你押 10,000 份（占 10%）→ 这一笔你分得 100 USDC，记进你的待领余额。</p>
+    <p><span class="tag n">★ 新细节</span> "no boosts, no lockups, no tiers"值得单独讲一句：很多分红协议靠"锁 90 天权重 ×1.5""VIP 分级"制造特权仓位，这里刻意全部拉平——同一笔分发里，每份 PAPER 待遇完全一样。和调研第六节的"公平启动"（零供应起步、无预挖、无团队份额、无空投、无 vesting）是同一套设计哲学：整个代币经济里找不到任何"先发特权"。</p>
+    <p>另一个藏在 "at that moment" 里的细节：比例按分发那一瞬间的快照算。先押的人先吃到每一笔；un-stake 之前的最后一笔分红也照吃。进出即时 + 按快照分配，两个设计互相咬合，不留套利缝隙。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>6 · 读完后：$PAPER 板块小结</h2>
+    <p>$PAPER 板块两页（overview + staking）到此读完，PAPER 的完整闭环：</p>
+    <div class="flow">唯一铸造来源 = 亏损（LP &lt; $2M 时 100 PAPER / $1，之后渐近衰减）
+  → 上线初期不可转账
+  → 唯一用途 = 质押
+  → 质押收益 = 交易费的 50% + LP 超 $5M cap 的溢出（USDC 计价）
+  → 随时进出、随时领取：无锁定、无冷却、无 vesting、无手续费</div>
+    <p>一句话定位：PAPER 是"交易所现金流的可退出债权"。亏损的人自动拿到它，拿到的唯一变现方式是分享未来的手续费；而进出完全自由意味着——协议不靠锁仓留人，你对分红流的信心是唯一持仓理由。</p>
+    <p>本页与你调研的口径全部对上，无一冲突。下一个板块是 Martingaler-LP：LP 如何从 $0 自举——也就是你研究里"用户亏损充实 LP"的那套机制。</p>
+  </div>
+
+</div>
+</div>
+
+</body>
+</html>

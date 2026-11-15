@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Mint curve — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Mint curve」（PAPER 铸造曲线）</h1>
+  <div class="sub">papertrade 官方文档 · How it actually works · PAPER 代币的发行曲线 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-mint-curve.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Mint curve</h1>
+    <p class="doc-lead">The flat-then-ratchet curve that turns realised loss basis into PAPER supply. Early activity mints at a constant rate while tracked LP is underwater or small; later activity mints asymptotically less.（一条"先平坦、后棘轮"的曲线，把已实现亏损基数变成 PAPER 供应量：tracked LP 还在水下或很小的早期，铸造按恒定速率进行；越往后的活动，铸出来的越少——渐近式衰减。）</p>
+<h2 id="o-shape">The shape</h2>
+<p>The curve has two regions, parametrised by four constants in
+<code>PaperTokenomics</code>:</p>
+<p>【译】曲线分两段，由 <code>PaperTokenomics</code> 里的一组常数决定：</p>
+<ul>
+<li><p><strong>Flat region</strong> (when
+<code>trackedLpUsd &lt; lpFlatThresholdUsd</code>, including negative):
+mint rate is the constant
+<code>flatRate = 100 PAPER per $1 of mint basis</code>. The mint basis
+is the user's eligible realised loss, not necessarily the amount
+credited to <code>trackedLpUsd</code>.</p></li>
+<li><p><strong>Ratchet region</strong> (when
+<code>trackedLpUsd ≥ lpFlatThresholdUsd</code>): rate decays as the
+high-water-mark of cumulative LP gain past the threshold
+(<code>tailProgressUsd</code>) grows. The closed-form rate at HWM
+<code>H</code> is <code>flatRate · (S / (S + H))²</code> where
+<code>S = tailDecayScaleUsd</code>.</p></li>
+</ul>
+<p>【译】平坦区（<code>trackedLpUsd &lt; lpFlatThresholdUsd</code>，含负值）：费率恒定为 <code>flatRate = 100 PAPER / $1 铸造基数</code>。铸造基数是用户"有资格的已实现亏损"，不一定等于记入 <code>trackedLpUsd</code> 的金额。棘轮区（<code>trackedLpUsd ≥ lpFlatThresholdUsd</code>）：费率随"累计越过高点的 LP 增益"的最高水位（<code>tailProgressUsd</code>）增长而衰减；水位 <code>H</code> 处的闭式费率为 <code>flatRate · (S / (S + H))²</code>，其中 <code>S = tailDecayScaleUsd</code>。</p>
+<p>Live defaults: <code>lpFlatThresholdUsd = $2M</code>,
+<code>flatRate = 100</code>, <code>tailDecayScaleUsd = $120M</code>.</p>
+<p>【译】线上现行默认值：<code>lpFlatThresholdUsd = $2M</code>、<code>flatRate = 100</code>、<code>tailDecayScaleUsd = $120M</code>。</p>
+<figure style="margin:22px 0">
+
+<img
+
+src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNzAwIDM2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik1pbnQgcmF0ZSB2cyBMUCBiYWxhbmNlIiBzdHlsZT0id2lkdGg6MTAwJTtoZWlnaHQ6YXV0bztkaXNwbGF5OmJsb2NrO2JhY2tncm91bmQ6I0ZBRjZFRDtib3JkZXI6MXB4IHNvbGlkICNENENCQkE7Ym9yZGVyLXJhZGl1czo2cHgiPgogICAgICAgICAgPHJlY3QgeD0iNTAiIHk9IjMwIiB3aWR0aD0iMjkuNSIgaGVpZ2h0PSIyODAiIGZpbGw9InJnYmEoMTM5LDMyLDMyLDAuMDYpIiAvPgogICAgICAgICAgPHJlY3QgeD0iNzkuNSIgeT0iMzAiIHdpZHRoPSIxMS44IiBoZWlnaHQ9IjI4MCIgZmlsbD0icmdiYSgxMjIsOTgsNTMsMC4wOCkiIC8+CiAgICAgICAgICA8ZyBzdHJva2U9InJnYmEoNDIsMzcsMzIsMC4xMCkiIHN0cm9rZS13aWR0aD0iMSI+CiAgICAgICAgICAgIDxsaW5lIHgxPSI1MCIgeTE9IjU1LjUiIHgyPSI2NzAiIHkyPSI1NS41Ij48L2xpbmU+CiAgICAgICAgICAgIDxsaW5lIHgxPSI1MCIgeTE9IjExOS4xIiB4Mj0iNjcwIiB5Mj0iMTE5LjEiPjwvbGluZT4KICAgICAgICAgICAgPGxpbmUgeDE9IjUwIiB5MT0iMTgyLjciIHgyPSI2NzAiIHkyPSIxODIuNyI+PC9saW5lPgogICAgICAgICAgICA8bGluZSB4MT0iNTAiIHkxPSIyNDYuNCIgeDI9IjY3MCIgeTI9IjI0Ni40Ij48L2xpbmU+CiAgICAgICAgICA8L2c+CiAgICAgICAgICA8ZyBzdHJva2U9InJnYmEoNDIsMzcsMzIsMC4wNikiIHN0cm9rZS13aWR0aD0iMSI+CiAgICAgICAgICAgIDxsaW5lIHgxPSIxMzguNiIgeTE9IjMwIiB4Mj0iMTM4LjYiIHkyPSIzMTAiPjwvbGluZT4KICAgICAgICAgICAgPGxpbmUgeDE9IjIyNy4xIiB5MT0iMzAiIHgyPSIyMjcuMSIgeTI9IjMxMCI+PC9saW5lPgogICAgICAgICAgICA8bGluZSB4MT0iMzc0LjgiIHkxPSIzMCIgeDI9IjM3NC44IiB5Mj0iMzEwIj48L2xpbmU+CiAgICAgICAgICAgIDxsaW5lIHgxPSI1MjIuNCIgeTE9IjMwIiB4Mj0iNTIyLjQiIHkyPSIzMTAiPjwvbGluZT4KICAgICAgICAgICAgPGxpbmUgeDE9IjY3MCIgeTE9IjMwIiB4Mj0iNjcwIiB5Mj0iMzEwIj48L2xpbmU+CiAgICAgICAgICA8L2c+CiAgICAgICAgICA8ZyBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLE1lbmxvLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9ImVuZCI+CiAgICAgICAgICAgIDx0ZXh0IHg9IjQ0IiB5PSI1OSI+MTAwPC90ZXh0PgogICAgICAgICAgICA8dGV4dCB4PSI0NCIgeT0iMTIzIj43NTwvdGV4dD4KICAgICAgICAgICAgPHRleHQgeD0iNDQiIHk9IjE4NiI+NTA8L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjQ0IiB5PSIyNTAiPjI1PC90ZXh0PgogICAgICAgICAgICA8dGV4dCB4PSI0NCIgeT0iMzEzIj4wPC90ZXh0PgogICAgICAgICAgPC9nPgogICAgICAgICAgPGcgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxNZW5sbyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPgogICAgICAgICAgICA8dGV4dCB4PSI1MCIgeT0iMzI4Ij7iiJIkNU08L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9Ijc5LjUiIHk9IjMyOCI+JDA8L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjEzOC42IiB5PSIzMjgiPiQxME08L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjIyNy4xIiB5PSIzMjgiPiQyNU08L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjM3NC44IiB5PSIzMjgiPiQ1ME08L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjUyMi40IiB5PSIzMjgiPiQ3NU08L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjY3MCIgeT0iMzI4Ij4kMTAwTTwvdGV4dD4KICAgICAgICAgIDwvZz4KICAgICAgICAgIDxsaW5lIHgxPSI3OS41IiB5MT0iMzAiIHgyPSI3OS41IiB5Mj0iMzEwIiBzdHJva2U9IiM4QjIwMjAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtZGFzaGFycmF5PSI0LDQiPjwvbGluZT4KICAgICAgICAgIDx0ZXh0IHg9Ijc2IiB5PSIyNiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM4QjIwMjAiIHRleHQtYW5jaG9yPSJlbmQiPkxQPSQwPC90ZXh0PgogICAgICAgICAgPGxpbmUgeDE9IjkxLjMiIHkxPSIzMCIgeDI9IjkxLjMiIHkyPSIzMTAiIHN0cm9rZT0iIzdBNjIzNSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQsNCI+PC9saW5lPgogICAgICAgICAgPHRleHQgeD0iOTUiIHk9IjI2IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzdBNjIzNSI+ZmxhdCDihpIgdGFpbCAoJDJNKTwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjM4MCIgeT0iNTAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjOTk4Qzc2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLjA1ZW0iPlRBSUwgKGFzeW1wdG90aWMgZGVjYXkpPC90ZXh0PgogICAgICAgICAgPHBhdGggZD0iTSA1MCA1NS41IEwgOTEuMyA1NS41IEwgOTcuMiA1OS43IEwgMTA5LjEgNjcuNyBMIDEzOC42IDg2LjMgTCAxNjguMSAxMDIuOCBMIDE5Ny42IDExNy42IEwgMjU2LjcgMTQyLjcgTCAzMTUuNyAxNjMuMiBMIDM3NC44IDE4MC4xIEwgNDkyLjkgMjA2LjIgTCA2NzAgMjMyLjkiIHN0cm9rZT0iIzJENUYzQSIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+CiAgICAgICAgICA8ZyBmaWxsPSIjMkQ1RjNBIj4KICAgICAgICAgICAgPGNpcmNsZSBjeD0iOTEuMyIgY3k9IjU1LjUiIHI9IjMuNSI+PC9jaXJjbGU+CiAgICAgICAgICAgIDxjaXJjbGUgY3g9IjEzOC42IiBjeT0iODYuMyIgcj0iMy41Ij48L2NpcmNsZT4KICAgICAgICAgICAgPGNpcmNsZSBjeD0iMzc0LjgiIGN5PSIxODAuMSIgcj0iMy41Ij48L2NpcmNsZT4KICAgICAgICAgICAgPGNpcmNsZSBjeD0iNjcwIiBjeT0iMjMyLjkiIHI9IjMuNSI+PC9jaXJjbGU+CiAgICAgICAgICA8L2c+CiAgICAgICAgICA8ZyBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLE1lbmxvLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzJENUYzQSI+CiAgICAgICAgICAgIDx0ZXh0IHg9IjE0NiIgeT0iODAiPjg4IC8kPC90ZXh0PgogICAgICAgICAgICA8dGV4dCB4PSIzODIiIHk9IjE3NCI+NTEgLyQ8L3RleHQ+CiAgICAgICAgICAgIDx0ZXh0IHg9IjY2NCIgeT0iMjI2IiB0ZXh0LWFuY2hvcj0iZW5kIj4zMCAvJDwvdGV4dD4KICAgICAgICAgICAgPHRleHQgeD0iOTgiIHk9IjUwIj4xMDAgLyQ8L3RleHQ+CiAgICAgICAgICA8L2c+CiAgICAgICAgICA8dGV4dCBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDE4IDE3MCkiIHg9IjE4IiB5PSIxNzAiPlBBUEVSIHBlciAkMSBtaW50IGJhc2lzPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMzYwIiB5PSIzNTIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj50cmFja2VkTHBVc2Q8L3RleHQ+CiAgICAgICAgPC9zdmc+" />
+
+<figcaption>Marginal mint rate vs tracked LP, with defaults
+
+<code>flatRate=100</code>, <code>threshold=$2M</code>,
+
+<code>S=$120M</code>. Insolvent region (tracked LP &lt; 0) and flat
+
+region both mint at the full <strong>100 PAPER/$</strong> of eligible
+
+loss basis; the tail decays as <code>100 · (S/(S+H))²</code> where
+
+<code>H = tailProgressUsd</code>.</figcaption>
+
+</figure>
+<h2 id="o-ratchet">One-way ratchet (v2)</h2>
+<p><code>tailProgressUsd</code> is a high-water-mark that never
+decreases: staker drains debit <code>trackedLpUsd</code> but <strong>do
+not</strong> reduce <code>tailProgressUsd</code>. Once the cumulative
+tail-region gain has advanced, the rate is permanently decayed by that
+amount. Concrete consequence: cumulative tail-region losses of $100M ⇒
+HWM stays at $100M ⇒ the rate is now
+<code>100 · (120/220)² ≈ 30 PAPER/$</code> regardless of how often the
+LP got drained to stakers in between.</p>
+<p>【译】<code>tailProgressUsd</code> 是一个从不下降的最高水位标记：质押者抽水会扣减 <code>trackedLpUsd</code>，但<strong>不会</strong>减少 <code>tailProgressUsd</code>。棘轮区累计增益一旦推进到某处，费率就永久衰减到那个水平。具体后果：棘轮区累计亏损 $100M ⇒ 水位停在 $100M ⇒ 费率变为 <code>100 · (120/220)² ≈ 30 PAPER/$</code>，不管中间 LP 被抽给质押者多少回。</p>
+<p><strong>Early traders mint at materially higher rates than late
+traders.</strong> By design.</p>
+<p>【译】早期交易者的铸造费率显著高于晚期交易者。这是设计使然。</p>
+<h2 id="o-loss">What counts as "loss"</h2>
+<p>For a close, the mint basis is the user's eligible realised loss
+after any LP-side loss-fee carve; a liquidation always mints on the full
+lost margin. On a USD-funded losing close while the queue is empty, the
+2% loss-branch fee is carved from LP's side, so PAPER mints on
+<code>rawLoss − fee</code> and tracked LP advances by that same amount.
+On a USD-funded losing close while the queue is active, no fee is taken
+and the loss is earmarked in <code>sideBucket</code>; PAPER mints on the
+full loss and <code>trackedLpUsd</code> advances by the same amount.
+<code>sideBucket</code> only decides that this cash funds queued payouts
+first; neither harvest nor the release of any residual changes
+<code>trackedLpUsd</code>. Liquidations mint on the lost margin in full,
+regardless of queue state; tracked LP advances by that margin net of the
+2% fee when one is charged. Debt-funded losing closes mint on the
+destroyed portion of the user's queue claim, net of the loss fee when
+one is charged, and tracked LP advances by the same amount. A
+debt-funded liquidation destroys the whole claim, charges no fee, and
+mints on all of it.</p>
+<p>【译】平仓时，铸造基数是 LP 侧亏损费切走之后的"合格已实现亏损"；清算则永远按全部损失保证金铸造。用 USD 资金开的仓亏损平仓、且队列为空时：2% 亏损分支费从 LP 侧切走，PAPER 按 <code>rawLoss − fee</code> 铸造，trackedLpUsd 增加同样的量；队列活跃时：不收费，亏损被专款标记进 <code>sideBucket</code>，PAPER 按全额亏损铸造，<code>trackedLpUsd</code> 同额增加。<code>sideBucket</code> 只决定这笔现金优先用于排队赔付；无论是 harvest 还是释放残余，都不改变 <code>trackedLpUsd</code>。</p>
+<p>【译】清算无论队列状态如何，都按全部损失保证金铸造；trackedLpUsd 按收 2% 费（若收）后的净额增加。用债务资金（排队债权）开的仓亏损平仓，按"用户排队债权被销毁部分、扣除亏损费（若收）"铸造，trackedLpUsd 同额增加；债务清算则销毁整个债权、不收费、按全部铸造。</p>
+
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>它是 <code>papertrade-费率调研.md</code> 第六节（PAPER 代币）的官方完整版，回答三个问题：这个币从哪来、为什么只能靠亏出来、为什么晚来的拿得少。调研里那三行——<strong>唯一铸造来源是亏损</strong>、<strong>LP 低于 $2M 时 100 PAPER/$1</strong>、<strong>$120M 渐近衰减</strong>——正是这页《The shape》的全部参数，属于对答案，读起来会很快。</p>
+    <p>真正的增量有两处：一是《One-way ratchet》——费率锚定的是"历史最高水位"，<strong>永不回落</strong>（你的调研没记到这一点）；二是《What counts as "loss"》把"什么算亏损"拆成了六种情形，你的调研只有 <code>eligible loss basis</code> 一个词带过。</p>
+    <p>下面逐节对照：标 <span class="tag k">✓ 已知</span> 的快速滑过，标 <span class="tag n">★ 新细节</span> 的停下来。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-shape">1 · The shape（曲线的形状：两段式）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 三个常数全部与调研一致：阈值 <code>lpFlatThresholdUsd = $2M</code>、平坦速率 <code>flatRate = 100</code>、尾部尺度 <code>tailDecayScaleUsd = $120M</code>。曲线两段，一张图说清：</p>
+    <div class="flow">trackedLpUsd（协议记账的 LP 规模）
+  < $2M（含负值/破产）→ 平坦区：固定 100 PAPER / $1 亏损
+  ≥ $2M              → 棘轮区：费率 = 100 × ( 120 / (120 + H) )²
+                          H = tailProgressUsd（越过 $2M 后累计涨了多少）</div>
+    <p>两个词先解释：<strong>mint basis（铸造基数）</strong>＝你这笔亏损里"有资格换币"的那部分金额；<code>trackedLpUsd</code>＝协议账本里 LP（流动性池）的记账规模。<span class="tag n">★ 新细节</span> 原文特意补了一句：<strong>铸造基数不必然等于记入 trackedLpUsd 的钱</strong>——这句是给第三节埋的伏笔（清算的情形里两者会分家），先记住。</p>
+    <p><span class="tag n">★ 新细节</span> 平坦区<strong>包含负值</strong>：LP 水下（赔不起、打白条）时照样按满速 100 铸。池子越惨，亏损补贴越慷慨——这和 LP 从 $0 自举的设计一脉相承：早期亏损者其实是在给空池子注资、还要冒排队赔付的风险，最高费率就是发给他们的风险工资。</p>
+    <p>公式本身值得动手算一遍。注意表格对应关系：图上横轴是 trackedLpUsd <strong>当前值</strong>，公式里 H 是<strong>历史累计</strong>——下表按"从未被质押者抽过水"的理想情形对应（此时 H = trackedLpUsd − $2M）；抽过水之后当前值会掉、H 不掉，见下一节。代回公式验证，图上标的三个点全部吻合：</p>
+    <table>
+      <tr><th>池子位置</th><th>H = 高点后累计</th><th>费率 = 100×(120/(120+H))²</th></tr>
+      <tr><td>刚过 $2M</td><td>$0</td><td>100.0（满速）</td></tr>
+      <tr><td>$10M</td><td>$8M</td><td>≈88（图上标的 88/$，对上了）</td></tr>
+      <tr><td>$50M</td><td>$48M</td><td>≈51（图上 51/$，对上了）</td></tr>
+      <tr><td>$100M</td><td>$98M</td><td>≈30（图上 30/$，对上了）</td></tr>
+      <tr><td>HWM $100M（下节原文例子）</td><td>$100M</td><td>≈30（原文写 ≈30，对上）</td></tr>
+    </table>
+    <p>平方的用处也在这张表里：H 从 0 涨到 $30M，费率从 100 掉到 64；再涨 $30M 到 $60M，掉到约 44——<strong>越早的亏损差距拉得越开</strong>。另外一个原文没写、但值得记下的算术推论：平方反比函数是可积的，棘轮区从 H=0 积到无穷，总铸造上限 = flatRate × S = 100 × $120M = <strong>120 亿枚</strong>；平坦区上限 = $2M × 100 = 2 亿枚。也就是说 PAPER 理论总量封顶约 122 亿枚，<strong>不是无限印钞机</strong>（这是数学推论，原文没写，但账就是这么算的）。</p>
+    <p>图上还有一条容易滑过去的红线：<strong>LP=$0 处不拐弯</strong>。池子破产（负值）和平坦区用同一个费率——官方图直接把"资不抵债期"画成满速铸造区，等于明说：平台最需要有人来亏钱的时刻，补贴给到最足。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-ratchet">2 · One-way ratchet（只进不退的棘轮）</a><span class="tag n">★ 本页最大增量</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>先解释 <strong>high-water-mark（高水位标记，HWM）</strong>：一个只记历史最大值的计数器，像水库墙上的"历史最高水位线"——后来水退了，线还在原地。<code>tailProgressUsd</code> 就是这么个东西：记录棘轮区累计越过 $2M 阈值多少美元，<strong>只涨不降</strong>。</p>
+    <p><span class="tag n">★ 新细节</span> 关键在第二句：staker drains（质押者从 LP 里抽走分红的那笔操作）会<strong>减</strong> <code>trackedLpUsd</code>，但<strong>不减</strong> <code>tailProgressUsd</code>。翻译成白话：<strong>池子可以被抽穷，费率永远回不去</strong>。费率的自变量是"历史累计"，不是"当前状态"——第一张表里"当前位置对应费率"的读法，在抽水发生之后就失效了。</p>
+    <p>原文给了具体数：棘轮区累计亏进 $100M ⇒ 水位停在 $100M ⇒ 费率从此锁死在 <code>100×(120/220)² ≈ 30 PAPER/$</code>——不管中间池子被质押者抽干多少回。</p>
+    <p>最后那句加粗短句是全页题眼，原文原话：<strong>"Early traders mint at materially higher rates than late traders. By design."</strong>（早期交易者的铸造费率显著高于晚期交易者——这是故意的。）协议把设计意图直接写在明面上。为什么这么设计，拆三层：</p>
+    <ul>
+      <li><strong>补贴冷启动</strong>：平台初期池子是空的，赔的钱全靠后来者。早期亏损者 = 给 LP 注资的冒险者，高费率是他们承担"排队赔付 + 白条风险"的工资。</li>
+      <li><strong>堵循环套利</strong>：假如费率跟着当前 LP 走，大资金可以在"池子穷→费率高"时进场挖、把池子挖富、等费率掉下去再来一轮。锚死历史高点后这条路被堵死——费率只随累计亏损单调下降，谁的反复进出都改不了。</li>
+      <li><strong>制造早鸟预期</strong>：越晚来拿得越少，跟比特币减半同一个叙事结构——给"越早越值钱"一个数学上可验证的保证，而不是嘴上承诺。</li>
+    </ul>
+    <p>对你研究的含义：#3/#6/#7/#9 四个账户 2026-10 交易时平台还在极早期。只要那时 <code>trackedLpUsd</code> 还在 $2M 以下（具体水位文档没给，不下断言），他们每一美元亏损都按满速 100 铸——以后算这四个人的真实收益，PAPER 补贴这一项不能漏。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-loss">3 · What counts as "loss"（什么算亏损：铸造基数的六种情形）</a><span class="tag n">★ 本页增量所在</span><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>你的调研里这个话题只有四个词：<code>按 eligible loss basis 铸造</code>。这页把六种情形全列了。先给一条贯穿规律，拿它当尺子去读原文：</p>
+    <p><strong>PAPER 铸造基数 ≈ LP 实际吃进的亏损净额。</strong>2% 亏损费是从 LP 那一侧切走的（carve，指从一笔款里划走一块给第三方），所以基数要把这块费扣掉；哪笔不收费，基数就是全额。换个说法：<strong>PAPER 是对"LP 吸收的损失"的分成权，不是对"你亏掉的钱"的分成权</strong>。六种情形收拢成一张表：</p>
+    <table>
+      <tr><th>情形</th><th>2% LP 侧费</th><th>铸造基数</th><th>trackedLpUsd 增量</th></tr>
+      <tr><td>USD 亏损平仓 &amp; 队列空</td><td>收（LP 侧切走）</td><td>rawLoss − fee</td><td>同铸造基数</td></tr>
+      <tr><td>USD 亏损平仓 &amp; 队列活跃</td><td>免</td><td>全额损失</td><td>全额</td></tr>
+      <tr><td>清算（队列任意状态）</td><td>若收则扣</td><td><b>全部损失保证金</b></td><td>净额（扣费后）</td></tr>
+      <tr><td>排队债权开仓，亏损平仓</td><td>若收则扣</td><td>债权被销毁部分（扣费后）</td><td>同铸造基数</td></tr>
+      <tr><td>排队债权开仓，被清算</td><td>免</td><td><b>整个债权</b></td><td>全额</td></tr>
+    </table>
+    <p>表里加粗的两格是最容易读漏的不对称：<strong>清算时铸造按全额保证金，但 trackedLpUsd 只增净额</strong>——铸造基数和 LP 增量在这里分家了。这正是第一节那句伏笔（"mint basis 不必然等于记入 trackedLpUsd 的量"）唯一落实的地方。算一笔账：清算一笔亏 $100 的仓，铸币按 $100 算，池子账上只多 $98——被切走的那 $2 按你的调研是五五分给质押者和 dev。同一次亏损，喂了三个口袋。</p>
+    <p><span class="tag k">✓ 已知</span> 队列空收 2% 费、队列活跃豁免且亏损进 <code>sideBucket</code>——wins-losses 页读过一遍。这页补的是记账侧的澄清：<code>sideBucket</code> 只是资金的"去向标签"（这笔钱优先拿去给排队的人赔付），<strong>harvest（收割池内残余）和释放残值都不改 trackedLpUsd</strong>——池子的账只认"新亏进来的钱"，认钱不认流向。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>4 · 这一页没写、但必须想清楚的事："公平启动"与"激励亏损"如何同时成立</h2>
+    <p>原文对设计意图只点了一句"By design"，把两条线索拼起来看更完整。</p>
+    <p><strong>它确实是教科书级的公平启动（fair launch，指无预挖、无团队保留份额、无私募，所有币按同一规则从零产生）</strong>：</p>
+    <ul>
+      <li><strong>唯一铸造来源 = 已实现亏损</strong>。团队想要币也得下场亏钱，没有后门、没有预留池。</li>
+      <li><strong>曲线参数固定且公开</strong>（$2M / 100 / $120M），人人面对同一条曲线，规则写进合约常数而非运营承诺。</li>
+      <li><strong>总量封顶约 122 亿</strong>（第 1 节的推论），不是无限印钞。</li>
+      <li><strong>棘轮保证先来后到的顺序公平</strong>：早期承担高风险拿高补贴，晚期低风险低补贴——可预期，且任何人都无法操纵回落。</li>
+    </ul>
+    <p><strong>但"分币公平"不等于"激励你赚钱"。这个机制的燃料，自始至终是用户的亏损</strong>：</p>
+    <ul>
+      <li><strong>铸币以亏损为唯一燃料</strong>——亏 $1 才有 $1 的铸造额，不亏一枚没有。等于给亏损发工资，而且发得理直气壮。</li>
+      <li><strong>币的价值也锚定亏损</strong>——PAPER 是 LP 收费权分票，LP 收入来自赢家费的分成（你的调研：2% 各费的一半归质押者）。平台亏家越多、交易越活跃，费基越大，币越有价值。于是"继续亏"同时喂饱"亏家"和"持币者"两个身份——而高频交易者天然两个都是：亏的钱换币，币再等升值。</li>
+      <li><strong>和费率侧拼起来看</strong>——亏损侧零附加费、无折减、还送币，所以亏损的真实成本 = PnL − PAPER 预期价值。对 #7、#9 那种高频小亏风格，这笔补贴不是零头，是策略收益里一个真实存在的分项。</li>
+      <li><strong>棘轮 = 早鸟票有时限</strong>——补贴随累计亏损单调衰减，曲线形状本身在喊"要来趁早"。这是冷启动的标准配方，谈不上欺骗，但你要清楚：早期矿工赚的是"后来者的亏损预期"，不是平台利润。</li>
+    </ul>
+    <p>一句话总结：<strong>公平启动解决的是"币怎么分"，从不解决"钱从哪来"——而这个平台的钱从哪来，官方写得明明白白：赢家的对手盘。</strong></p>
+  </div>
+
+  <div class="note-card">
+    <h2>5 · 读完这页：代币三件套与后续路线</h2>
+    <p>PAPER 代币的三块拼图至此齐了：<code>learn-paper-emissions</code>（排放细则）、<code>learn-staking-dividends</code>（质押者收益）、本页（发行曲线的数学）。三页合成一个完整故事：<strong>亏损铸币 → 曲线决定铸多快 → 质押决定谁收钱</strong>。</p>
+    <p>How it actually works 板块还没带读的剩三页：<code>deposits</code>（充值）、<code>risk</code>（杠杆与清算风险）、<code>solvency-queue</code>（偿付与赔付队列）。最值得紧接着读的是 <strong>solvency-queue</strong>——本页第三节反复出现的"队列空/队列活跃"、<code>sideBucket</code>、债务清算，在那页有完整的资金流闭环；带着本页卡片 3 那张表去对答案，正合适。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

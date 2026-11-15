@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Pricing BBO — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+
+  /* ---- 本页补充（快照含 Solidity 代码块与超长预编译地址） ---- */
+  .original pre {
+    background: #f3efe7; border: 1px solid var(--line); border-radius: 6px;
+    padding: 10px 14px; overflow-x: auto; font-size: 13px; line-height: 1.7;
+  }
+  .original pre code { background: none; padding: 0; }
+  .original code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Pricing: BBO precompile」（BBO 预编译定价）</h1>
+  <div class="sub">papertrade 官方文档 · How it actually works 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-pricing-bbo.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1>Pricing: BBO precompile</h1>
+    <p class="doc-lead">Papertrade reads prices directly from Hyperliquid's native order book via an EVM precompile. No off-chain oracle, no pricing bot, no price signer.
+    （Papertrade 通过一个 EVM 预编译直接读取 Hyperliquid 原生订单簿的价格。没有链下预言机，没有定价机器人，没有价格签名者。）</p>
+
+    <h2 id="o-bbo-tech">BBO precompile technical implementation</h2>
+    <p>A perps exchange needs a price feed for two things: executing new trades and marking open positions to compute PnL and liquidations. On most L1s this is a hard problem: you either trust a centralised oracle, run a decentralised one that's slow and expensive, or accept that a single operator can freeze the market by withholding updates.</p>
+    <p>【译】一个永续交易所需要价格源做两件事：<strong>执行新交易</strong>，以及给持仓<strong>标记估值</strong>（marking）以计算 PnL 和清算。在大多数 L1 上这是个难题：你要么信任一个中心化预言机，要么跑一个又慢又贵的去中心化预言机，要么接受单一运营者可以通过扣住更新来冻结市场。</p>
+    <p>Hyperliquid ships a way out. HyperCore (the consensus layer that runs HL's native spot and perp order books) is observable from the HyperEVM via <em>L1 read precompiles</em>: fixed-address system contracts that any EVM contract can <code>staticcall</code> to read live HyperCore state. Prices included.</p>
+    <p>【译】Hyperliquid 给出了一条出路。HyperCore（运行 HL 原生现货与永续订单簿的共识层）可以从 HyperEVM 通过“<em>L1 读取预编译</em>”观测到：这些是固定地址的系统合约，任何 EVM 合约都能 <code>staticcall</code> 它们来读取 HyperCore 的实时状态。价格也包括在内。</p>
+    <p>We use one of them, the <strong>BBO precompile</strong> at <code>0x000000000000000000000000000000000000080e</code>. Given a HyperCore asset index (on the current chain-999 deployment, BTC = <code>0</code> and ETH = <code>1</code>), it returns the current best bid and best ask on HL's native book:</p>
+    <p>【译】我们用的是其中的 <strong>BBO 预编译</strong>（地址 <code>0x…080e</code>）。给它一个 HyperCore 资产索引（当前 chain-999 部署上 BTC = <code>0</code>、ETH = <code>1</code>），它返回 HL 原生盘口当前的最好买价（bid）与最好卖价（ask）：</p>
+<pre><code>(bool ok, bytes memory result) = PRECOMPILE_BBO.staticcall(abi.encode(asset));
+(uint64 bid, uint64 ask) = abi.decode(result, (uint64, uint64));</code></pre>
+    <p>Papertrade's execution price is simply the midpoint:</p>
+<pre><code>price = (bid + ask) / 2;</code></pre>
+    <p>That's the whole pricing stack.</p>
+    <p>【译】Papertrade 的成交价就是中间价：<code>price = (bid + ask) / 2</code>。这就是全部定价栈。</p>
+
+    <h2 id="o-tradeoff">What this gives up, and what it gives us</h2>
+    <p>The trade-off is honest: we can only list markets that already exist on HL's order book. You won't be able to trade something HL doesn't trade: no long-tail DeFi tokens or hypothetical RWAs, unless HL lists them first.</p>
+    <p>【译】这笔取舍很诚实：我们只能上架 HL 订单簿上<strong>已存在</strong>的市场。HL 不交易的品种你没法交易——没有长尾 DeFi 代币，也没有假设中的 RWA（现实世界资产），除非 HL 先上架它们。</p>
+    <p>In return, we get a pricing pipeline with no off-chain component at all. The BBO precompile is consensus-verified HyperCore state, same as the balances on HL's L1 bridge. No price signer and no oracle committee. The price the exchange sees is the price HL's market makers are quoting at that block, readable by any contract, provable on-chain.</p>
+    <p>【译】作为回报，我们得到一条<strong>完全没有链下组件</strong>的定价管线。BBO 预编译是经过共识验证的 HyperCore 状态，与 HL L1 桥上的余额同一等级。没有价格签名者，没有预言机委员会。交易所看到的价格，就是 HL 做市商<strong>在该区块</strong>的报价——任何合约可读，链上可证明。</p>
+
+    <h2 id="o-no-breaker">No deviation breaker</h2>
+    <p>Someone can try to manipulate the HL order book for a block by widening the spread or moving the inside quote, then trade Papertrade against the distorted midpoint. That is a real protocol risk of using BBO directly.</p>
+    <p>【译】有人可以试着操纵 HL 订单簿一个区块——拉宽点差或搬动盘口最优报价——然后按被扭曲的中间价与 Papertrade 成交。这是直接使用 BBO 的<strong>真实协议风险</strong>。</p>
+    <p><code>PriceOracle</code> reverts if the precompile returns zero or a crossed book (<code>ask &lt; bid</code>), but it has no maximum-deviation, time-weighted-price, or lookback breaker. A non-zero, uncrossed but manipulated BBO can therefore be accepted for execution. The deadband and <a href="../How-it-actually-works/how-asymmetric-impact.md">asymmetric-impact curve</a> reduce some small-move payoffs, while configurable per-side OI caps limit additional exposure. They do not prove manipulation unprofitable or place a hard bound on protocol loss; see <a href="../How-it-actually-works/how-risk.md">Risk</a>.</p>
+    <p>【译】<code>PriceOracle</code> 在预编译返回零价或交叉盘口（<code>ask &lt; bid</code>）时会 revert，但它<strong>没有</strong>最大偏差熔断、时间加权均价或回看检查。因此一个非零、未交叉、但被操纵的 BBO 可能被接受用于成交。死区与<a href="../How-it-actually-works/how-asymmetric-impact.md">不对称影响曲线</a>会削减一些小幅变动的赔付，可配置的单边 OI 上限限制额外敞口。它们<strong>不能证明操纵无利可图，也不能给协议损失划出硬上限</strong>；见 Risk。</p>
+
+    <h2 id="o-retiring">The one real-time lever: retiring a market</h2>
+    <p>There's exactly one admin action over pricing that runs in real time: <strong>retiring a market</strong>. The pause guardian calls <code>Exchange.pauseMarket(instrumentId)</code>, which captures the current BBO into a frozen bid/ask pair and flips the pause flag. From then on:</p>
+    <p>【译】在定价上能实时执行的管理动作只有一个：<strong>退市</strong>。暂停守护者调用 <code>Exchange.pauseMarket(instrumentId)</code>，把当前 BBO 捕获为一对冻结的 bid/ask，并翻起暂停标志。从那一刻起：</p>
+    <ul>
+      <li>New opens on that market revert with <code>MarketIsPaused</code>.</li>
+      <li>Closes and liquidations still succeed, but they read the frozen BBO instead of the live precompile.</li>
+    </ul>
+    <p>【译】该市场的新开仓会 revert（<code>MarketIsPaused</code>）；平仓与清算仍会成功，但读的是<strong>冻结 BBO</strong> 而非实时预编译。</p>
+    <p>Retirement is permanent: nobody, including the contract owner, can unpause that instrument ID. That is deliberate, to block obscure attack vectors around reopening. If a market could come back, anyone holding a position through the pause could pick between the frozen price and the later live one, and the moment of reopening would itself become something to game. If the market does come back, it is listed again under a fresh instrument ID. The frozen price is what lets us stop a market without stranding open positions: a trader who opened before the retirement can still get out at a price that made sense at the moment the operator intervened, even if HL's book has moved wildly since. Retirement is scoped per-market, so a problem with one asset doesn't take the whole exchange down.</p>
+    <p>【译】退市是<strong>永久</strong>的：包括合约 owner 在内，没人能解除该 instrument ID 的暂停。这是刻意的，为了堵住围绕“重开”的隐蔽攻击面：如果市场能复活，穿越暂停期还拿着仓位的人就能在冻结价与之后的活价之间<strong>挑好的那个</strong>，重开时刻本身会变成可博弈的东西。市场若回归，以全新的 instrument ID 重新上架。冻结价让我们能停掉一个市场而不困死持仓者：退市前开仓的人仍能按干预时刻还算合理的价格出场，哪怕 HL 盘口在那之后已经走远。退市按市场隔离，单一资产的问题不会拖垮整个交易所。</p>
+    <p>The same guardian can also call <code>setTradingPaused(true)</code>, which blocks new opens on every market until the contract owner lifts it, without freezing prices: closes and liquidations keep using the live BBO.</p>
+    <p>【译】同一守护者也可调用 <code>setTradingPaused(true)</code>：暂停期间<strong>所有市场</strong>禁止新开仓，直到合约 owner 解除；价格<strong>不冻结</strong>——平仓与清算继续用实时 BBO。</p>
+    <p>Apart from the market keeper's OI caps and trade minimums (see <a href="../How-it-actually-works/how-risk.md">Risk</a>), everything else admin can do (tuning fee/impact params, adding markets, swapping keepers, upgrading contracts) is owner-only.</p>
+    <p>【译】除了 market keeper 的 OI 上限与最小交易额（见 Risk），admin 其余能做的事（调整费率/折减参数、上新市场、换 keeper、升级合约）都是 <strong>owner-only</strong>。</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>全站只有这一页回答“你的成交价到底是哪个数字、从哪来”。而这个问题你的调研早就写死了——报告机制速览第一条：“成交价 = Hyperliquid 主网订单簿最优买卖价的中间价（BBO mid），无点差、无滑点、无资金费率、用户无 gas”。所以第一节的<strong>结论</strong>部分是纯对答案。</p>
+    <p>这页真正的增量在三处：①预编译的<strong>技术细节</strong>（怎么读价、价格源还被用在哪）；②「No deviation breaker」一节——<strong>协议自己承认没有防操纵熔断</strong>，这种直白在官方文档里非常少见；③「退市」——协议唯一的实时价格干预手段，永久性设计想得很透。</p>
+    <p>全页预告：<span class="tag k">✓ 已知</span>——mid 定价结论、无点差滑点（第一节的结论句）；<span class="tag n">★ 新细节</span>——其余几乎全部：机制实现、取舍账、无熔断自白、退市全套。原文不长但每节都有干货，值得慢读。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-bbo-tech">1 · BBO 预编译：技术实现</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 结论先行：成交价 = 盘口中间价。你逐笔复算四个账户时用的就是这个价，残差中位 &lt;2% 已经验证过它足够准。</p>
+    <p><span class="tag n">★ 新细节</span> 机制上它薄得惊人。三个术语一句话说清：<strong>预编译（precompile）</strong>——链出厂自带的系统合约，地址固定，任何合约都能调，背后由节点原生代码直接执行（不走 EVM 虚拟机解释，所以快且几乎不耗 gas）；<strong>staticcall</strong>——只读调用，保证不改动任何链上状态；<strong>BBO</strong>——best bid / best offer，盘口上最高的买价和最低的卖价。整个读取就是一次对固定地址 <code>0x…080e</code> 的 staticcall：传入资产索引（BTC=0、ETH=1），拿回两个 uint64，bid 和 ask。</p>
+    <p>然后是全文最短也最狠的一句：<strong>“这就是全部定价栈”</strong>。定价 = (bid + ask) / 2，一行，没有第二数据源，没有校准层，没有平滑。极简在这里是一种安全姿态——组件越少，能出错的环节越少——但代价是 HL 盘口的任何毛病（包括可操纵性，见第 4 节）被原样继承。</p>
+    <p><span class="tag n">★ 别漏掉</span> 价格源有<strong>两个</strong>用途：开新仓成交只是一半，另一半是给旧仓位<strong>标记估值</strong>——你的浮盈亏、清算判定，全都按每个区块的 mid 重算。也就是说 1000x 杠杆下，你的仓位每个区块都被这一行公式审判一次：清算线（价格反向约 5bps）随时可能被秒内的一次跳动触发。</p>
+    <p>对照你的“影子盘”发现（报告第六节）：papertrade 的成交<strong>不在</strong> HL 账本里（txHash 在 HL 主网 909 万笔成交中零命中），但它读的价<strong>是</strong> HL 的。一句话：<strong>账本是自己的，价格是别人的</strong>。这也解释了为什么你的 HL 原生 1s mid 序列能当 papertrade 结算价的近似——同一个 mid，只差采样粒度。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-tradeoff">2 · 代价与回报：一份诚实的账</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 代价</span> 只能上 HL 已有的市场。BTC/ETH 双市场不是产品选择，是<strong>继承</strong>——HL 盘口有什么，papertrade 才能有什么。长尾 DeFi 币、RWA（现实世界资产代币化）这类品种永远进不来，除非 HL 先上。对你的研究影响几乎为零（你研究的就是 BTC/ETH），但它一句话解释了“为什么没有山寨币市场”这个迟早会冒出来的问题。</p>
+    <p><span class="tag n">★ 回报</span> 定价管线里没有任何链下组件。这里被否定掉的两个角色值得展开：<strong>价格签名者</strong>（给价格数据签名的具体人或机构——只要存在，就可以串谋、可以失联、可以被迫合作）和<strong>预言机委员会</strong>（共同喂价的一群实体——同上）。在这套体系里它们<strong>根本不存在</strong>——攻击面不是被防御住的，是被直接删除的。剩下的信任假设只有一条：BBO 预编译是共识验证的 HyperCore 状态，即全体 HL 验证者背书的数据，与 HL 官方桥上你的余额同一个信任等级。于是所有“这个价真不真”的疑问，最终坍缩成一个问题：<strong>你信不信 Hyperliquid 这条链本身</strong>。</p>
+    <p>本节的钥匙是最后一句：“交易所看到的价格，就是 HL 做市商<strong>在该区块</strong>的报价”——定价粒度 = 区块。这四个字对你秒级研究的意义，单独展开成下一张卡。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-tradeoff">3 · 延伸：区块粒度结算，对你的秒级分析意味着什么</a><span class="jump">↑ 延伸自 "at that block" 一句</span></h2>
+    <p>先摆颗粒度：你的分析数据最细是 HL 原生 <strong>1s</strong> K线/mid 序列；papertrade 的结算颗粒是<strong>区块</strong>，比 1 秒更细。1 秒里 HL 有很多个区块，所以同一秒里先后到达的两笔单可能拿到不同的 mid——<strong>结算能区分秒内的先后，你的 1s 数据不能</strong>。你手里的 1s mid 序列，本质是把链上结算价按秒采样后的“上取样”近似。</p>
+    <p>这对四个高手研究的意义很直接：#9 贴着盘口中间价 0.39bps 进场、真人的止损线藏在 1 分钟噪音扫不到的微观位置——这类打法在 papertrade 上是<strong>原样可实现</strong>的。因为成交价就是那一区块的 mid：没有点差吃掉这 0.39bps，没有滑点把入场价推远。放到 Binance 这类真实订单簿上，同样 0.39bps 的微观优势会被点差和滑点直接吞掉。这正是“Binance 代理版测不出这几个人的利润”的微结构根源之一：<strong>他们的利润住在 papertrade 免费而细腻的定价颗粒里</strong>。</p>
+    <p>1000x 的语境下这事更极端：清算缓冲约 5bps（价格反向约 0.052% 就没收集算）。区块级 mid 的每一次跳动都是一次生死判定，秒级波动足以直接触发清算。而你的 1s 回测在时间上比链上结算<strong>粗</strong>——回测里的清算时点与链上真实清算存在秒内错位，1000x 下这个错位足以改变清算次数的统计。</p>
+    <p>诚实提醒：别把颗粒度缝隙当成回测亏损的“原因”。双层回测（分钟意图 + 秒执行）把频率压到 4.8 枪/小时仍然为负——主因是“何时不出手”的事件选择器复制不了，颗粒度不是翻盘点。颗粒度缝隙的正确用法是让“回测为负”这个结论<strong>更可信</strong>：回测越粗越容易冤枉或美化一个策略，而这个结论没有因为颗粒度问题翻转。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-no-breaker">4 · No deviation breaker：协议自认没有熔断</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★★ 本页最重</span> 先给这份文档记一笔诚信分：官方文档白纸黑字承认“这是直接使用 BBO 的<strong>真实协议风险</strong>”，结尾再补一刀：“现有机制<strong>不能证明操纵无利可图，也不能给协议损失划出硬上限</strong>”。没有粉饰，没有“我们有多层防护”的话术。</p>
+    <p>攻击剧本一句话：操纵者搬动 HL 盘口一个区块（拉宽点差或推偏最优报价）→ papertrade 按被扭曲的 mid 与他成交 → 差价落袋。成本是搬盘口的单块成本，收益是与全部对手仓位的 PnL 差。</p>
+    <p>防线盘点——现有的挡什么、缺的缺什么：</p>
+    <table>
+      <tr><th>防线</th><th>状态</th><th>含义</th></tr>
+      <tr><td>零价 / 交叉盘口 revert</td><td>有</td><td>只挡“畸形”：返回零价、ask &lt; bid 的异常盘口。挡不住“难看但合法”的价</td></tr>
+      <tr><td>最大偏差熔断（max-deviation）</td><td><strong>无</strong></td><td>单块价格偏离历史区间过大就停机——没有</td></tr>
+      <tr><td>时间加权均价（TWAP）</td><td><strong>无</strong></td><td>用一段时间均价平滑单块尖刺——没有</td></tr>
+      <tr><td>回看检查（lookback）</td><td><strong>无</strong></td><td>与最近若干块比较发现异常——没有</td></tr>
+      <tr><td>deadband + 不对称折减</td><td>有（间接）</td><td>歪打正着：操纵造成的通常是小位移，正好落在折减最狠的区间（0.1% 波动约砍 26%），削减操纵收益</td></tr>
+      <tr><td>单边 OI 上限</td><td>有（间接）</td><td>限制单方向敞口总额，给“协议损失无上限”封了个顶，但不是硬保证</td></tr>
+    </table>
+    <p>对你的三层含义：①这是 <strong>LP/协议的尾部风险</strong>，不是你账户的直接风险——但 LP 被搬一次，赔付能力就伤一次，传导链在「solvency-queue」页（LP 赔不动时打白条排队）会接上；②你研究秒级入场规律时，若样本里混着“有人主动推盘”的时刻（清算瀑布是最典型的盘口位移场景），区块级 mid 的跳动会比 1s K线显示的更剧烈——你的 1s 数据其实已经把一部分区块级微观结构抹平了；③哪天想在 papertrade 上实盘，记住对手盘不只是别的交易员，还包括“搬盘口的人”——贴 mid 进场的微观优势，在盘口被搬的那一刻会反向咬你一口。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-retiring">5 · 退市：唯一的实时杠杆</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> 定价体系是全自动的，人对它只有一个实时干预动作：<strong>退市（retiring a market）</strong>。机制一行：pause guardian（暂停守护者——一个有实时叫停权限的 keeper 角色）调用 <code>pauseMarket(instrumentId)</code>，把当前 BBO 拍成一张“冻结价快照”并翻起暂停标志。之后：</p>
+    <ul>
+      <li>新开仓：revert（<code>MarketIsPaused</code>）——没人能再进场；</li>
+      <li>平仓与清算：照常成功，但按<strong>冻结价</strong>结算，不再读实时盘口。</li>
+    </ul>
+    <p><span class="tag n">★ 最讲究的是永久性</span>：没人能解除暂停，包括合约 owner。为什么这么狠？原文给了完整的博弈论理由：如果市场能复活，“重开时刻”本身就会变成可博弈的东西——穿越暂停期还拿着仓位的人，可以在冻结价和复活后的活价之间<strong>挑好的那个</strong>，白捡一个二选一期权。焊死重开、回归时用全新的 instrument ID 重新上架，这个期权就凭空消失了。官方文档里把“为什么不给后悔药”讲到这个程度的，不多见。</p>
+    <p>冻结价的温柔在于：<strong>止血但不困人</strong>。退市前开仓的人仍能按“干预那一刻还算合理”的价格出场——哪怕 HL 盘口在那之后已经走上了天。再叠加退市按市场隔离（单一资产出事不拖垮全所），这套设计同时照顾了协议止损和用户出路。</p>
+    <p>两级暂停别混淆——<strong>冻结价是单市场退市专属</strong>：</p>
+    <table>
+      <tr><th></th><th>pauseMarket（单市场退市）</th><th>setTradingPaused(true)（全所暂停）</th></tr>
+      <tr><td>范围</td><td>单个 instrument</td><td>所有市场</td></tr>
+      <tr><td>价格</td><td><strong>冻结</strong>为快照</td><td>不冻结，平仓/清算继续用实时 mid</td></tr>
+      <tr><td>新开仓</td><td>禁止（该市场）</td><td>禁止（全部）</td></tr>
+      <tr><td>解除</td><td><strong>永久</strong>，谁都解不了</td><td>owner 可解除</td></tr>
+      <tr><td>适用场景</td><td>单一资产出事（被操纵/盘口异常）</td><td>全所级别的紧急刹车</td></tr>
+    </table>
+    <p>最后是权限图谱，值得抄进调研笔记：实时级只有两双手——pause guardian（退市/全局暂停）和 market keeper（OI 上限、最小交易额）；其余一切（费率与折减参数调整、上币、换 keeper、合约升级）都是 <strong>owner-only</strong>。注意“费率/折减参数可被 owner 单方面调整”这一条：你逐笔复算出的三层收费结论，严格说依赖“参数保持当时取值”这个前提——收费的<strong>结构</strong>是合约定的，<strong>参数</strong>是可调的。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>6 · 读完这页：本板块路线</h2>
+    <p>这页与两页直接互链，都是你的存量知识能快速对答案的：「<strong>Asymmetric impact PnL</strong>」——死区 + 折减的完整公式（你 Excel 建模过，wins-losses 页已带读结论）；「<strong>Risk</strong>」——OI 上限、最小交易额与操纵风险的完整账本，这页“协议损失无硬上限”的细节在那页展开。另外「solvency-queue」（LP 赔不动时的白条队列）会接住第 4 节悬着的那只靴子：操纵把 LP 搬伤之后，赔付怎么排队。</p>
+    <p>一句话总结这页：定价是整个协议里<strong>最简单也最诚实</strong>的一环——一行 mid 公式、零链下组件、任何合约可验证；代价是 HL 盘口的一切（包括它的可操纵性）被原样继承，而协议选择把这件事直接告诉你。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

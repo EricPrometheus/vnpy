@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Quick start — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Quick start」（快速上手）</h1>
+  <div class="sub">papertrade 官方文档 · Introduction 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/Introduction/intro-quick-start.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1 id="quick-start">Quick start</h1>
+
+    <h2 id="o-what-you-need">What you need</h2>
+    <ul>
+<li>An EVM wallet: MetaMask, Rabby, Frame, Rainbow, or anything that
+speaks WalletConnect.</li>
+<li>At least 10 USDC to fund your trading balance, on Hyperliquid,
+HyperEVM, Ethereum, Arbitrum or Solana, or USDG on Robinhood Chain.</li>
+</ul>
+    <p>【译】你需要两样东西：一个 EVM 钱包（MetaMask、Rabby、Frame、Rainbow，或任何支持 WalletConnect 的钱包）；以及至少 10 USDC 来给你的交易账户充值——钱可以在 Hyperliquid、HyperEVM、以太坊、Arbitrum 或 Solana 上，也可以是 Robinhood Chain 上的 USDG。</p>
+
+    <h2 id="o-connect">1. Connect</h2>
+    <p>Go to <a href="https://papertrade.xyz">papertrade.xyz</a> and click
+<em>Connect</em>. Your wallet pops once for a signature that registers a
+<a href="#/learn/session-keys" title="官方文档路径 #/learn/session-keys">session key</a>: a scoped keypair that
+signs your trades on your behalf for a window of time. After that single
+signature you won't see another wallet popup for normal trading.</p>
+    <p>【译】打开 papertrade.xyz 点 Connect。你的钱包会弹一次签名，用来注册一个「会话密钥」（session key）——一把限定权限的密钥对，在一段时间窗口内代替你给交易签名。过了这一次签名，正常交易你不会再看到任何钱包弹窗。</p>
+
+    <h2 id="o-deposit">2. Deposit</h2>
+    <p>Click <em>Deposit</em> and pick where your funds are. The app sends
+them from
+your wallet to your unique deposit address: yours alone,
+deterministic,
+no one else's USDC will ever land there. A transfer from
+Hyperliquid is credited to your Papertrade trading balance within
+seconds; a deposit from another chain also waits for its bridge. At
+least 10 USDC has to
+arrive after fees; the app shows the least each route needs to send. See
+<a href="#/learn/deposits-withdrawals" title="官方文档路径 #/learn/deposits-withdrawals">Deposits
+and withdrawals</a> for more.</p>
+    <p>【译】点 Deposit，选择你的资金现在在哪条链上。应用会把资金从你的钱包发到一个你专属的充值地址：只属于你、确定性生成，别人的 USDC 永远不会落到那里。从 Hyperliquid 转账，几秒内就计入你的 Papertrade 交易余额；从其它链充值，还要额外等跨链桥走完。扣除费用后，实际到账必须不少于 10 USDC；应用会显示每条路线最少需要发送多少。更多细节见 Deposits and withdrawals 一页。</p>
+
+    <h2 id="o-trade">3. Trade</h2>
+    <p>Pick a market, a direction (long or short), how much margin to commit,
+and a leverage up to 1000×. Click <em>Buy</em> or <em>Sell</em>.
+The protocol enters
+you immediately at Hyperliquid's BBO mid. Close any
+time; the protocol
+reads the current mid and settles your PnL against the LP. There is no
+gas fee on the user side and no popup per trade; the relayer covers gas
+and the session key signs.</p>
+    <p>【译】选市场、选方向（做多或做空）、决定投入多少保证金、设一个最高 1000 倍的杠杆，点 Buy 或 Sell。协议立刻按 Hyperliquid 的盘口中间价（BBO mid）给你成交。随时可以平仓：协议读取当前中间价，和 LP 结算你的盈亏。用户侧没有 gas 费，也没有每笔弹窗——中继器（relayer）垫付 gas，会话密钥负责签名。</p>
+
+    <h2 id="o-next">Next</h2>
+    <ul>
+<li><a href="#/learn/wins-losses" title="官方文档路径 #/learn/wins-losses">Wins and losses</a>: what you keep,
+what the protocol takes.</li>
+<li><a href="#/learn/lp-queue" title="官方文档路径 #/learn/lp-queue">The LP and the payout queue</a>: what you're trading
+against.</li>
+<li><a href="#/learn/paper-emissions" title="官方文档路径 #/learn/paper-emissions">Paper Emissions</a>: why you
+receive PAPER on
+losses.</li>
+</ul>
+    <p>【译】接下来读：Wins and losses（你能留下什么、协议拿走什么）；The LP and the payout queue（你的对手盘到底是什么）；Paper Emissions（为什么亏损还会给你发 PAPER）。</p>
+
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>全文档最短的一页，性质是<strong>「开户说明书」</strong>：连接钱包、充值、下单，三步走完。它本身没有新机制，但每一步都埋了一个指向后面专页的钩子（session keys、deposits-withdrawals、wins-losses、lp-queue、paper-emissions）——相当于全文档的「目录预告片」。</p>
+    <p>对你来说，这页<strong>七成是已知机制的复述</strong>（BBO mid 成交、1000× 杠杆、零 gas、和 LP 对赌），<strong>增量集中在两处</strong>：① 入金通道清单里冒出来的 <strong>USDG on Robinhood Chain</strong>（★ 调研里完全没出现过的通道）；② <strong>首次签名 = 注册会话密钥</strong>这个时机描述（★ 它顺带解开了你「影子盘」谜题的一半）。下面逐节对照，标 <span class="tag k">✓ 已知</span> 的快速滑过，标 <span class="tag n">★ 新细节</span> 的停下来。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-what-you-need">1 · What you need（你准备什么）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 钱包清单是纯常识列表：MetaMask、Rabby、Frame、Rainbow，或任何「会说 WalletConnect 的」钱包。WalletConnect 是钱包和网页之间的一条通用连接协议——钱包装在手机 App 里、网页在浏览器里，两者靠它对话。没什么可挖的。</p>
+    <p><span class="tag k">✓ 已知</span> <strong>10 USDC 门槛</strong>：你的费率调研记的是收费三层结构，没专门记入场门槛，但 10 USDC 这个数字和已知机制完全自洽——保证金 10 USDC 配上动辄百倍的杠杆，开出的名义仓位足以让协议的各种收费（死区、折减、2% 赢家费）都有意义。原文没解释为什么是 10，别替它编理由，记住「到账 ≥ 10」就行（下节有坑）。</p>
+    <p><span class="tag n">★ 新细节</span> <strong>入金通道清单</strong>才是这节的干货：USDC 可以从 <code>Hyperliquid</code>（主站账本）、<code>HyperEVM</code>、<code>Ethereum</code>、<code>Arbitrum</code>、<code>Solana</code> 五条路进来——前两条是你调研的主场，后三条是主流公链的常规跨链；真正扎眼的是最后一条：<strong>USDG on Robinhood Chain</strong>。USDG 是一种受监管的美元稳定币，Robinhood Chain 是传统券商 Robinhood 自建的链——两个名字都是 2025 年后金融科技圈的新面孔。你的调研（费率、账户反推、回测）里从没出现过这条通道，这是本次带读的实打实新信息。值得留意的信号：把「券商自建链 + 受监管稳定币」接进入金口，说明协议在刻意够 Robinhood 那批传统散户的获客面。等读到 how-deposits 页时，重点看这条通道的桥接方式和到账时间承诺。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-connect">2 · 1. Connect（连接 = 注册会话密钥）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 关键句</span> 这节一句话就够了：<strong>你的第一次签名不是「登录确认」，而是在注册会话密钥</strong>。session key 的定义原文给了：a scoped keypair（一把范围受限的密钥对），signs your trades on your behalf for a window of time（在一段时间窗口内代替你签交易）。拆开说：你授权协议一把「子钥匙」，它只能干「签交易」这一件事，且会过期；你的主钱包私钥从此不再碰日常交易。</p>
+    <p><strong>为什么必须这么设计</strong>：1000 倍杠杆 + 秒级开平的玩法，如果每笔都弹 MetaMask 确认（弹一次好几秒），体验直接报废。把「授权」和「执行」拆开——你签一次，中继器（relayer，代你把交易发上链并垫 gas 的服务方，下一节还会出现）拿着子钥匙连续代签——才撑得起后面 Trade 节那句「no popup per trade」。</p>
+    <p><span class="tag n">★ 对你研究的回照</span> 这就是你「影子盘」谜题的另一半答案：#9、#7、NBS 那种一秒多枪的入场，链上署名的不是用户钱包而是 relayer + session key 的组合，交易也不走 Hyperliquid 的成交账本（你的 txHash 在 909 万笔里零命中）。之前从回测侧推断「成交不在 HL 账本」，这页从产品机制侧给出了<strong>用户为什么会同意这么做</strong>——为了零弹窗，用户主动把签名权交了出去。session key 的作用域、时间窗、撤销方式在 <code>#/learn/session-keys</code> 专页，届时细读。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-deposit">3 · 2. Deposit（充值 = 确定性地址）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 本页最值得停的一句</span> <em>your unique deposit address: yours alone, deterministic, no one else's USDC will ever land there</em>——每个用户一个<strong>专属、确定性（deterministic，即由规则算出来、每次都一样）、别人永远撞不进来</strong>的充值地址。原文没说机制，但按你已知的合约架构（HyperEVM L1 合约 + HyperCore 账本），这类「每用户一地址」通常是确定性推导出来的（例如用 CREATE2——以太坊里一种「按规则预先算出合约地址」的部署方式——把你的钱包地址混进算式，不用你先发起任何链上交易就能「预生成」你的专属地址）。这是背景推断，不是原文文字，<strong>细节以 how-deposits 专页为准</strong>，届时对答案。</p>
+    <p><span class="tag k">✓ 已知</span> 到账时间分层：Hyperliquid 转账「within seconds」——因为 USDC 本来就在 HyperCore 账本体系里，等于内部划转；其它链「waits for its bridge」——跨链桥（bridge，把资产从一条链搬到另一条链的中转设施）要走完确认，天然慢一拍。和调研认知一致。</p>
+    <p><span class="tag n">★ 容易踩的坑</span> 原文特意写了 <strong>「At least 10 USDC has to arrive <em>after fees</em>」</strong>——门槛是<strong>到账 ≥ 10</strong>，不是<strong>发送 ≥ 10</strong>。从以太坊主网这类高 gas 链走桥，桥费加链上费可能吃掉 1~2 USDC，发 10 到账不足 10，充值就卡住。所以官方补了一句「the app shows the least each route needs to send」：界面会按你选的路线算出最少要发多少。<strong>实操结论：别按 10 发，按界面提示的数发。</strong></p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-trade">4 · 3. Trade（交易 = 快速对答案）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>这节整段都是你研究过的机制，原文用 5 行复述了一遍，快速核对：</p>
+    <ul>
+      <li><span class="tag k">✓ 已知</span> 「enters you immediately at Hyperliquid's BBO mid」——BBO mid = 盘口最优买价与卖价的中间点，通过 HL 预编译按区块粒度读取。无点差、无滑点、无资金费，与你 pricing 调研逐条吻合。</li>
+      <li><span class="tag k">✓ 已知</span> 「a leverage up to 1000×」+ 点 Buy/Sell 即成交——仓位一次成型、不可加保证金不可调杠杆，加仓唯一方式是开新仓。原文没提这条限制，它埋在 Risk 页，别以为这页的流畅描述等于仓位能随便改。</li>
+      <li><span class="tag k">✓ 已知</span> 「settles your PnL against the LP」——平仓时协议读当前中间价、你和流动性池直接结算盈亏。没有对手交易者，只有池子，这就是「合成永续、对赌 LP」的本质，你的调研核心结论之一。</li>
+      <li><span class="tag k">✓ 已知</span> 「the relayer covers gas and the session key signs」——上一节 Connect 的机制在这里落地成一句话：gas 由中继器垫，签名由会话密钥出，所以用户零 gas、零弹窗。</li>
+    </ul>
+    <p><span class="tag n">★ 值得留一笔的因果</span> 这套「零摩擦下单」不只是体验优化，它<strong>是高手数据能成立的前提</strong>：#9 每小时上百枪、#7 秒级追跌空，若每笔都要钱包弹窗确认，这种频率物理上打不出来。你回测里「机械版 19 枪/小时」之所以不违和，正是因为协议层面确实支持这种手速——限制你的从来不是协议，是「何时不出手」的判断。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-next">5 · Next（下一站）与 Introduction 板块小结</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>原文给了三条岔路，对照你的带读进度：</p>
+    <ul>
+      <li><strong>Wins and losses</strong>——<span class="tag k">✓ 已带读</span>（第 3 轮，收费三层结构的总纲，右边这套讲解的前提）。</li>
+      <li><strong>The LP and the payout queue</strong>——<span class="tag n">未带读</span>，8.8K 字的大页：赌场的「破产与还债」机制，白条队列（FIFO）、sideBucket 的完整定义都在那页，是 wins-losses 里排队概念的正主。</li>
+      <li><strong>Paper Emissions</strong>——<span class="tag n">未带读</span>：为什么亏损反而发 PAPER 代币，LP 越穷铸得越快的那条曲线在那页展开。</li>
+    </ul>
+    <p>到这里 <strong>Introduction 板块（overview → faq → quick-start）收官</strong>：平台是什么、怎么问问题、怎么进场，三页闭环。往后全是机制深潜——下一站建议 <strong>lp-queue</strong>：它是全文档信息密度最高的一页之一，读完它，「钱在玩家之间怎么流动」就彻底闭环，剩下的 emissions/staking 页都能快读。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

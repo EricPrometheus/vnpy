@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对照阅读 · Liquidations — papertrade 官方文档带读</title>
+<style>
+  :root {
+    --ink: #2a2520;
+    --muted: #6f675c;
+    --line: #e4ddd2;
+    --paper: #fffdf9;
+    --note-bg: #f4f8f5;
+    --note-line: #b9cfbf;
+    --known: #2d5f3a;
+    --known-bg: #eaf3ec;
+    --new: #8b5a14;
+    --new-bg: #fdf3e0;
+    --accent: #8b2020;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.85 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 28px 10px;
+  }
+  header.top h1 { margin: 0; font-size: 20px; }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
+  }
+  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
+  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
+
+  /* ====== 主体：两大列，各自独立滚动流 ====== */
+  .wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 1640px; margin: 0 auto;
+    align-items: start;           /* 两列互不拉伸，左栏读完自然留白 */
+  }
+  .col { padding: 0 30px 90px; min-width: 0; }
+  .col.left  { border-right: 1px solid var(--line); }
+  .colhead {
+    position: sticky; top: 0; z-index: 10;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+    padding: 12px 0 8px; margin-bottom: 6px;
+    background: inherit; border-bottom: 2px solid var(--line);
+  }
+
+  /* ---- 左栏：原文，像文档 ---- */
+  .original h1 { font-size: 24px; margin: 26px 0 6px; }
+  .original .doc-lead {
+    color: var(--muted); font-style: italic;
+    border-left: 3px solid var(--line); padding-left: 14px; margin: 14px 0 22px;
+  }
+  .original h2 {
+    font-size: 19px; margin: 34px 0 12px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .original p { margin: 0 0 14px; font-size: 15.5px; }
+  .original figure { margin: 18px 0; }
+  .original figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .original figcaption { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .original code {
+    background: #f3efe7; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .original a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
+
+  /* ---- 右栏：讲解，卡片流 ---- */
+  .note-card {
+    background: var(--note-bg); border-left: 3px solid var(--note-line);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin: 0 0 22px; font-size: 15px;
+  }
+  .note-card h2 {
+    font-size: 17px; margin: 0 0 10px;
+  }
+  .note-card h2 a { color: inherit; text-decoration: none; }
+  .note-card h2 .jump {
+    font-size: 12px; color: #3a6ea5; font-weight: 400; margin-left: 8px;
+  }
+  .note-card p { margin: 0 0 11px; }
+  .note-card p:last-child, .note-card ul:last-child { margin-bottom: 0; }
+  .note-card ul, .note-card ol { margin: 0 0 11px; padding-left: 22px; }
+  .note-card li { margin-bottom: 5px; }
+  .note-card table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 12px; }
+  .note-card th, .note-card td { border: 1px solid #cfdcd2; padding: 6px 9px; text-align: left; vertical-align: top; }
+  .note-card th { background: #e7efe9; }
+  .note-card code {
+    background: #e9efe9; padding: 1px 5px; border-radius: 4px;
+    font: 13px "IBM Plex Mono", Consolas, monospace;
+  }
+  .flow {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
+    margin: 8px 0 12px; white-space: pre; overflow-x: auto;
+  }
+  .tag { font-weight: 700; }
+  .tag.k { color: var(--known); }
+  .tag.n { color: var(--new); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>对照阅读 ·「Liquidations」（清算）</h1>
+  <div class="sub">papertrade 官方文档 · How it works 板块 · 带读第 4 轮 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-liquidations.md</div>
+  <div class="legend">
+    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
+    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    右栏讲解标题可点击跳到左栏对应原文位置
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 左栏：原文全文 ============ -->
+<div class="col left">
+  <div class="original">
+    <div class="colhead">📄 官方原文（全文，连续）</div>
+
+    <h1 id="o-top">Liquidations</h1>
+    <p class="doc-lead">How the displayed bust trigger differs from a voluntary close, and what a hard liquidation means.
+    （显示的清算触发价与自愿平仓有什么不同，以及“硬清算”到底意味着什么。）</p>
+
+    <p>Every position has a displayed <strong>bust price</strong>. It is the
+    hard-liquidation trigger, not a promise that the voluntary close path
+    has already reduced the position's remaining equity to zero. Liquidation
+    is a hard bust: crossing the displayed bust price forfeits the full
+    isolated margin, even if a voluntary close immediately beforehand could
+    return some equity.</p>
+    <p>【译】每个仓位都有一个<strong>显示的清算价（bust price）</strong>。它是硬清算的扳机，而不是一个保证——“保证自愿平仓路径下你仓位的剩余权益已经归零”。清算就是硬爆仓：一旦越过显示的清算价，全部隔离保证金被没收，哪怕就在越线前的一瞬间自愿平仓本可以拿回一部分权益。</p>
+
+    <h2 id="o-buffer">The buffer</h2>
+    <p>The trigger is a touch closer to your entry than the zero-equity
+    price used as its reference point. The gap is a small fixed buffer baked
+    into the contract, currently about <strong>5 basis points</strong>
+    (0.05% of price). Because crossing the trigger invokes the separate
+    full-margin liquidation rule, that apparently small price gap can
+    represent meaningful remaining close-path equity at high leverage.</p>
+    <p>【译】扳机比你仓位的“零权益价”（保证金恰好亏光的价格）再往入场价方向靠一点点。这段差距是写死在合约里的小型固定缓冲，目前约 <strong>5 个基点</strong>（价格的 0.05%）。由于越线触发的是另一套“全额没收”的清算规则，这个看起来很小的价差，在高杠杆下可能对应着不小的剩余平仓权益。</p>
+    <p>A worked example: a $100 long opened at 100× leverage. A 1% drop — to
+    $99 — would consume your full margin exactly. The protocol trips
+    liquidation a little earlier, at roughly <strong>$99.05</strong>. That
+    last 0.05% is the buffer.</p>
+    <p>【译】一个算例：100 倍杠杆开 $100 多单。跌 1%——到 $99——恰好耗尽你的全部保证金。协议提前一点点，在大约 <strong>$99.05</strong> 处触发清算。最后那 0.05% 就是缓冲。</p>
+    <p>The shape is the same at lower leverage. At 10×, the threshold moves
+    from 10% to about 9.95%. At 2×, from 50% to about 49.95%. The absolute
+    offset stays around 5 basis points regardless of leverage.</p>
+    <p>【译】低杠杆下形状相同。10 倍时，阈值从 10% 挪到约 9.95%；2 倍时，从 50% 挪到约 49.95%。无论杠杆多少，绝对偏移都保持在 5 个基点左右。</p>
+    <p>Because the offset is fixed in price, its share of your margin grows
+    with leverage. At 100× the buffer is about 5% of your margin; at 1000×,
+    where your full margin covers a 0.1% move, liquidation fires after a
+    move of about 0.052%, while a voluntary close would still return nearly
+    half your margin.</p>
+    <p>【译】由于偏移固定在价格上，它占你保证金的比例随杠杆上升。100 倍时缓冲约占你保证金的 5%；1000 倍时你的全部保证金只够扛 0.1% 的反向波动，约 0.052% 的反向一动清算就触发——而就在那一刻，自愿平仓本可以拿回将近一半的保证金。</p>
+
+    <h2 id="o-fires">When liquidation fires</h2>
+    <p>If the BBO mid crosses your bust price, the protocol's liquidation
+    keeper liquidates your position. Liquidation does not settle the
+    position as a voluntary close at the trigger price: it removes the
+    position under the hard-bust path and forfeits the full isolated
+    margin.</p>
+    <p>【译】如果盘口中间价（BBO mid）越过你的清算价，协议的清算 keeper 就清算你的仓位。清算不会按触发价走“自愿平仓”的结算方式：它走硬爆仓路径把仓位移除，没收全部隔离保证金。</p>
+    <p>You lose the full isolated margin; that's what hard bust means. For a
+    position opened from your available balance, when the payout queue is
+    empty a 2% liquidation fee is carved from that margin for stakers and
+    the dev fee recipient; when the queue is active, the fee is waived and
+    the margin is held in <code>sideBucket</code> for queued payouts. For a
+    position opened from your queued balance, the queued balance you put up
+    as its margin is forfeited and no liquidation fee is charged. In every
+    case you receive PAPER on the full lost margin.</p>
+    <p>【译】你损失全部隔离保证金——这就是“硬爆仓”的含义。对于用<strong>可用余额</strong>开的仓：赔付队列为空时，从被没收的保证金中切出 2% 清算费，给质押者和 dev fee 接收方；队列活跃时该费豁免，保证金进入 <code>sideBucket</code> 用于排队赔付。对于用<strong>排队余额</strong>开的仓：你押进去作保证金的那部分排队债权被没收，且不收清算费。无论哪种情况，你都会按全部损失的保证金收到 PAPER。</p>
+
+    <h2 id="o-keepers">Who runs the keepers</h2>
+    <p>Papertrade runs the liquidation keeper. It watches open positions
+    against the live price and submits liquidations as soon as positions
+    cross their bust prices, paying a higher priority fee than any other
+    protocol transaction so liquidations land first.</p>
+    <p>【译】清算 keeper 由 Papertrade 自己运营。它对照实时价格监视所有未平仓位，仓位一越过清算价就立刻提交清算，并支付比其他任何协议交易都更高的优先费，让清算单最先落块。</p>
+  </div>
+</div>
+
+<!-- ============ 右栏：讲解全文 ============ -->
+<div class="col right">
+  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+
+  <div class="note-card">
+    <h2>0 · 这页在你研究里的位置</h2>
+    <p>这是 How it works 板块里最短的一页，但每个字都踩在你的实证数据上：#9 的 <strong>7 笔清算</strong>、NBS 的 <strong>27/27 笔精确触线</strong>、回测里 <strong>876x 归零 vs 200x 3.27x</strong> 的对照——全部由这页的三段话解释。它是「Wins and losses」（正常结算）和下一页「赔付队列」（钱不够怎么赔）之间的那一环：<strong>仓位不是你主动关的，而是被机器没收的</strong>，这条路怎么走、钱去哪、谁扣扳机。</p>
+    <p>总览：核心机制（清算 = 硬性没收全部保证金、5bps 缓冲、1000x 下反向约 0.052% 触发）你的费率调研已覆盖且被逐笔数据验证，<strong>大头是 ✓</strong>。增量集中在三处，全是“没想过要问”的问题：①缓冲与杠杆无关，但杠杆越高它相对保证金越贵——1000x 时被清算的人其实站在“近一半保证金”上；②2% 清算费切给谁（质押者 + dev）；③扣扳机的 keeper 是官方自运营、全协议最高优先级。逐节对照开始。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-top">1 · 开篇：bust price 是扳机，不是平仓价</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 清算 = 硬性没收全部保证金——费率调研与四个账户的逐笔复算都已确认（#9 的 7 笔清算每笔都是干净的 -100%，单笔损失 $693~$4,444）。这页开篇的独特贡献是把两个容易混为一谈的东西掰开了：<strong>“显示的 bust price”和“你的仓位还剩多少钱”是两回事</strong>。</p>
+    <p>打个比方：bust price 不是油表（显示你还剩多少油），而是机关枪的扳机线（越过就扫射）。扳机线之前的那一小段价格空间里，你的仓位其实还有残余权益——高杠杆下可达近半保证金——但<strong>只有你自己抢先平仓才能拿回来</strong>，被扳机打了就全部没收。原文用 "hard bust"（硬爆仓）与 "voluntary close"（自愿平仓）这对词，就是在强调：同一段价格，两条路径，两个结局。</p>
+    <p>你的数据完全支持这个机制：<strong>#9 的 7 笔清算实际反向 -5.29 ~ -9.84bps，理论清算线 -5bps</strong>，超出部分是 1 分钟内瞬时穿透——没有一笔是“擦线后被救回”或“离线还很远就没了”。NBS 更极端：27/27 笔清算精确触及理论爆仓价。清算线就是事实止损线，keeper 说到就到。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-buffer">2 · The buffer：5bps 固定缓冲，与杠杆无关——所以杠杆越高越贵</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag k">✓ 已知</span> 缓冲约 5bps（0.05%）、写死在合约里、1000x 下价格反向约 0.052% 即清算——费率调研原话照录，一字不差。你的逐笔复算也验证过：#9 全部 1000x 清算落在理论线 -5bps 上（穿透部分是瞬时针扎，不是缓冲算错）。</p>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>100x 算例与低杠杆同形</strong>：100x 开 $100 多单，跌 1% 到 $99 保证金恰好归零，协议提前到 $99.05 扣扳机；10x 时阈值从 10% 挪到 9.95%，2x 时从 50% 挪到 49.95%。<strong>绝对偏移恒为约 5bps，与杠杆无关</strong>。这个例子的价值在于把缓冲的性质说死了：它是<strong>价格刻度上的固定值</strong>，不是保证金比例上的固定值。100x 和 2x 的清算线离各自的归零点都是 0.05%——对不同杠杆的人，“距离”一样，“代价”天差地别。</p>
+    <p><span class="tag n">★ 新细节 ②</span> <strong>本页最重要的一段：杠杆越高，缓冲相对保证金越贵</strong>。缓冲固定在价格上，它占保证金的比例就随杠杆上升。用原文的数字排一遍：</p>
+    <div class="flow">杠杆    全保证金能扛的反向   缓冲(5bps)占扛跌空间   触发时自愿平仓本可拿回
+ 2x     50%                 0.1%                  ≈ 0.1% 的保证金
+ 10x    10%                 0.5%                  ≈ 0.5% 的保证金
+ 100x   1%                  5%（原文）             ≈ 5% 的保证金
+ 1000x  0.1%                近半（原文）            近一半的保证金</div>
+    <p>也就是说：1000x 的人被清算时，不是“反正也快归零了无所谓”——就在扳机前那一瞬，<strong>自愿平仓能拿回将近一半保证金</strong>，被 keeper 打掉就一分不剩。这半笔钱就是高杠杆给缓冲交的“隐性保费”：5bps 从来没变，变的是它切走你多大一块。</p>
+    <p><strong>对你研究的回照一：#9 的降杠杆本质是买回这块空间。</strong>波动衰减时他把杠杆降到 103-445x，清算缓冲从 5bps 扩到 17.5~92bps——缓冲变厚等于扳机前的“自救窗口”从 0.052% 扩到 0.92%，自己的止损（亏 1-3bps 无条件砍）永远来得及抢在 keeper 前面。10-14 凌晨 0 清算 0 亏损收工，靠的就是这个，不是运气。</p>
+    <p><strong>对你研究的回照二：回测的清算成本对照（report_backtest）。</strong>清算成本恒为 -100% 保证金、无附加费，但杠杆决定同样的误判会不会撞线：</p>
+    <table>
+      <tr><th>回测配置</th><th>杠杆</th><th>笔数</th><th>清算</th><th>结局</th></tr>
+      <tr><td>完整合成策略</td><td>200x</td><td>308</td><td>1</td><td>总财富 0.37x</td></tr>
+      <tr><td>NBS 纯动量腿</td><td>200x</td><td>145</td><td>1</td><td><strong>3.27x（唯一可行）</strong></td></tr>
+      <tr><td>NBS 原版杠杆</td><td>876x</td><td>—</td><td><strong>182</strong></td><td>归零</td></tr>
+      <tr><td>秒级忠实 #9 版</td><td>1000x</td><td>1390</td><td>46</td><td>0.01x</td></tr>
+      <tr><td>秒级宽止损对照</td><td>200x</td><td>1924</td><td>0</td><td>0.01x</td></tr>
+    </table>
+    <p>同一套信号，200x 下清算几乎不发生（1/145、0/1924），876x/1000x 下清算成了主要死因（182 笔直接把 3.27x 打成 0）。差异的数学根源就是这张表：200x 全保证金扛 0.5%，5bps 只占它的 1%；876x 只扛 0.114%，5bps 吃掉近一半扛跌空间。876x 版与 200x 版唯一的不同是杠杆，结局一个是全场唯一正收益、一个是清零——<strong>缓冲的杠杆不对称性，就是“没那手艺老实待在 100-250x”这个结论的机制解释</strong>。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-fires">3 · When liquidation fires：被没收的钱怎么分</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节 ①</span> <strong>2% 清算费，收款人是质押者和 dev</strong>：赔付队列为空时，从被没收的保证金里切 2% 出来分给 stakers 和 dev fee 接收方。你的费率调研只写了“清算没收全部保证金”，没写这笔费的去向——这是本页对你调研的直接补漏。另外提醒：papertrade 有三个都带“2%”的费，对象和收款人各不相同，别混——<strong>赢家费</strong>对折减后的盈利收（上页），<strong>LP 侧费</strong>在亏损时从 LP 的收益里切（上页），而本页的<strong>清算费</strong>从被没收的保证金里切、明确付给 <strong>stakers + dev</strong>。
+    <p>清算费明确流向质押者，等于清算事件直接给 PAPER 质押者发钱——清算越频繁，质押收益越高，这是质押页（后面会读到）的重要伏笔。</p>
+    <p><span class="tag k">✓ 已知</span> 队列活跃时清算费豁免、保证金进 <code>sideBucket</code> 排队赔付——与费率调研一致：清算只是“亏损”的一种，走同一条赔付管道，LP 没钱时同样打白条。用排队余额开的仓被清算，处理与上页亏损规则同构（债权直接注销、不收费），快速带过。</p>
+    <p><span class="tag k">✓ 已知</span> “任何情况下都按全部损失保证金收到 PAPER”——清算亏损也是亏损，照常按排放曲线铸 PAPER。#9 那 7 笔清算（每笔 $693~$4,444 全损）每笔都拿了 PAPER 补偿；#6 的 26 笔 1000x 彩票单（-$95K）同理。清算的净成本因此略低于面值，但主项仍是 -100%。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-keepers">4 · Who runs the keepers：扳机在谁手里</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p><span class="tag n">★ 新细节</span> <strong>keeper 是 Papertrade 官方自运营的</strong>，不是外包给第三方清算人；它对照实时价格盯全部仓位，越线立刻提交，并且<strong>支付比任何其他协议交易都高的优先费，让清算单永远最先落块</strong>。三重含义：</p>
+    <ul>
+      <li><strong>清算的准时是平台自担的成本</strong>——你的逐笔数据显示 NBS 27/27、#9 7/7 全部精确触线，没有迟到（多赔）、也没有早到（提前没收）。回测里“触及理论线即清算、清算价 = 理论线”的简化建模是对的，不用给滑点留余量。</li>
+      <li><strong>针扎时刻清算单插队</strong>——高波动、价格快速穿越清算线的瞬间，最先成交的是清算单。#9 的秒级入场规律里“清算针扎下去后的回抽”这个微观结构，正是 keeper 的插队行为参与制造的场景：清算把仓位砸掉 → 价格瞬间失去这股压力 → 回抽。他的枪口对准的正是 keeper 们的工作现场。</li>
+      <li><strong>清算活在 papertrade 自己的合约里</strong>—— keeper 提交的是 papertrade 合约的内部动作，与 HL 主网账本无关。这与你发现的“影子盘”（txHash 在 HL 909 万笔成交中零命中）一致：清算也只有链上结果、没有可对账的订单流细节。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2>5 · 读完这页：资金流动三部曲已集齐两枚</h2>
+    <p>到这里，「钱怎么动」的主线已经闭环了三分之二：<strong>Wins and losses</strong>（你自己平仓时怎么结算）→ <strong>Liquidations</strong>（机器没收时怎么结算）→ 下一页 <strong>The LP and the payout queue</strong>（8.8K，本板块最长——LP 没钱赔时怎么打白条）。这页清算里两次出现的“赔付队列”和 <code>sideBucket</code>，在那页有完整定义；2% 清算费的收款人 stakers，在后面的质押页也有专章。建议下一轮直接读赔付队列，把白条机制一次读完，之后排放/质押几页就能全速滑过。</p>
+  </div>
+
+</div>
+</div>
+</body>
+</html>
