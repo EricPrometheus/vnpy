@@ -126,9 +126,7 @@
   <h1>对照阅读 ·「Builder codes」（第三方前端的 1% 分润计划）</h1>
   <div class="sub">papertrade 官方文档 · How it actually works 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-builder-codes.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    右栏是按原文小节顺序的逐节完整讲解；讲解卡标题可点击跳到左栏对应原文位置
   </div>
 </header>
 
@@ -149,25 +147,25 @@
     </div>
 
     <p>Builder codes will let any frontend earn a share of revenue from trades it originates. The model follows Hyperliquid's native builder-code design: a frontend tags its intents with a builder identifier, and when the trade settles the protocol routes <strong>1%</strong> of the LP-revenue carve to the builder's address.</p>
-    <p>【译】Builder codes 将让任何前端都能从“由它带来的交易”中分到收入。模式照搬 Hyperliquid 原生的 builder-code 设计：前端在自己的每笔交易意图上打一个建设者标识（builder identifier），交易结算时，协议把 LP 收入切出块（LP-revenue carve）中的 <strong>1%</strong> 划给建设者的地址。</p>
+    <p>【译】Builder codes 将让任何前端都能从“由它带来的交易”中分到收入。模式沿用 Hyperliquid 原生的 builder-code 设计：前端在自己的每笔交易意图上打一个建设者标识（builder identifier），交易结算时，协议把 LP（流动性池）收入切出份额（LP-revenue carve，从 LP 收入里预先切出、用来分成的一块）中的 <strong>1%</strong> 划给建设者的地址。</p>
 
     <h2 id="o-no-impact">No impact on the user</h2>
     <p>Builder codes do not change anything the user pays. The 1% comes from the LP-revenue carve, the same source that funds <a href="#/paper/staking">staker dividends</a>. There is no additional fee on top of the user's trade. From the user's perspective, builder codes are invisible.</p>
-    <p>【译】Builder codes 不会改变用户支付的任何东西。这 1% 来自 LP 收入切出块——与给质押者分红（staker dividends）的是同一个资金来源。用户的交易之上没有任何附加费。从用户视角看，builder codes 是不可见的。</p>
+    <p>【译】Builder codes 不会改变用户支付的任何东西。这 1% 来自 LP 收入切出份额——与给质押者分红（staker dividends）的是同一个资金来源。在用户的交易费用之外没有任何附加费。从用户视角看，builder codes 等于不存在。</p>
 
     <h2 id="o-who">Who can register</h2>
     <p>Anyone running a frontend that drives volume to Papertrade, once builder codes launch.</p>
-    <p>【译】任何运营“给 Papertrade 带来交易量”的前端的人——等 builder codes 上线之后。</p>
+    <p>【译】builder codes 上线之后，任何运营着“给 Papertrade 带来交易量”的前端的人，都可以注册。</p>
 
     <h2 id="o-canonical">papertrade.xyz is the first canonical frontend</h2>
     <p><a href="https://papertrade.xyz">papertrade.xyz</a> is the canonical implementation operated by the protocol team, and the protocol's relayer submits every trade.</p>
     <p>【译】papertrade.xyz 是协议团队亲自运营的标准实现，且每一笔交易都由协议的中继器（relayer）提交。</p>
     <p>Permissionless builder codes are coming soon. Once the on-chain plumbing is finalised, any frontend will be able to register, tag its intents with a builder identifier, and earn the 1% revenue share on the volume it brings in.</p>
-    <p>【译】无需许可的 builder codes 即将到来。一旦链上管线敲定，任何前端都能注册、给自己的交易意图打上建设者标识、并按自己带进来的交易量赚取这 1% 收入分成。</p>
+    <p>【译】无需许可的 builder codes 即将推出。一旦链上管线（on-chain plumbing，即合约层的底层管道）敲定，任何前端都能注册、给自己的交易意图打上建设者标识、并按自己带进来的交易量赚取这 1% 收入分成。</p>
 
     <h2 id="o-when">When</h2>
     <p>No firm date. We will document the registration flow, the per-intent tagging surface, and the builder-payout claim mechanics here once the on-chain plumbing is finalised.</p>
-    <p>【译】没有确定日期。等链上管线敲定后，我们会在这里写清楚三样东西：注册流程、每笔意图的打标接口、以及建设者领付分成的机制。</p>
+    <p>【译】没有确定日期。等链上管线敲定后，我们会在这里写清楚三样东西：注册流程、每笔交易意图的打标接口、以及建设者领取分成的机制。</p>
   </div>
 </div>
 
@@ -176,76 +174,75 @@
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>整个快照里最短的一页（正文约 1.5K 字符），讲一个还停在图纸上的功能：<strong>Builder codes（建设者代码）</strong>。你研究过的部分——三层收费、LP 自举与赔付队列、PAPER 排放、质押分成——它一个字都没碰；它只回答一个问题：<strong>将来第三方入口怎么从协议这里分到钱</strong>。</p>
-    <p>它不影响你已确认的任何机制（收费公式、清算、排放曲线照旧），所以这页是“补一块新地图”，不是“对答案”。全页六处内容总览：</p>
-    <table>
-      <tr><th>位置</th><th>内容</th><th>标注</th></tr>
-      <tr><td>导语 + Coming soon 框</td><td>计划中、未上线、写给集成方看</td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td>主段（机制）</td><td>打标 → 结算 → 从流动性池（LP）收入划 1% 给 builder</td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td>No impact on the user</td><td>用户账单一分不变</td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td>Who can register</td><td>任何带量前端，上线后即可注册</td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td>canonical frontend 段</td><td>官方前端 + relayer 提交每笔交易</td><td><span class="tag k">✓ 已知</span></td></tr>
-      <tr><td>When</td><td>没有确定日期</td><td><span class="tag n">★ 新细节</span></td></tr>
-    </table>
-    <p>✓ 只有一条：因为“每笔交易都走协议 relayer”恰好是你影子盘研究反推过的架构事实，这页给了官方文字版。其余五条你的研究背景里本来就没有 builder codes 这一章——不是它们不重要，是这块地图你还没画过。</p>
+    <h2>本页导读</h2>
+    <p>这页回答一个问题：<strong>papertrade 将来怎么给“把用户带进来的第三方前端”分钱</strong>——也就是 <strong>Builder codes（建设者代码）</strong>，前端用来记账分成的身份标记。答案已经写定：从协议的流动性池（LP，与用户直接对赌的资金池）收入里切 1% 给前端；但整套功能<strong>尚未上线</strong>，本页是一张提前公开的图纸。原文开头的 Coming soon（即将推出）提示框也挑明了读者对象：这页主要写给<strong>集成方（integrators）</strong>——想把交易接入 papertrade 的第三方工具或网站——让他们提前看到机制的轮廓，而不是教用户怎么操作。</p>
+    <p>全文共 4 个小节：</p>
+    <ol>
+      <li><strong>No impact on the user</strong>——这 1% 不向用户收，用户支付的一切照旧；本卡先把页首的机制讲透，再解释为什么用户无感。</li>
+      <li><strong>Who can register</strong>——上线之后，任何给 Papertrade 带来交易量的前端都能注册。</li>
+      <li><strong>papertrade.xyz is the first canonical frontend</strong>——官方站是第一个样板；每一笔交易都由协议的中继器统一提交。</li>
+      <li><strong>When</strong>——没有确定日期；上线前会补齐注册流程、打标接口、分成领取三份文档。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-top">1 · 开场：一张还没上线的图纸</a><span class="jump">↑ 对应左栏导语与提示框</span></h2>
-    <p><span class="tag n">★ 新细节</span> 原文用词很克制：planned（计划中的）、Not yet live（未上线），功能框干脆就叫 Coming soon。通篇没有一处“已经”——这是官方文档里少见的全虚拟语气页面。</p>
-    <p>留意目标读者：<strong>这页不是写给交易者的，是写给 integrators（集成方）的</strong>——“so integrators can see the shape of what's coming”（让集成方提前看到轮廓）。集成方指想把交易接进 papertrade 的第三方工具或前端；你正在用的 papertrade-ai 这类 MCP 工具就属于这个类别，最后一张卡专门对照。</p>
-    <p>模式来源一句话：照搬 Hyperliquid 原生的 builder-code 设计。在 HL 生态里，builder code 是第三方前端赚分成的基础设施——前端在下单时带上一个建设者标识，按带动的交易量分钱，这是 HL 上第三方前端的通行变现方式。papertrade 抄的是“打标 → 分钱”这个形，但钱从哪出完全不同：HL 用户付手续费，papertrade 用户零手续费，所以这 1% 只能从 LP 收入里出（下一卡）。</p>
+    <h2><a href="#o-no-impact">No impact on the user（用户支付一切不变）</a><span class="jump">→ 对应左栏原文</span></h2>
+    <p>这节的核心论断只有一句：<strong>builder codes 分出去的钱，不从用户身上出</strong>。要把这句话讲透，得先把页首主段的机制完整拆开——因为“为什么用户无感”完全取决于“这 1% 从哪来”。</p>
+    <ol>
+      <li><strong>机制三步</strong>（原文写在页首主段，是全页的核心）：Builder codes 沿用 Hyperliquid（papertrade 所在的链上交易生态）原生的 builder-code 设计——第一步，前端（frontend，给用户提供交易界面的第三方网站或工具）注册一个建设者标识；第二步，它带动的每一笔交易意图（intent，用户想执行的这笔交易本身）在提交时都盖上这个标识；第三步，交易结算（settle，交易正式记账完成）时，协议把“LP 收入切出份额”中的 1% 划到建设者的链上地址。</li>
+      <li><strong>“LP 收入切出份额”（LP-revenue carve）是什么</strong>：LP 即流动性池（liquidity pool，与用户直接对赌的那个资金池）；carve 的意思是“从整块收入里预先切出来、专门用来分成的一小块”。所以 builder 分到的不是新印出来的钱，而是池子已有收入内部划出的一块。</li>
+      <li><strong>本节的论断：用户支付的一切不变</strong>。这 1% 不向用户收，而是从上述池子收入里出；用户的交易之上没有任何附加费。举例：你通过某个行情网站 A 下单一笔名义价值 $10,000 的 BTC 交易，结算时协议从池子收入划 1% 给 A——而你在 A 下单的成本，与直接在官方站下单分毫不差。</li>
+      <li><strong>与质押者分红同一个资金来源</strong>：原文特意点明，这 1% 与 staker dividends（质押者分红：把 PAPER 代币质押给协议、按份额领取分红的机制）出自同一块 LP 收入切出份额。builder 加入之后，等于同一口锅里多了一个分的人。</li>
+      <li><strong>为什么刻意设计成“用户无感”</strong>：原文说“从用户视角看，builder codes 等于不存在”。原因在 papertrade 的增长逻辑：它靠接近零成本吸引交易（无手续费、点差极小），如果前端分成要向用户加价，前端越多用户越贵，增长会自我抵消；让 LP 收入出钱，就把“前端带量 → 池子做大 → 从池子收入反哺前端”接成一个增长循环——用户零负担，协议靠更多入口壮大。</li>
+      <li><strong>一处留白</strong>：原文没有写明这 1% 的计算基数——是整块 LP 收入的 1%，还是“切出份额”那一小块的 1%？本页未定义，要等后续文档敲定。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-top">2 · 1% 从哪来：从 LP 收入这块蛋糕上切</a><span class="jump">↑ 对应左栏 h1 下方主段</span></h2>
-    <p><span class="tag n">★ 新细节</span> 机制三步（本页核心）：</p>
-    <div class="flow">前端注册 builder code（上线后）
-   ↓
-它带动的每笔交易意图都盖上 builder 标识
-   ↓
-交易结算 → 协议把 LP 收入切出块的 1% 划给 builder 地址</div>
-    <p>术语先钉死：<strong>LP</strong> 是流动性池（用户直接对赌的那个资金池，你的研究主线）；<strong>carve</strong> 是“从池子收入里预先切出来的一块”。池子收入的来源你全部研究过：赢家的 2% 费、亏损侧的 2% LP 费等。所以 builder 的 1% 不是凭空印钱，是<strong>池子已有收入内部的再分配</strong>。</p>
-    <p>原文有个留白值得标注：措辞是 “1% <strong>of the LP-revenue carve</strong>”——是“切出块的 1%”还是“LP 收入的 1%”，本页没给基数定义。质押者分红也是从这同一口锅里出的（原文：the same source that funds staker dividends），两个“1%”的具体口径要等注册流文档化才见分晓。<strong>别急着把这个 1% 代入任何计算。</strong></p>
-    <p>方向性推断（不是原文数字）：这口锅现在的吃饭人是 PAPER 质押者——你研究过的双源收益（已实现 PnL 的 1%，输赢都算 + LP 超 $5M 后溢出全分）。builder 上线等于锅里多一张嘴，对质押者单位收益是<strong>稀释方向</strong>的。但功能未上线、口径未定，你的模型现在不用改，记一笔“质押收益未来有潜在分流”即可。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-no-impact">3 · 用户无感 + 谁能注册</a><span class="jump">↑ 对应左栏两个小节</span></h2>
-    <p><span class="tag n">★ 新细节</span> <strong>No impact on the user</strong>：用户支付的一切不变，交易之上零附加费，原话 “From the user's perspective, builder codes are invisible”（从用户视角看，这功能不存在）。1% 是池子收入内部分配的挪移，不从用户身上再刮一层。</p>
-    <p>为什么要特意设计成“用户无感”？因为 papertrade 的门面就是零成本交易——零手续费、零点差、零滑点、零 gas（你已确认：成交价直接取 HL 盘口中间价）。前端分成若要用户加钱，等于亲手拆自己的招牌。让 LP 出钱，逻辑上是个增长飞轮：<strong>入口带量 → 池子变大 → 池子从既有收入里分一点反哺入口</strong>。</p>
-    <p><strong>Who can register</strong>：一句话——任何“给 Papertrade 带交易量的前端”的运营者，上线后都能注册。没有写任何门槛（无 KYC、无持币要求），呼应下文的 permissionless（无需许可）。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-canonical">4 · 官方前端与 relayer：影子盘结论的官方印证</a><span class="tag k">✓ 已知</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><strong>papertrade.xyz</strong> 是协议团队亲自运营的标准实现（canonical implementation，官方钦定版本），将来第三方前端都照着它接入。</p>
-    <p>真正值得圈起来的是那半句：<strong>“the protocol's relayer submits every trade”</strong>——每一笔交易都由协议的中继器（relayer，代用户把交易广播上链的服务器）提交。这正是你影子盘结论的官方文字版：你曾在 HL 主网约 909 万笔成交里逐笔核对 txHash，零命中、订单流细节拿不到——因为 papertrade 的全部订单流都集中走协议自己的中继，根本不经过 HL 的公开下单路径。当时这是你从数据侧反推的，这页是协议方直接承认的架构事实。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-when">5 · When：没有日期</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节</span> “No firm date”——没有确定日期，连链上管线（on-chain plumbing，合约层的底层管道）都还是“定稿之后”的假设语气。上线前会补三份文档：</p>
+    <h2><a href="#o-who">Who can register（谁能注册）</a><span class="jump">→ 对应左栏原文</span></h2>
+    <p>原文这节只有一句话，但有两个限定值得拆开：</p>
     <ul>
-      <li><strong>注册流程</strong>（registration flow）——前端怎么领到自己的 builder code；</li>
-      <li><strong>每意图打标接口</strong>（per-intent tagging surface）——怎么在每一笔交易上盖 builder 章；</li>
-      <li><strong>领付机制</strong>（builder-payout claim）——分到的钱怎么领走。</li>
+      <li><strong>谁</strong>：任何运营着“给 Papertrade 带来交易量”的前端的人。前端指给用户提供下单界面的网站或工具——行情站、策略面板、交易机器人的操作界面都算。“带来交易量”是身份的核心：builder code 分的就是交易量的成，不带量的前端没有可分的东西。</li>
+      <li><strong>什么时候</strong>：原文写明 “once builder codes launch”——上线之后才能注册。现在任何人都还注册不了。</li>
+      <li><strong>门槛</strong>：原文没有列出任何资质要求——不挑身份、不设审批，只要你在给协议带量。这与下一节的 permissionless（无需许可）相呼应。</li>
     </ul>
-    <p>实用推论：这三样东西落地之前，任何“现在接入就能拿 papertrade 分成”的说法都超前于协议现状。</p>
   </div>
 
   <div class="note-card">
-    <h2>6 · 对照：papertrade-ai 的商业模式拼图 + 下一页预告</h2>
-    <p>把本页放进你正在用的工具里看：<strong>papertrade-ai 是第三方 MCP 工具，替你构造并提交交易——正是本页定义的 “frontends that originate trades / integrators”</strong>（给协议带来交易量的入口方）。</p>
-    <p>builder codes 一旦上线，这类工具的商业模式就有了现成拼图：注册 builder code → 每笔交易打标 → 按带进来的量从 LP 收入分 1%，且用户一分钱不多付。换句话说，将来你用它，工具方赚的是“你的交易量”从池子收入里抽的成，不是向你收的费。</p>
-    <p>两个含义：</p>
+    <h2><a href="#o-canonical">papertrade.xyz is the first canonical frontend（官方站是第一个样板前端）</a><span class="jump">→ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>官方站的角色</strong>：papertrade.xyz 是协议团队亲自运营的 canonical implementation（标准实现，即官方钦定的样板版本），将来第三方前端都照着它接入。</li>
+      <li><strong>一个关键架构事实</strong>：每一笔交易都由协议的中继器（relayer，代用户把交易提交上链的服务器）提交。也就是说，前端只负责“打标、带量”，交易最终统一走协议自己的通道——协议对全部订单流保持集中控制，前端无法绕开协议自行提交交易。</li>
+      <li><strong>Permissionless（无需许可，即不需要任何人批准就能参与）即将推出</strong>：目前只有官方站在跑；等链上管线（on-chain plumbing，指合约层的底层管道）敲定后，任何前端都能加入。</li>
+      <li><strong>届时前端能做三件事</strong>：注册 builder code；给自己带动的每笔交易意图打上建设者标识；按带进来的交易量赚取那 1% 收入分成。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-when">When（什么时候上线）</a><span class="jump">→ 对应左栏原文</span></h2>
     <ul>
-      <li><strong>费用侧</strong>：现在没有这个费，上线后你也不多付一分钱——交易成本模型不用加任何项；</li>
-      <li><strong>激励侧</strong>：工具方收入 = 带动的交易量，“多开、开大”对它有利；而你的研究已证明这个池子的赢家靠少而精的出手（NBS 式少而大的打法），高频带量恰是输家画像。<strong>工具的激励与你的 PnL 最优不同向，下单节奏要握在自己手里。</strong></li>
+      <li><strong>直接回答：No firm date</strong>——没有确定日期。连“链上管线敲定”都还是假设语气，说明底层工程尚未收尾。</li>
+      <li><strong>承诺了三份后续文档</strong>（都补在本页这个位置）：
+        <ul>
+          <li><strong>registration flow（注册流程）</strong>——前端怎么领到自己的 builder code；</li>
+          <li><strong>per-intent tagging surface（逐笔打标接口）</strong>——怎么在每一笔交易意图上盖上建设者标识；</li>
+          <li><strong>builder-payout claim mechanics（分成领取机制）</strong>——分到的钱怎么查询、怎么领走。</li>
+        </ul>
+      </li>
+      <li><strong>实用结论</strong>：这三份文档落地之前，不存在“现在接入就能拿分成”这回事——任何此类说法都超前于协议现状。</li>
     </ul>
-    <p>现状一句话：未上线，第三方工具目前没有从协议侧分润的任何通道。</p>
-    <p>下一页预告：How it actually works 板块只剩最后一页「<strong>Risk</strong>」（风险）。读完它整个机制板块闭环——预计会展开清算与强平细节，届时可对照你回测的清算成本数字（例如合成策略回测 46 次清算，每次干净地 -100% 保证金）。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
+    <ul>
+      <li>Builder codes 是给“带来交易的前端”的 <strong>1% 收入分成计划</strong>；尚未上线，本页只是提前公开的图纸，主要写给集成方看。</li>
+      <li>机制三步：前端注册建设者标识 → 每笔交易意图打标 → 交易结算时从 LP 收入切出份额里划 1% 给前端。</li>
+      <li><strong>用户一分不多付</strong>：这 1% 与质押者分红同源（都出自 LP 收入切出份额），是池子收入内部的再分配，不是对用户的新收费。</li>
+      <li>参与<strong>无需许可</strong>：上线后任何带量前端都可注册；官方站 papertrade.xyz 是第一个样板，且所有交易都由协议中继器统一提交。</li>
+      <li>时间未定：等链上管线敲定，会补齐注册流程、逐笔打标接口、分成领取机制三份文档。</li>
+    </ul>
+    <p>下一页预告：How it actually works 板块的最后一页「<strong>Risk</strong>」（风险），将展开清算与强平机制。</p>
   </div>
 
 </div>

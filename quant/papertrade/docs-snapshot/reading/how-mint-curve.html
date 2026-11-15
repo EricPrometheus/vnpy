@@ -115,9 +115,7 @@
   <h1>对照阅读 ·「Mint curve」（PAPER 铸造曲线）</h1>
   <div class="sub">papertrade 官方文档 · How it actually works · PAPER 代币的发行曲线 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-mint-curve.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    右栏是对左栏原文的逐节完整讲解，点击讲解标题可跳到左栏对应原文位置
   </div>
 </header>
 
@@ -129,11 +127,11 @@
     <div class="colhead">📄 官方原文（全文，连续）</div>
 
     <h1>Mint curve</h1>
-    <p class="doc-lead">The flat-then-ratchet curve that turns realised loss basis into PAPER supply. Early activity mints at a constant rate while tracked LP is underwater or small; later activity mints asymptotically less.（一条"先平坦、后棘轮"的曲线，把已实现亏损基数变成 PAPER 供应量：tracked LP 还在水下或很小的早期，铸造按恒定速率进行；越往后的活动，铸出来的越少——渐近式衰减。）</p>
+    <p class="doc-lead">The flat-then-ratchet curve that turns realised loss basis into PAPER supply. Early activity mints at a constant rate while tracked LP is underwater or small; later activity mints asymptotically less.（一条"先平坦、后棘轮"的曲线，把已实现亏损基数变成 PAPER 供应量：tracked LP（账面 LP 资金池，即协议账本记录的 LP 规模）还在水下（亏损）或规模很小的早期，铸造按恒定速率进行；越往后的活动，铸出来的越少——渐近式衰减。）</p>
 <h2 id="o-shape">The shape</h2>
 <p>The curve has two regions, parametrised by four constants in
 <code>PaperTokenomics</code>:</p>
-<p>【译】曲线分两段，由 <code>PaperTokenomics</code> 里的一组常数决定：</p>
+<p>【译】曲线分两段，由 <code>PaperTokenomics</code> 里的四个常数决定：</p>
 <ul>
 <li><p><strong>Flat region</strong> (when
 <code>trackedLpUsd &lt; lpFlatThresholdUsd</code>, including negative):
@@ -148,7 +146,7 @@ high-water-mark of cumulative LP gain past the threshold
 <code>H</code> is <code>flatRate · (S / (S + H))²</code> where
 <code>S = tailDecayScaleUsd</code>.</p></li>
 </ul>
-<p>【译】平坦区（<code>trackedLpUsd &lt; lpFlatThresholdUsd</code>，含负值）：费率恒定为 <code>flatRate = 100 PAPER / $1 铸造基数</code>。铸造基数是用户"有资格的已实现亏损"，不一定等于记入 <code>trackedLpUsd</code> 的金额。棘轮区（<code>trackedLpUsd ≥ lpFlatThresholdUsd</code>）：费率随"累计越过高点的 LP 增益"的最高水位（<code>tailProgressUsd</code>）增长而衰减；水位 <code>H</code> 处的闭式费率为 <code>flatRate · (S / (S + H))²</code>，其中 <code>S = tailDecayScaleUsd</code>。</p>
+<p>【译】平坦区（<code>trackedLpUsd &lt; lpFlatThresholdUsd</code>，含负值）：铸造费率恒定为 <code>flatRate = 100 PAPER / $1 铸造基数</code>。铸造基数是用户"有资格的已实现亏损"，不一定等于记入 <code>trackedLpUsd</code> 的金额。棘轮区（<code>trackedLpUsd ≥ lpFlatThresholdUsd</code>）：铸造费率随"越过阈值后的累计 LP 增益"的高水位（<code>tailProgressUsd</code>）上升而衰减；高水位为 <code>H</code> 时的费率闭式解为 <code>flatRate · (S / (S + H))²</code>，其中 <code>S = tailDecayScaleUsd</code>。</p>
 <p>Live defaults: <code>lpFlatThresholdUsd = $2M</code>,
 <code>flatRate = 100</code>, <code>tailDecayScaleUsd = $120M</code>.</p>
 <p>【译】线上现行默认值：<code>lpFlatThresholdUsd = $2M</code>、<code>flatRate = 100</code>、<code>tailDecayScaleUsd = $120M</code>。</p>
@@ -180,7 +178,7 @@ amount. Concrete consequence: cumulative tail-region losses of $100M ⇒
 HWM stays at $100M ⇒ the rate is now
 <code>100 · (120/220)² ≈ 30 PAPER/$</code> regardless of how often the
 LP got drained to stakers in between.</p>
-<p>【译】<code>tailProgressUsd</code> 是一个从不下降的最高水位标记：质押者抽水会扣减 <code>trackedLpUsd</code>，但<strong>不会</strong>减少 <code>tailProgressUsd</code>。棘轮区累计增益一旦推进到某处，费率就永久衰减到那个水平。具体后果：棘轮区累计亏损 $100M ⇒ 水位停在 $100M ⇒ 费率变为 <code>100 · (120/220)² ≈ 30 PAPER/$</code>，不管中间 LP 被抽给质押者多少回。</p>
+<p>【译】<code>tailProgressUsd</code> 是一个从不下降的最高水位标记：质押者从 LP 抽走资金（staker drain）会扣减 <code>trackedLpUsd</code>，但<strong>不会</strong>减少 <code>tailProgressUsd</code>。棘轮区的累计增益一旦推进，费率就按相应幅度被永久衰减。具体后果：棘轮区累计亏损 $100M ⇒ 水位停在 $100M ⇒ 费率变为 <code>100 · (120/220)² ≈ 30 PAPER/$</code>，不管中间 LP 被质押者抽走多少回。</p>
 <p><strong>Early traders mint at materially higher rates than late
 traders.</strong> By design.</p>
 <p>【译】早期交易者的铸造费率显著高于晚期交易者。这是设计使然。</p>
@@ -202,8 +200,8 @@ destroyed portion of the user's queue claim, net of the loss fee when
 one is charged, and tracked LP advances by the same amount. A
 debt-funded liquidation destroys the whole claim, charges no fee, and
 mints on all of it.</p>
-<p>【译】平仓时，铸造基数是 LP 侧亏损费切走之后的"合格已实现亏损"；清算则永远按全部损失保证金铸造。用 USD 资金开的仓亏损平仓、且队列为空时：2% 亏损分支费从 LP 侧切走，PAPER 按 <code>rawLoss − fee</code> 铸造，trackedLpUsd 增加同样的量；队列活跃时：不收费，亏损被专款标记进 <code>sideBucket</code>，PAPER 按全额亏损铸造，<code>trackedLpUsd</code> 同额增加。<code>sideBucket</code> 只决定这笔现金优先用于排队赔付；无论是 harvest 还是释放残余，都不改变 <code>trackedLpUsd</code>。</p>
-<p>【译】清算无论队列状态如何，都按全部损失保证金铸造；trackedLpUsd 按收 2% 费（若收）后的净额增加。用债务资金（排队债权）开的仓亏损平仓，按"用户排队债权被销毁部分、扣除亏损费（若收）"铸造，trackedLpUsd 同额增加；债务清算则销毁整个债权、不收费、按全部铸造。</p>
+<p>【译】平仓时，铸造基数是 LP 侧亏损费（若收）切走之后的"合格已实现亏损"；清算则永远按全部损失保证金铸造。用 USD 资金开的仓亏损平仓、且队列为空时：2% 亏损分支费（亏损平仓时收的那笔 2% 费用）从 LP 侧切走，PAPER 按 <code>rawLoss − fee</code> 铸造，trackedLpUsd 增加同样的量；队列活跃时：不收费，亏损金额被单独划入 <code>sideBucket</code>（侧袋：亏损保证金的暂存区），PAPER 按全额亏损铸造，<code>trackedLpUsd</code> 同额增加。<code>sideBucket</code> 只决定这笔现金优先用于排队赔付；无论是 harvest（收割池内残余资金）还是释放残余，都不改变 <code>trackedLpUsd</code>。</p>
+<p>【译】清算无论队列状态如何，都按全部损失保证金铸造；trackedLpUsd 增加的是扣除 2% 费用（若收）后的净额。用债务资金（排队债权）开的仓亏损平仓，按"用户排队债权被销毁部分、扣除亏损费（若收）"铸造，trackedLpUsd 同额增加；债务清算则销毁整个债权、不收费、按全部债权金额铸造。</p>
 
   </div>
 </div>
@@ -213,88 +211,83 @@ mints on all of it.</p>
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>它是 <code>papertrade-费率调研.md</code> 第六节（PAPER 代币）的官方完整版，回答三个问题：这个币从哪来、为什么只能靠亏出来、为什么晚来的拿得少。调研里那三行——<strong>唯一铸造来源是亏损</strong>、<strong>LP 低于 $2M 时 100 PAPER/$1</strong>、<strong>$120M 渐近衰减</strong>——正是这页《The shape》的全部参数，属于对答案，读起来会很快。</p>
-    <p>真正的增量有两处：一是《One-way ratchet》——费率锚定的是"历史最高水位"，<strong>永不回落</strong>（你的调研没记到这一点）；二是《What counts as "loss"》把"什么算亏损"拆成了六种情形，你的调研只有 <code>eligible loss basis</code> 一个词带过。</p>
-    <p>下面逐节对照：标 <span class="tag k">✓ 已知</span> 的快速滑过，标 <span class="tag n">★ 新细节</span> 的停下来。</p>
+    <h2>本页导读</h2>
+    <p>PAPER 是 papertrade 的平台代币。这页回答三个连环问题：<strong>PAPER 从哪来？铸多快？按多少钱的亏损算？</strong>一句话总纲：PAPER 的唯一铸造来源是用户的已实现亏损，而且铸造速率随资金池的历史最高规模只降不升——越早亏、换币越多，越晚亏、换币越少。</p>
+    <p>全文分三节：</p>
+    <ol>
+      <li><strong><a href="#o-shape">The shape</a></strong>——铸造曲线长什么样：一条"先平坦、后衰减"的两段曲线，几个参数定死全部规则，附官方图一张。</li>
+      <li><strong><a href="#o-ratchet">One-way ratchet (v2)</a></strong>——为什么费率只降不升：衰减进度是一根"历史最高水位"标尺，资金池被抽穷它也不回落。</li>
+      <li><strong><a href="#o-loss">What counts as "loss"</a></strong>——落到记账层面：主动平仓与被清算、现金仓与债务仓、队列空与忙，各情形按多少金额铸造。</li>
+    </ol>
+    <p>读法建议：第一节记住公式和三个默认值；第二节讲这条曲线的"单向"性质，是理解代币经济的关键；第三节信息最密，是逐情形的会计细则，适合对照左栏慢慢读。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-shape">1 · The shape（曲线的形状：两段式）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 三个常数全部与调研一致：阈值 <code>lpFlatThresholdUsd = $2M</code>、平坦速率 <code>flatRate = 100</code>、尾部尺度 <code>tailDecayScaleUsd = $120M</code>。曲线两段，一张图说清：</p>
-    <div class="flow">trackedLpUsd（协议记账的 LP 规模）
-  < $2M（含负值/破产）→ 平坦区：固定 100 PAPER / $1 亏损
-  ≥ $2M              → 棘轮区：费率 = 100 × ( 120 / (120 + H) )²
-                          H = tailProgressUsd（越过 $2M 后累计涨了多少）</div>
-    <p>两个词先解释：<strong>mint basis（铸造基数）</strong>＝你这笔亏损里"有资格换币"的那部分金额；<code>trackedLpUsd</code>＝协议账本里 LP（流动性池）的记账规模。<span class="tag n">★ 新细节</span> 原文特意补了一句：<strong>铸造基数不必然等于记入 trackedLpUsd 的钱</strong>——这句是给第三节埋的伏笔（清算的情形里两者会分家），先记住。</p>
-    <p><span class="tag n">★ 新细节</span> 平坦区<strong>包含负值</strong>：LP 水下（赔不起、打白条）时照样按满速 100 铸。池子越惨，亏损补贴越慷慨——这和 LP 从 $0 自举的设计一脉相承：早期亏损者其实是在给空池子注资、还要冒排队赔付的风险，最高费率就是发给他们的风险工资。</p>
-    <p>公式本身值得动手算一遍。注意表格对应关系：图上横轴是 trackedLpUsd <strong>当前值</strong>，公式里 H 是<strong>历史累计</strong>——下表按"从未被质押者抽过水"的理想情形对应（此时 H = trackedLpUsd − $2M）；抽过水之后当前值会掉、H 不掉，见下一节。代回公式验证，图上标的三个点全部吻合：</p>
-    <table>
-      <tr><th>池子位置</th><th>H = 高点后累计</th><th>费率 = 100×(120/(120+H))²</th></tr>
-      <tr><td>刚过 $2M</td><td>$0</td><td>100.0（满速）</td></tr>
-      <tr><td>$10M</td><td>$8M</td><td>≈88（图上标的 88/$，对上了）</td></tr>
-      <tr><td>$50M</td><td>$48M</td><td>≈51（图上 51/$，对上了）</td></tr>
-      <tr><td>$100M</td><td>$98M</td><td>≈30（图上 30/$，对上了）</td></tr>
-      <tr><td>HWM $100M（下节原文例子）</td><td>$100M</td><td>≈30（原文写 ≈30，对上）</td></tr>
-    </table>
-    <p>平方的用处也在这张表里：H 从 0 涨到 $30M，费率从 100 掉到 64；再涨 $30M 到 $60M，掉到约 44——<strong>越早的亏损差距拉得越开</strong>。另外一个原文没写、但值得记下的算术推论：平方反比函数是可积的，棘轮区从 H=0 积到无穷，总铸造上限 = flatRate × S = 100 × $120M = <strong>120 亿枚</strong>；平坦区上限 = $2M × 100 = 2 亿枚。也就是说 PAPER 理论总量封顶约 122 亿枚，<strong>不是无限印钞机</strong>（这是数学推论，原文没写，但账就是这么算的）。</p>
-    <p>图上还有一条容易滑过去的红线：<strong>LP=$0 处不拐弯</strong>。池子破产（负值）和平坦区用同一个费率——官方图直接把"资不抵债期"画成满速铸造区，等于明说：平台最需要有人来亏钱的时刻，补贴给到最足。</p>
+    <h2><a href="#o-shape">The shape（曲线的形状）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这节说什么：</strong>铸造速率（每亏 1 美元能铸多少 PAPER）不是一个写死的数，而是一条由资金池规模驱动的曲线；曲线分两段，由 <code>PaperTokenomics</code>（协议的代币经济参数配置）里的常数控制。原文说共四个常数，点名并给出默认值的是其中三个。</li>
+      <li><strong>先认两个名词</strong>：<code>trackedLpUsd</code>＝账面 LP 资金池（LP 即流动性池，用户的交易对手方；tracked 指协议账本记录的规模，按美元计）；<strong>铸造基数（mint basis）</strong>＝一笔亏损里"有资格用来换 PAPER"的金额，来源是用户的已实现亏损（平仓后落定的亏）。</li>
+      <li><strong>平坦区</strong>（<code>trackedLpUsd &lt; lpFlatThresholdUsd</code>）：速率恒定 <code>flatRate = 100</code>，即每 1 美元合格亏损铸 100 枚 PAPER。条件<strong>包含负值</strong>——LP 赔穿、账面为负（资不抵债）时照样满速铸。举例：亏 $500 就铸 50,000 PAPER。为什么越惨的时候补贴越高？LP 从 $0 起步自举，平台最需要有人亏钱给池子注资，满速铸造是发给早期亏损者的风险工资。</li>
+      <li><strong>一句伏笔</strong>：原文特意写明铸造基数是"用户的合格已实现亏损"，<strong>不一定等于记入 <code>trackedLpUsd</code> 的金额</strong>——先记着，第三节的清算情形里两者会分家。</li>
+      <li><strong>棘轮区</strong>（<code>trackedLpUsd ≥ 阈值</code>）：速率开始衰减。衰减依据不是当前池子大小，而是 <code>tailProgressUsd</code>——越过阈值后累计增益的<strong>高水位</strong>（历史最大值）。高水位为 H 时的速率有闭式解（closed-form，直接代公式即得，无需迭代）：<code>flatRate · (S / (S + H))²</code>，其中 <code>S = tailDecayScaleUsd</code> 是衰减快慢的标尺，S 越大衰减越慢。举例：H = $8M 时，速率 = 100 × (120/128)² ≈ 88 枚/$。</li>
+      <li><strong>线上默认值三个数</strong>：<code>lpFlatThresholdUsd = $2M</code>（平坦/棘轮分界线）、<code>flatRate = 100</code>（平坦区速率）、<code>tailDecayScaleUsd = $120M</code>（尾部衰减标尺）。</li>
+      <li><strong>读官方那张图</strong>：横轴是 <code>trackedLpUsd</code> 当前值（−$5M 画到 $100M），纵轴是每 1 美元铸造基数铸多少 PAPER。三条要点：① LP&lt;0 的资不抵债区与平坦区同速、都按满速 100 铸——图上 "$0 处不拐弯"，平台最需要有人亏钱的时刻补贴给到最足；② $2M 处曲线开始下弯；③ 图上三个实算点都能代公式验证（见表）。注意横轴是"当前值"、公式里 H 是"历史累计"——在池子从未被抽过水的理想情形下两者对得上（H = 当前值 − $2M）；被抽过水之后就对不上了，这正是下一节的主题。
+        <table>
+          <tr><th>池子当前位置</th><th>H＝越过阈值后累计</th><th>速率＝100×(120/(120+H))²</th></tr>
+          <tr><td>刚过 $2M</td><td>$0</td><td>100（满速）</td></tr>
+          <tr><td>$10M</td><td>$8M</td><td>≈88（图上标 88/$）</td></tr>
+          <tr><td>$50M</td><td>$48M</td><td>≈51（图上标 51/$）</td></tr>
+          <tr><td>$100M</td><td>$98M</td><td>≈30（图上标 30/$）</td></tr>
+        </table>
+      </li>
+      <li><strong>平方的威力</strong>：衰减是加速的——H 从 0 涨到 $30M，速率从 100 掉到约 64；再涨 $30M 到 $60M，就掉到约 44。亏损发生得越早，和后来的速率差距被拉得越开。</li>
+      <li><strong>一个值得记下的算术推论</strong>（原文没写，但公式摆在这就能算）：棘轮区速率对 H 从 0 积到无穷，总铸造上限 = flatRate × S = 100 × $120M = 120 亿枚；平坦区上限 = $2M × 100 = 2 亿枚。PAPER 理论总量封顶约 122 亿枚——<strong>这不是无限印钞机</strong>，供应有数学天花板。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-ratchet">2 · One-way ratchet（只进不退的棘轮）</a><span class="tag n">★ 本页最大增量</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>先解释 <strong>high-water-mark（高水位标记，HWM）</strong>：一个只记历史最大值的计数器，像水库墙上的"历史最高水位线"——后来水退了，线还在原地。<code>tailProgressUsd</code> 就是这么个东西：记录棘轮区累计越过 $2M 阈值多少美元，<strong>只涨不降</strong>。</p>
-    <p><span class="tag n">★ 新细节</span> 关键在第二句：staker drains（质押者从 LP 里抽走分红的那笔操作）会<strong>减</strong> <code>trackedLpUsd</code>，但<strong>不减</strong> <code>tailProgressUsd</code>。翻译成白话：<strong>池子可以被抽穷，费率永远回不去</strong>。费率的自变量是"历史累计"，不是"当前状态"——第一张表里"当前位置对应费率"的读法，在抽水发生之后就失效了。</p>
-    <p>原文给了具体数：棘轮区累计亏进 $100M ⇒ 水位停在 $100M ⇒ 费率从此锁死在 <code>100×(120/220)² ≈ 30 PAPER/$</code>——不管中间池子被质押者抽干多少回。</p>
-    <p>最后那句加粗短句是全页题眼，原文原话：<strong>"Early traders mint at materially higher rates than late traders. By design."</strong>（早期交易者的铸造费率显著高于晚期交易者——这是故意的。）协议把设计意图直接写在明面上。为什么这么设计，拆三层：</p>
-    <ul>
-      <li><strong>补贴冷启动</strong>：平台初期池子是空的，赔的钱全靠后来者。早期亏损者 = 给 LP 注资的冒险者，高费率是他们承担"排队赔付 + 白条风险"的工资。</li>
-      <li><strong>堵循环套利</strong>：假如费率跟着当前 LP 走，大资金可以在"池子穷→费率高"时进场挖、把池子挖富、等费率掉下去再来一轮。锚死历史高点后这条路被堵死——费率只随累计亏损单调下降，谁的反复进出都改不了。</li>
-      <li><strong>制造早鸟预期</strong>：越晚来拿得越少，跟比特币减半同一个叙事结构——给"越早越值钱"一个数学上可验证的保证，而不是嘴上承诺。</li>
-    </ul>
-    <p>对你研究的含义：#3/#6/#7/#9 四个账户 2026-10 交易时平台还在极早期。只要那时 <code>trackedLpUsd</code> 还在 $2M 以下（具体水位文档没给，不下断言），他们每一美元亏损都按满速 100 铸——以后算这四个人的真实收益，PAPER 补贴这一项不能漏。</p>
+    <h2><a href="#o-ratchet">One-way ratchet (v2)（只进不退的棘轮）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这节说什么：</strong>给第一节的 <code>tailProgressUsd</code>（下称 H）补上最关键的一条性质——它是<strong>高水位标记（high-water-mark）</strong>，只记录历史最大值，<strong>永不下降</strong>。标题里的 ratchet（棘轮）是一种只能单向推进的机械齿轮，比喻"只进不退"；v2 表示这是规则的第二版。</li>
+      <li><strong>高水位是什么，用白话讲</strong>：像水库墙上的"历史最高水位线"——水位后来退了，线还停在原地。H 就是这根线：记录棘轮区累计越过 $2M 阈值的最深纪录，之后无论发生什么，这个数只涨不降。</li>
+      <li><strong>关键在"抽水"行为</strong>：staker drain（质押者从 LP 池里抽走属于质押者那份资金的操作）会<strong>扣减</strong> <code>trackedLpUsd</code>——池子当前的钱真的变少了；但<strong>不会</strong>扣减 H。翻译成白话：<strong>池子可以被抽穷，费率永远回不去</strong>。铸造速率的依据是"历史最高纪录"，不是"当前家底"。</li>
+      <li><strong>原文给的算例</strong>：棘轮区累计亏进 $100M ⇒ H 停在 $100M ⇒ 速率从此锁定为 <code>100 × (120/220)² ≈ 30 PAPER/$</code>——代一下：(120/220)² ≈ 0.297，×100 ≈ 29.7 ≈ 30。此后不管 LP 中间被质押者抽干多少回、池子变得多穷，速率都是 30，一分不多。衰减一旦发生，就是<strong>永久</strong>的。</li>
+      <li><strong>设计意图，原文自己挑明</strong>：加粗那句"<strong>Early traders mint at materially higher rates than late traders. By design.</strong>"——早期交易者的铸造费率显著高于晚期交易者，这是设计使然。为什么故意这样？两层原因：① <strong>补贴冷启动</strong>——早期参与者面对空池、赔不起打白条的风险，高费率是他们承担这些风险的报酬；② <strong>堵死循环套利</strong>——假如费率跟着当前池子大小走，大资金可以等池子被抽穷、费率回弹时进场"挖"高补贴；锚死历史高点后，费率只随累计亏损单调下降，任何人反复进出都抬不回速率。</li>
+      <li><strong>一句话收束</strong>：这条棘轮把"先来后到"写进了数学——PAPER 对早期亏损者慷慨、对晚期吝啬，顺序不可逆、也不可操纵。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-loss">3 · What counts as "loss"（什么算亏损：铸造基数的六种情形）</a><span class="tag n">★ 本页增量所在</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>你的调研里这个话题只有四个词：<code>按 eligible loss basis 铸造</code>。这页把六种情形全列了。先给一条贯穿规律，拿它当尺子去读原文：</p>
-    <p><strong>PAPER 铸造基数 ≈ LP 实际吃进的亏损净额。</strong>2% 亏损费是从 LP 那一侧切走的（carve，指从一笔款里划走一块给第三方），所以基数要把这块费扣掉；哪笔不收费，基数就是全额。换个说法：<strong>PAPER 是对"LP 吸收的损失"的分成权，不是对"你亏掉的钱"的分成权</strong>。六种情形收拢成一张表：</p>
+    <h2><a href="#o-loss">What counts as "loss"（什么算亏损）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这节说什么：</strong>第一节说铸造基数是"合格已实现亏损"，这节把"什么算、按多少算"逐情形讲清。拆分维度有三个：平仓方式（主动平仓 close vs 被清算 liquidation——清算指保证金不足时被强制平仓、保证金全部没收）、资金来源（USD 现金 vs 债务资金——债务指用赔付队列里的排队债权当保证金）、赔付队列状态（空 vs 活跃——队列指 LP 赔不起时给用户打的"白条"，先挂账后兑付）。</li>
+      <li><strong>先给一条贯穿规律</strong>，拿它当尺子读下面各种情形：<strong>PAPER 铸造基数 ≈ LP 实际吸收的亏损净额</strong>。2% 亏损分支费（亏损平仓时从亏损额里抽的那笔费用）是从 LP 那一侧切走的，所以收费时铸造基数要扣掉这块；不收费时按全额铸。换句话说，PAPER 是对"LP 吸收的损失"的分成权，不是对"你亏掉的钱"的分成权。</li>
+      <li><strong>情形一：USD 开仓、亏损平仓、队列空</strong>——收 2% 费，从 LP 侧切走；PAPER 按 <code>rawLoss − fee</code>（原始亏损减费用）铸造，<code>trackedLpUsd</code> 增加同样的金额。举例：亏 $1,000、费 $20，铸 98,000 PAPER（按满速 100/$），池子账上 +$980。</li>
+      <li><strong>情形二：USD 开仓、亏损平仓、队列活跃</strong>——不收费，整笔亏损划入 <code>sideBucket</code>（侧袋：亏损保证金的暂存区，这笔钱优先拿去兑付排队中的赔付）；PAPER 按全额亏损铸造，<code>trackedLpUsd</code> 同额增加。原文还补了一条记账澄清：<code>sideBucket</code> 只决定这笔现金"先赔给排队的人"这个去向；无论是 harvest（收割：把袋内残余资金收走）还是释放残余，都<strong>不改变 <code>trackedLpUsd</code></strong>——池子账本只认"新亏进来的钱"，不因资金在内部流转而增减。</li>
+      <li><strong>情形三：清算（队列状态不限）</strong>——永远按<strong>全部损失保证金</strong>铸造；<code>trackedLpUsd</code> 增加的是扣除 2% 费（若收）后的净额。注意这里是全文唯一"铸造基数和池子增量分家"的地方：一笔亏 $100 的仓被清算，铸币按 $100 算，池子账上只多 $98。这正是第一节那句伏笔（"铸造基数不必然等于记入 trackedLpUsd 的金额"）的落实处。</li>
+      <li><strong>情形四：债务资金开仓、亏损平仓</strong>——铸造基数＝用户排队债权中被销毁的部分，再扣除亏损费（若收）；<code>trackedLpUsd</code> 同额增加。白话：你是拿"白条"当保证金交易的，亏掉的其实是债权本身，按债权被烧掉多少来铸币。</li>
+      <li><strong>情形五：债务资金被清算</strong>——整个债权销毁、不收费、按<strong>全部债权金额</strong>铸造。与情形三对照：清算总按全额铸，债务清算还额外免 2% 费。</li>
+      <li><strong>速查表</strong>（对应上面各情形）：</li>
+    </ol>
     <table>
       <tr><th>情形</th><th>2% LP 侧费</th><th>铸造基数</th><th>trackedLpUsd 增量</th></tr>
-      <tr><td>USD 亏损平仓 &amp; 队列空</td><td>收（LP 侧切走）</td><td>rawLoss − fee</td><td>同铸造基数</td></tr>
-      <tr><td>USD 亏损平仓 &amp; 队列活跃</td><td>免</td><td>全额损失</td><td>全额</td></tr>
-      <tr><td>清算（队列任意状态）</td><td>若收则扣</td><td><b>全部损失保证金</b></td><td>净额（扣费后）</td></tr>
-      <tr><td>排队债权开仓，亏损平仓</td><td>若收则扣</td><td>债权被销毁部分（扣费后）</td><td>同铸造基数</td></tr>
-      <tr><td>排队债权开仓，被清算</td><td>免</td><td><b>整个债权</b></td><td>全额</td></tr>
+      <tr><td>USD 亏损平仓，队列空</td><td>收</td><td>rawLoss − fee</td><td>同铸造基数</td></tr>
+      <tr><td>USD 亏损平仓，队列活跃</td><td>免</td><td>全额亏损</td><td>全额</td></tr>
+      <tr><td>清算（队列任意状态）</td><td>若收则扣</td><td>全部损失保证金</td><td>扣费后净额</td></tr>
+      <tr><td>债务亏损平仓</td><td>若收则扣</td><td>债权销毁部分（扣费后）</td><td>同铸造基数</td></tr>
+      <tr><td>债务清算</td><td>免</td><td>整个债权</td><td>全额</td></tr>
     </table>
-    <p>表里加粗的两格是最容易读漏的不对称：<strong>清算时铸造按全额保证金，但 trackedLpUsd 只增净额</strong>——铸造基数和 LP 增量在这里分家了。这正是第一节那句伏笔（"mint basis 不必然等于记入 trackedLpUsd 的量"）唯一落实的地方。算一笔账：清算一笔亏 $100 的仓，铸币按 $100 算，池子账上只多 $98——被切走的那 $2 按你的调研是五五分给质押者和 dev。同一次亏损，喂了三个口袋。</p>
-    <p><span class="tag k">✓ 已知</span> 队列空收 2% 费、队列活跃豁免且亏损进 <code>sideBucket</code>——wins-losses 页读过一遍。这页补的是记账侧的澄清：<code>sideBucket</code> 只是资金的"去向标签"（这笔钱优先拿去给排队的人赔付），<strong>harvest（收割池内残余）和释放残值都不改 trackedLpUsd</strong>——池子的账只认"新亏进来的钱"，认钱不认流向。</p>
   </div>
 
   <div class="note-card">
-    <h2>4 · 这一页没写、但必须想清楚的事："公平启动"与"激励亏损"如何同时成立</h2>
-    <p>原文对设计意图只点了一句"By design"，把两条线索拼起来看更完整。</p>
-    <p><strong>它确实是教科书级的公平启动（fair launch，指无预挖、无团队保留份额、无私募，所有币按同一规则从零产生）</strong>：</p>
-    <ul>
-      <li><strong>唯一铸造来源 = 已实现亏损</strong>。团队想要币也得下场亏钱，没有后门、没有预留池。</li>
-      <li><strong>曲线参数固定且公开</strong>（$2M / 100 / $120M），人人面对同一条曲线，规则写进合约常数而非运营承诺。</li>
-      <li><strong>总量封顶约 122 亿</strong>（第 1 节的推论），不是无限印钞。</li>
-      <li><strong>棘轮保证先来后到的顺序公平</strong>：早期承担高风险拿高补贴，晚期低风险低补贴——可预期，且任何人都无法操纵回落。</li>
-    </ul>
-    <p><strong>但"分币公平"不等于"激励你赚钱"。这个机制的燃料，自始至终是用户的亏损</strong>：</p>
-    <ul>
-      <li><strong>铸币以亏损为唯一燃料</strong>——亏 $1 才有 $1 的铸造额，不亏一枚没有。等于给亏损发工资，而且发得理直气壮。</li>
-      <li><strong>币的价值也锚定亏损</strong>——PAPER 是 LP 收费权分票，LP 收入来自赢家费的分成（你的调研：2% 各费的一半归质押者）。平台亏家越多、交易越活跃，费基越大，币越有价值。于是"继续亏"同时喂饱"亏家"和"持币者"两个身份——而高频交易者天然两个都是：亏的钱换币，币再等升值。</li>
-      <li><strong>和费率侧拼起来看</strong>——亏损侧零附加费、无折减、还送币，所以亏损的真实成本 = PnL − PAPER 预期价值。对 #7、#9 那种高频小亏风格，这笔补贴不是零头，是策略收益里一个真实存在的分项。</li>
-      <li><strong>棘轮 = 早鸟票有时限</strong>——补贴随累计亏损单调衰减，曲线形状本身在喊"要来趁早"。这是冷启动的标准配方，谈不上欺骗，但你要清楚：早期矿工赚的是"后来者的亏损预期"，不是平台利润。</li>
-    </ul>
-    <p>一句话总结：<strong>公平启动解决的是"币怎么分"，从不解决"钱从哪来"——而这个平台的钱从哪来，官方写得明明白白：赢家的对手盘。</strong></p>
-  </div>
-
-  <div class="note-card">
-    <h2>5 · 读完这页：代币三件套与后续路线</h2>
-    <p>PAPER 代币的三块拼图至此齐了：<code>learn-paper-emissions</code>（排放细则）、<code>learn-staking-dividends</code>（质押者收益）、本页（发行曲线的数学）。三页合成一个完整故事：<strong>亏损铸币 → 曲线决定铸多快 → 质押决定谁收钱</strong>。</p>
-    <p>How it actually works 板块还没带读的剩三页：<code>deposits</code>（充值）、<code>risk</code>（杠杆与清算风险）、<code>solvency-queue</code>（偿付与赔付队列）。最值得紧接着读的是 <strong>solvency-queue</strong>——本页第三节反复出现的"队列空/队列活跃"、<code>sideBucket</code>、债务清算，在那页有完整的资金流闭环；带着本页卡片 3 那张表去对答案，正合适。</p>
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li><strong>PAPER 只从亏损里来</strong>：唯一铸造来源是用户的已实现亏损；多数情形下铸造基数＝LP 实际吸收的亏损净额——收 2% 亏损分支费时按扣费后铸，清算类按全额铸。</li>
+      <li><strong>速率两段式</strong>：账面 LP 低于 $2M（含资不抵债的负值）时恒定 100 PAPER/$1；越过 $2M 后按 <code>100 × (120/(120+H))²</code> 渐近衰减，LP 到 $100M 时只剩约 30 PAPER/$1。顺带一算：这条曲线给 PAPER 的理论总供应封顶约 122 亿枚，不是无限印钞。</li>
+      <li><strong>衰减只进不退</strong>：H 是高水位标记，LP 被质押者抽走只减账面、不减水位——费率一旦降档就永久锁定，"等费率回弹再进场"的路不存在。</li>
+      <li><strong>早鸟优势是写明的规则</strong>：官方原话"早期交易者的铸造费率显著高于晚期交易者，这是设计使然"——奖励早期承担冷启动风险的人；配合"唯一来源是亏损"这一点，这就是一次零预留、人人靠亏损挣币的公平启动（fair launch，零预挖、零团队预留、零投资方份额、零空投的发行方式）。</li>
+      <li><strong>下一页读什么</strong>：本页反复出现的"队列空/活跃"、<code>sideBucket</code>、债务清算，在 <code>how-solvency-queue</code>（偿付与赔付队列）一页有完整的资金流闭环——带着第三节的速查表去读最顺。</li>
+    </ol>
   </div>
 
 </div>

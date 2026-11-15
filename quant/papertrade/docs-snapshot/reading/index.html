@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>对照阅读 · 目录 — papertrade 官方文档带读</title>
 <style>
-  /* ====== 视觉令牌：与各对照阅读页（范本 learn-wins-losses-对照阅读.html）一致 ====== */
+  /* ====== 视觉令牌：与各对照阅读页（范本 intro-what-is-papertrade.html）一致 ====== */
   :root {
     --ink: #2a2520;
     --muted: #6f675c;
@@ -13,10 +13,6 @@
     --paper: #fffdf9;
     --note-bg: #f4f8f5;
     --note-line: #b9cfbf;
-    --known: #2d5f3a;
-    --known-bg: #eaf3ec;
-    --new: #8b5a14;
-    --new-bg: #fdf3e0;
     --accent: #8b2020;
   }
   * { box-sizing: border-box; }
@@ -33,12 +29,6 @@
   header.top h1 { margin: 0; font-size: 20px; }
   header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
   header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
-  .badge {
-    display: inline-block; padding: 1px 8px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
-  }
-  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
-  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
 
   main { max-width: 960px; margin: 0 auto; padding: 24px 20px 90px; }
 
@@ -54,7 +44,7 @@
     margin-top: 12px; font-size: 13px; color: var(--muted);
   }
   .bar { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 5px; }
-  .bar .fill { height: 100%; width: 100%; background: var(--known); border-radius: 999px; }
+  .bar .fill { height: 100%; width: 100%; background: var(--note-line); border-radius: 999px; }
 
   /* ---- 板块跳转 ---- */
   nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
@@ -63,7 +53,6 @@
     padding: 3px 13px; font-size: 13px; color: var(--ink); text-decoration: none;
   }
   nav.toc a:hover { border-color: #3a6ea5; color: #3a6ea5; }
-  nav.toc a b { font-weight: 700; }
   nav.toc a .zh { color: var(--muted); }
   nav.toc a .n { color: var(--muted); font-size: 12px; }
 
@@ -89,7 +78,6 @@
   .en { color: var(--muted); font-size: 12.5px; font-weight: 400; }
   .oneline { margin: 4px 0 0; color: #4c463c; font-size: 14.5px; }
   .meta { margin-left: auto; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
-  .meta a { color: #3a6ea5; text-decoration: none; border-bottom: 1px dotted #9db8d4; }
 
   footer {
     margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line);
@@ -108,11 +96,9 @@
 
 <header class="top">
   <h1>对照阅读 · 目录 — papertrade 官方文档带读</h1>
-  <div class="sub">官方文档全站 23 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/ · 带读 23 / 23 全部完成</div>
+  <div class="sub">官方文档全站 23 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/ · 讲解覆盖 23 / 23</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与费率调研/逐笔复算一致，快速滑过
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量，停下来看
-    全站 23 页均已带读完成，本目录即全站总览
+    每页左栏为官方原文全文，右栏为按小节逐条展开的完整讲解 · 目录行不加任何标注，凭一句话简介挑选即可
   </div>
 </header>
 
@@ -121,11 +107,11 @@
   <!-- ====== 系列说明 ====== -->
   <section class="intro">
     <h2>这个系列是什么</h2>
-    <p>papertrade 官方文档（全站 23 页）的中文对照带读。每个对照阅读页里，<strong>左栏是官方原文全文</strong>（关键段落后附【译】），<strong>右栏是讲解</strong>——按原文小节逐条展开，穿插与本地费率调研、四账户逐笔复算的对照；讲解标题可点击跳回左栏对应原文位置。</p>
-    <p><strong>标注体系：</strong><span class="badge known">✓ 已知</span>= 与费率调研/逐笔复算一致，对答案即可；<span class="badge new">★ 新细节</span>= 调研没覆盖、本次读出的增量。每页标题旁的徽章数字就是这两类的条数——全系列 ✓ 已知共 <strong>123</strong> 条、★ 新细节共 <strong>157</strong> 条，23 页讲解合计约 <strong>9.8 万字</strong>。</p>
-    <p><strong>快照与覆盖：</strong>全部内容基于 <strong>2026-10-14</strong> 的官方文档快照（quant/papertrade/docs-snapshot/）生成，官方站后续改动不反映在本系列中。目录收录全站 <strong>23 / 23</strong> 页，带读<strong>全部完成</strong>，无遗留页。</p>
+    <p>papertrade 官方文档（全站 23 页）的中文对照带读。每个对照阅读页里，<strong>左栏是官方原文全文</strong>（关键段落后附【译】），<strong>右栏是逐节完整讲解</strong>——按原文小节顺序分点展开，术语首次出现都带白话括注；讲解卡标题可点击跳回左栏对应原文位置。</p>
+    <p><strong>怎么读：</strong>按板块顺序从头读，或挑感兴趣的单页读，都可以——每页右栏讲解<strong>自成一体，不看左栏也能独立读懂</strong>。二十三页讲解合计约 <strong>10.4 万字</strong>。</p>
+    <p><strong>快照与覆盖：</strong>全部内容基于 <strong>2026-10-14</strong> 的官方文档快照（quant/papertrade/docs-snapshot/）生成，官方站后续改动不反映在本系列中。目录收录全站 <strong>23 / 23</strong> 页，讲解<strong>全部完成</strong>，无遗留页。</p>
     <div class="progress">
-      进度：带读完成 23 / 23 页（100%）——六大板块全覆盖。
+      进度：讲解完成 23 / 23 页（100%）——六大板块全覆盖。
       <div class="bar"><div class="fill"></div></div>
     </div>
   </section>
@@ -141,238 +127,215 @@
 
   <!-- ====== Introduction ====== -->
   <section class="group" id="introduction">
-    <h2><span class="en">Introduction</span> 入门 <span class="count">共 3 页 · 已带读 3</span></h2>
+    <h2><span class="en">Introduction</span> 入门 <span class="count">共 3 页</span></h2>
     <p class="sec-desc">项目是什么、官方十问速览、上手路径。</p>
     <ul class="pages">
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="intro-what-is-papertrade.html">Papertrade 是什么</a> <span class="en">What is Papertrade?</span>
-          <span class="badges"><span class="badge known">✓ 8 已知</span><span class="badge new">★ 4 新细节</span></span>
-          <span class="meta">讲解 4.3K 字</span>
+          <span class="meta">讲解 7,023 字</span>
         </div>
-        <p class="oneline">官方电梯演讲页对照：六卖点全合调研，四点★增量集中在 LP 与质押细节</p>
+        <p class="oneline">官方电梯演讲页逐条白话拆解：1000 倍杠杆的算例、零滑点零点差零资金费的因果链、用户与 LP 的合成互换、白条队列与亏损铸造 PAPER</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="intro-faq.html">常见十问（FAQ）</a> <span class="en">FAQ</span>
-          <span class="badges"><span class="badge known">✓ 9 已知</span><span class="badge new">★ 9 新细节</span></span>
-          <span class="meta">讲解 4.2K 字</span>
+          <span class="meta">讲解 5,012 字</span>
         </div>
-        <p class="oneline">官方十问浓缩版：架构、成本、清算逐条对答案，影子盘根源在此页</p>
+        <p class="oneline">官方十问速览：怎么上链、成交怎么发生、预言机怎么读价、市场与杠杆上限、收费与清算——每问一段浓缩回答，快速建立全貌</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="intro-quick-start.html">快速上手</a> <span class="en">Quick start</span>
-          <span class="badges"><span class="badge known">✓ 9 已知</span><span class="badge new">★ 9 新细节</span></span>
-          <span class="meta">讲解 3.9K 字</span>
+          <span class="meta">讲解 4,158 字</span>
         </div>
-        <p class="oneline">超短上手页带读：10 USDC 门槛、USDG 新入金通道、会话密钥与确定性充值地址</p>
+        <p class="oneline">从装钱包到开第一仓的完整路径：五条入金链与 10 USDC 门槛、注册会话密钥后零弹窗零 gas、BBO 中间价即时成交与 LP 直接结算</p>
       </li>
     </ul>
   </section>
 
   <!-- ====== How it works ====== -->
   <section class="group" id="how-it-works">
-    <h2><span class="en">How it works</span> 运作机制（用户视角） <span class="count">共 8 页 · 已带读 8</span></h2>
+    <h2><span class="en">How it works</span> 运作机制（用户视角） <span class="count">共 8 页</span></h2>
     <p class="sec-desc">成交定价 → 盈亏结算 → 清算 → LP 队列 → PAPER 铸造 → 质押分红 → 充提 → 会话密钥；资金流主线所在，建议按此顺序读。</p>
     <ul class="pages">
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="learn-trades-pricing.html">成交与定价</a> <span class="en">Trades and pricing</span>
-          <span class="badges"><span class="badge known">✓ 6 已知</span><span class="badge new">★ 6 新细节</span></span>
-          <span class="meta">讲解 3.3K 字</span>
+          <span class="meta">讲解 3,934 字</span>
         </div>
-        <p class="oneline">成交与定价页对照阅读：价格直读 HL 盘口、区块粒度结算、保证金隔离盖章拆单指纹</p>
+        <p class="oneline">每一笔成交背后的机制：没有订单簿、撮合引擎和其他对手方，价格直读 HL 盘口中间价，保证金锁到期末不可追加，各品种 OI 上限为何是在保护 LP</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="learn-wins-losses-对照阅读.html">盈与亏的结算</a> <span class="en">Wins and losses</span>
-          <span class="badges"><span class="badge known">✓ 3 已知</span><span class="badge new">★ 2 新细节</span></span>
-          <span class="meta">讲解 2.4K 字 · 系列首篇（版式范本）</span>
+          <span class="meta">讲解 3,623 字</span>
         </div>
-        <p class="oneline">三层收费总纲：不对称折减 + 2% 赢家费只吃盈利侧；亏损全额赔 LP、另铸 PAPER，排队期也不例外</p>
+        <p class="oneline">赢亏两套账：盈利经不对称折减加 2% 赢家费、亏损全额赔付零附加费，可用余额与排队余额两种开仓身份的待遇差异</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="learn-liquidations.html">清算</a> <span class="en">Liquidations</span>
-          <span class="badges"><span class="badge known">✓ 4 已知</span><span class="badge new">★ 4 新细节</span></span>
-          <span class="meta">讲解 3.4K 字</span>
+          <span class="meta">讲解 2,747 字</span>
         </div>
-        <p class="oneline">清算=硬没收全部保证金；缓冲 5bps 与杠杆无关，越杠越贵；官方 keeper 自动掐表</p>
+        <p class="oneline">清算不是「权益归零」而是硬没收全部保证金：写死合约的约 5bps 缓冲、BBO 中间价越线即触发、官方 keeper 以全协议最高优先费抢块执行</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="learn-lp-queue.html">LP 与赔付队列</a> <span class="en">The LP and the payout queue</span>
-          <span class="badges"><span class="badge known">✓ 5 已知</span><span class="badge new">★ 2 新细节</span></span>
-          <span class="meta">讲解 3.9K 字</span>
+          <span class="meta">讲解 3,474 字</span>
         </div>
-        <p class="oneline">赌场从零自举：亏损充实 LP，付不起就打白条 FIFO，本金永不入队</p>
+        <p class="oneline">赌场怎么从零起步：LP 只靠累计用户亏损生长、付不起的盈利按 FIFO 打白条、保证金永不排队、白条是真实链上债务而非折减</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="learn-paper-emissions.html">PAPER 排放（亏损铸币）</a> <span class="en">Paper Emissions</span>
-          <span class="badges"><span class="badge known">✓ 4 已知</span><span class="badge new">★ 4 新细节</span></span>
-          <span class="meta">讲解 3.6K 字</span>
+          <span class="meta">讲解 3,808 字</span>
         </div>
-        <p class="oneline">PAPER 铸造曲线：LP 越穷铸得越快——研究漏算的暗钱</p>
+        <p class="oneline">PAPER 只在亏损平仓与被清算时铸造：公平启动五零清单、100 PAPER/$1 平坦区、$2M 之上渐近衰减、早期铸造明显多于晚期的设计动机</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="learn-staking-dividends.html">质押分红</a> <span class="en">Staking Dividends</span>
-          <span class="badges"><span class="badge known">✓ 6 已知</span><span class="badge new">★ 3 新细节</span></span>
-          <span class="meta">讲解 2.6K 字</span>
+          <span class="meta">讲解 2,968 字</span>
         </div>
-        <p class="oneline">质押分红带读页：1% 流水 + 5M 溢出双源、50/50 分账与派发条件对照调研逐条确认</p>
+        <p class="oneline">质押 PAPER 领 USDC 分红：两个进水口（盈利 2% 与 LP 侧 2%）、五五分账、$5M 上限溢出全归质押者，随时进出无锁定</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="learn-deposits-withdrawals.html">充值与提现</a> <span class="en">Deposits and withdrawals</span>
-          <span class="badges"><span class="badge known">✓ 4 已知</span><span class="badge new">★ 8 新细节</span></span>
-          <span class="meta">讲解 2.9K 字</span>
+          <span class="meta">讲解 2,283 字</span>
         </div>
-        <p class="oneline">充提规则对照页：10 USDC 门槛、1 USDC 激活费、提现零平台费、签名即自托管</p>
+        <p class="oneline">钱怎么进出台账：专属存款地址三特性、到账即记无等待期、首充 1 USDC 激活费、提现上限即可用余额、签名即自托管</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="learn-session-keys.html">会话密钥</a> <span class="en">Session keys</span>
-          <span class="badges"><span class="badge known">✓ 6 已知</span><span class="badge new">★ 5 新细节</span></span>
-          <span class="meta">讲解 3.4K 字</span>
+          <span class="meta">讲解 3,448 字</span>
         </div>
-        <p class="oneline">会话密钥对照阅读：代签子钥匙、双层有效期可撤销，讲透免弹窗高频执行</p>
+        <p class="oneline">为什么连续交易钱包从不弹窗：作用域受限的子钥匙只代签开平仓，提现质押等让钱离开账户的动作必须本人签名，时间窗加随时可撤销</p>
       </li>
     </ul>
   </section>
 
   <!-- ====== How it actually works ====== -->
   <section class="group" id="how-it-actually-works">
-    <h2><span class="en">How it actually works</span> 实际运作（合约视角） <span class="count">共 8 页 · 已带读 8</span></h2>
+    <h2><span class="en">How it actually works</span> 实际运作（合约视角） <span class="count">共 8 页</span></h2>
     <p class="sec-desc">链上真实现：架构总览、BBO 预编译、不对称折减公式、偿付与队列、铸造曲线、CREATE2 充值、Builder codes、风险——用户页的底层出处。</p>
     <ul class="pages">
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="how-architecture.html">架构总览</a> <span class="en">Architecture overview</span>
-          <span class="badges"><span class="badge known">✓ 8 已知</span><span class="badge new">★ 18 新细节</span></span>
-          <span class="meta">讲解 9.9K 字</span>
+          <span class="meta">讲解 5,522 字</span>
         </div>
-        <p class="oneline">架构总览带读：两层世界合约地图、影子盘机制必然、入口闸门</p>
+        <p class="oneline">八个合约加四个预编译的完整地图：HyperEVM 合约层与 HyperCore 账本层如何经 CoreWriter 搬钱，一笔交易从签名意图到结算铸币的全链路</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="how-pricing-bbo.html">定价：BBO 预编译</a> <span class="en">Pricing: BBO precompile</span>
-          <span class="badges"><span class="badge known">✓ 2 已知</span><span class="badge new">★ 8 新细节</span></span>
-          <span class="meta">讲解 4.3K 字</span>
+          <span class="meta">讲解 5,930 字</span>
         </div>
-        <p class="oneline">BBO 预编译页带读完成：mid 一行定价、区块粒度秒级含义、无熔断自白与退市杠杆</p>
+        <p class="oneline">价格从哪来：两行代码读 HL 盘口中间价、信任收敛到信不信 HL 链本身、没有熔断机制时的操纵剧本与残存风险、退市冻结价的门道</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="how-asymmetric-impact.html">不对称影响盈亏</a> <span class="en">Asymmetric impact PnL</span>
-          <span class="badges"><span class="badge known">✓ 7 已知</span><span class="badge new">★ 6 新细节</span></span>
-          <span class="meta">讲解 4.6K 字</span>
+          <span class="meta">讲解 5,145 字</span>
         </div>
-        <p class="oneline">不对称影响折减公式逐项对照 Excel，揪出官方示例口径不一致</p>
+        <p class="oneline">盈利折减公式专页：0.2bps 死区先归零、scale 封顶 0.9 的折减逐项拆解、2% 赢家费收在折减后、亏损侧完全不进这套公式</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="how-solvency-queue.html">偿付能力与队列</a> <span class="en">Solvency &amp; queue</span>
-          <span class="badges"><span class="badge known">✓ 5 已知</span><span class="badge new">★ 10 新细节</span></span>
-          <span class="meta">讲解 6.2K 字 · 全站最长</span>
+          <span class="meta">讲解 7,494 字</span>
         </div>
-        <p class="oneline">全文档最长页：三桶账本加白条队列的合约级拆解，FIFO 靠算术保证不插队</p>
+        <p class="oneline">三桶账本加白条队列的合约级拆解：treasury、sideBucket、payout queue 各管什么，harvest 怎么按 FIFO 逐条还债，哪些数字恒不为负</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="how-mint-curve.html">铸造曲线</a> <span class="en">Mint curve</span>
-          <span class="badges"><span class="badge known">✓ 2 已知</span><span class="badge new">★ 4 新细节</span></span>
-          <span class="meta">讲解 4.0K 字</span>
+          <span class="meta">讲解 4,318 字</span>
         </div>
-        <p class="oneline">PAPER 铸造曲线：先平坦后棘轮，费率永不回落，公平启动却以亏损为燃料</p>
+        <p class="oneline">铸造曲线的精确形状：平坦区 100 PAPER/$1、$2M 之上平方衰减、高水位永不回落的单向棘轮，以及各情形下「亏损」基数的口径速查表</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="how-deposits.html">充值：CREATE2 代理</a> <span class="en">Deposits: CREATE2 proxies</span>
-          <span class="badges"><span class="badge known">✓ 3 已知</span><span class="badge new">★ 9 新细节</span></span>
-          <span class="meta">讲解 5.0K 字</span>
+          <span class="meta">讲解 5,247 字</span>
         </div>
-        <p class="oneline">充值先进 CREATE2 预定地址，满 10 USDC 由 sweeper 扫入账本；裸 ERC-20 不被监控</p>
+        <p class="oneline">专属充值地址怎么来的：CREATE2 确定性推导、sweeper 满 10 USDC 才扫入记账、为什么裸转 ERC-20 不会被监控、你到底在信任什么</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="how-builder-codes.html">建设者分佣码</a> <span class="en">Builder codes</span>
-          <span class="badges"><span class="badge known">✓ 1 已知</span><span class="badge new">★ 5 新细节</span></span>
-          <span class="meta">讲解 3.1K 字</span>
+          <span class="meta">讲解 2,795 字</span>
         </div>
-        <p class="oneline">官方分润页：第三方前端从 LP 收入分 1%，用户无感，未上线</p>
+        <p class="oneline">还在图纸上的功能：第三方前端注册 builder code 后从 LP 收入切出 1% 分成，用户账单一分不变，注册流与基数口径等文档落地</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="how-risk.html">风险</a> <span class="en">Risk</span>
-          <span class="badges"><span class="badge known">✓ 4 已知</span><span class="badge new">★ 11 新细节</span></span>
-          <span class="meta">讲解 5.1K 字</span>
+          <span class="meta">讲解 6,820 字</span>
         </div>
-        <p class="oneline">风险自白页：BBO 操纵残留无解，owner 代理升级权无制衡</p>
+        <p class="oneline">官方风险自白：BBO 单区块操纵的真实残留、经济摩擦与运营护栏、无需许可的公共路径清单、guardian 与 owner 各自的权限边界</p>
       </li>
     </ul>
   </section>
 
   <!-- ====== Martingaler LP ====== -->
   <section class="group" id="martingaler-lp">
-    <h2><span class="en">Martingaler LP</span> 马丁格勒 LP <span class="count">共 1 页 · 已带读 1</span></h2>
+    <h2><span class="en">Martingaler LP</span> 马丁格勒 LP <span class="count">共 1 页</span></h2>
     <p class="sec-desc">对手盘（LP）一侧的玩法与账本总览。</p>
     <ul class="pages">
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="martingaler-overview.html">马丁格勒 LP：总览</a> <span class="en">Martingaler LP Overview</span>
-          <span class="badges"><span class="badge known">✓ 5 已知</span><span class="badge new">★ 9 新细节</span></span>
-          <span class="meta">讲解 5.9K 字</span>
+          <span class="meta">讲解 4,777 字</span>
         </div>
-        <p class="oneline">LP 从零自举总纲：赔付队列替代本金，输家保证金养庄家</p>
+        <p class="oneline">LP 侧玩法总纲：赔付队列换即时赔付，同时解决零本金与不限注两个约束；白皮书机制的已部署部分与明确的 out of scope 划界</p>
       </li>
     </ul>
   </section>
 
   <!-- ====== $PAPER ====== -->
   <section class="group" id="paper">
-    <h2><span class="en">$PAPER</span> 代币 <span class="count">共 2 页 · 已带读 2</span></h2>
+    <h2><span class="en">$PAPER</span> 代币 <span class="count">共 2 页</span></h2>
     <p class="sec-desc">亏损铸出来的代币：总量、铸造来源、质押与领取。</p>
     <ul class="pages">
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="paper-overview.html">$PAPER：代币总览</a> <span class="en">$PAPER Overview</span>
-          <span class="badges"><span class="badge known">✓ 9 已知</span><span class="badge new">★ 5 新细节</span></span>
-          <span class="meta">讲解 4.6K 字</span>
+          <span class="meta">讲解 5,107 字</span>
         </div>
-        <p class="oneline">PAPER 代币总览：纯公平启动、只能亏钱铸造、质押即拿 LP 分红</p>
+        <p class="oneline">代币是什么：只能由亏损铸造的 fee-claim token、公平启动五零、上线初锁转账只能质押解押，质押者分协议收入的来源与 $5M 上限</p>
       </li>
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="paper-staking.html">质押与领取</a> <span class="en">Staking &amp; claims</span>
-          <span class="badges"><span class="badge known">✓ 7 已知</span><span class="badge new">★ 11 新细节</span></span>
-          <span class="meta">讲解 3.7K 字</span>
+          <span class="meta">讲解 4,090 字</span>
         </div>
-        <p class="oneline">质押与领取：随时进出无锁定，USDC 分红随时领，全走 relayer 零 gas</p>
+        <p class="oneline">质押实操：stake 与 unstake 即时无冷却、费用怎么被 push 进来再按份额分发、claim 记到交易余额，全流程走 relayer 零 gas</p>
       </li>
     </ul>
   </section>
 
   <!-- ====== Developer reference ====== -->
   <section class="group" id="dev-reference">
-    <h2><span class="en">Developer reference</span> 开发者参考 <span class="count">共 1 页 · 已带读 1</span></h2>
+    <h2><span class="en">Developer reference</span> 开发者参考 <span class="count">共 1 页</span></h2>
     <p class="sec-desc">合约地址通讯录与链上核验入口。</p>
     <ul class="pages">
       <li class="row">
         <div class="rowhead">
           <a class="pt" href="dev-contract-addresses.html">合约地址</a> <span class="en">Contract addresses</span>
-          <span class="badges"><span class="badge known">✓ 6 已知</span><span class="badge new">★ 5 新细节</span></span>
-          <span class="meta">讲解 3.6K 字</span>
+          <span class="meta">讲解 4,682 字</span>
         </div>
-        <p class="oneline">11 个合约地址通讯录；认准官方源防钓鱼，Timelock 7 天意味着可预告监控</p>
+        <p class="oneline">11 个合约地址通讯录：每张合约的一句话职责、全部为 proxy 代理、Timelock 7 天加 2-of-3 多签的治理安排与链上核验方法</p>
       </li>
     </ul>
   </section>
 
   <footer>
-    对照阅读系列目录 · 原文快照 2026-10-14（quant/papertrade/docs-snapshot/）· 目录收录 23/23 页，带读完成 23/23 · 未执行任何 git 操作
+    对照阅读系列目录 · 原文快照 2026-10-14（quant/papertrade/docs-snapshot/）· 目录收录 23/23 页，讲解完成 23/23
   </footer>
 
 </main>

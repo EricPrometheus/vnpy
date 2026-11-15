@@ -124,9 +124,7 @@
   <h1>对照阅读 ·「Contract addresses」（合约地址）</h1>
   <div class="sub">papertrade 官方文档 · Developer reference 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/Developer-reference/dev-contract-addresses.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    左栏 = 官方原文 + 译文，右栏 = 逐节完整讲解；右栏讲解卡标题可点击跳到左栏对应原文位置
   </div>
 </header>
 
@@ -162,7 +160,7 @@
       <li><strong>PaperTokenomics</strong>: the PAPER mint curve and staker LP excess.<br>
       <a href="https://hyperevmscan.io/address/0x75174549dbBD44497D31a47E2E2D7406408d63D9"><code>0x75174549dbBD44497D31a47E2E2D7406408d63D9</code></a></li>
     </ul>
-    <p>【译】Exchange（交易所）：余额、仓位、结算与赔付队列。BatchExecutor（批量执行器）：把一批批签好名的用户意图提交给 Exchange。PriceOracle（价格预言机）：读取 Hyperliquid 的盘口中间价 BBO，作为成交价。SessionKeyManager（会话密钥管理器）：注册、校验、吊销会话密钥。DepositProxyFactory（存款代理工厂）：为每个用户推算并部署专属存款地址。PaperToken：PAPER 代币本体。PaperStaking：PAPER 质押与 USDC 收益发放。PaperTokenomics：PAPER 的铸造曲线与质押者的 LP 溢出分配。</p>
+    <p>【译】Exchange（交易所）：余额、仓位、结算与赔付队列。BatchExecutor（批量执行器）：把一批批签好名的用户意图提交给 Exchange。PriceOracle（价格预言机，即合约直接读取的链上价格来源）：读取 Hyperliquid 的盘口 BBO（最优买/卖报价）作为成交价。SessionKeyManager（会话密钥管理器）：注册、校验、吊销会话密钥。DepositProxyFactory（存款代理工厂）：为每个用户推算并部署专属存款地址。PaperToken：PAPER 代币本体。PaperStaking：PAPER 质押与 USDC 收益发放。PaperTokenomics：PAPER 的铸造曲线与质押者的 LP 溢出分配。</p>
 
     <h2 id="o-collateral">Collateral and governance</h2>
     <ul class="addr-list">
@@ -182,43 +180,56 @@
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>这是一页纯通讯录：11 个地址、零机制论述。但对你恰恰有两层用场。第一，你研究总结里那句关键结论——<strong>“papertrade 的成交不在 HL 主网账本里，账本记在自己的合约里”</strong>——那个“自己的合约”就是这页列出的名单，其中 Exchange 就是账本本尊。第二，你以后想做的一切链上验证（影子盘对照、赔付队列还债抽查、PAPER 排放核对）都得从这些地址出发去区块浏览器里挖。</p>
-    <p>全页总览：8 个协议合约里，5 个的功能你在费率调研里已经见过（Exchange、PriceOracle、PaperToken、PaperStaking、PaperTokenomics），标 <span class="tag k">✓ 已知</span> 快速对号入座；3 个是调研没提的工具型合约（BatchExecutor、SessionKeyManager、DepositProxyFactory），标 <span class="tag n">★ 新细节</span> 讲清楚它们怎么改变你对“一笔交易是怎么发生的”的理解。治理三件套里，USDC 是已知，Timelock 的 7 天延迟和 2-of-3 多签是新细节——而且是你这页最值得带走的两条。</p>
-    <p>先说最重要的一件事：这页是<strong>唯一可信的地址来源</strong>。下面所有地址，只认官方文档 docs.papertrade.xyz 的这一页；搜索引擎置顶、TG 群、Discord 私信、冒充客服发的任何地址，一律先回到这页逐字符核对再碰。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-protocol">1 · 协议八合约：每个地址是干什么的</a><span class="jump">↑ 对应左栏地址清单</span></h2>
-    <p><span class="tag k">✓ 已知</span> <strong>Exchange</strong>（<code>0x6cd5…D0a2</code>）：整个赌场的主账本——余额、仓位、结算、赔付队列全在这一个合约里。你调研过的三层收费、<code>sideBucket</code> 排队赔付、清算没收，链上都发生在这个地址。它也是影子盘结论的物理落点：papertrade API 给的 txHash 在 HL 主网 909 万笔成交里零命中，因为成交记的是<strong>这个</strong> HyperEVM 合约的账，不是 Hyperliquid 主网的账。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>PriceOracle</strong>（<code>0xa9B4…cC2e</code>）：你调研里“成交价 = HL 盘口中间价 BBO（best bid/offer，最优买/卖报价的中点）”的链上执行者。它负责把 Hyperliquid 主网的中间价读给 Exchange 用。你回测时按“无点差、无滑点、成交即中间价”建模，法律依据就是它。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>PaperToken</strong>（<code>0xe40f…1C0e</code>）：PAPER 代币本体——LP 收费权分票，只能通过亏损铸造（LP 低于 $2M 时每 1 美元合格亏损铸 100 枚，之后渐近衰减），上线初期不可转账只能质押。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>PaperStaking</strong>（<code>0xAAd6…F016</code>）：质押合约与 USDC 收益发放。收益双源你已复算过：全部已实现 PnL 的 1%（输赢都抽）+ LP 超过 $5M 质押上限后的溢出全分。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>PaperTokenomics</strong>（<code>0x7517…63D9</code>）：铸造曲线与“staker LP 溢出”的计算合约，就是排放曲线和质押页那套数学的代码化身。合约命名把 Token / Staking / Tokenomics 拆成三个，说明这两页文档讲的规则不是营销话术，是有专门合约执行的——以后去 HyperEVMScan 核对铸造事件，来这个地址。</p>
-    <p><span class="tag n">★ 新细节 ①</span> <strong>BatchExecutor</strong>（<code>0x233F…626E</code>）：把一批批“签好名的用户意图”批量提交给 Exchange。关键词是<strong>意图（intent）</strong>：你不是发一笔“给我按市价开多 BTC”的链上交易，而是签一个意图交给协议，由这个执行器合约攒成批、统一替你执行。这补上了一块拼图——<strong>为什么所有人都在同一个区块粒度的中间价成交、且没有自己的成交 tx</strong>：下单动作的用户签名是有的，但执行被打包归协议了。你的四个高手账户的“秒级入场规律”发生在提交意图的时刻，链上看不到执行层面的先后，只有结算结果。</p>
-    <p><span class="tag n">★ 新细节 ②</span> <strong>SessionKeyManager</strong>（<code>0x8326…B108</code>）：会话密钥（session key：你登录网页后，前端代你下单用的那把“临时钥匙”，不用每笔都解锁钱包签名）的注册、校验、吊销合约。这是网页交易平台的标配安全设计：钥匙权限有限、随时可吊销。对你的含义：想要“签名级”的原始行为数据，理论上要从这个合约的事件里找注册/吊销记录，但下单内容本身不在链上（见 BatchExecutor）。</p>
-    <p><span class="tag n">★ 新细节 ③</span> <strong>DepositProxyFactory</strong>（<code>0x1629…b38F</code>）：存款代理工厂——给每个用户“推算并部署”专属存款地址。你在平台上看到的入金地址不是你的钱包地址，而是工厂按你的账号算出来的一个独立合约地址，钱进这里再归集进协议。你若去核对某账户的 USDC 入金流水，认准这个工厂派生出来的地址，别跟用户钱包混淆。</p>
-    <p>防钓鱼三原则（这页唯一的“操作安全”内容，值得记）：</p>
+    <h2>本页导读</h2>
+    <p>这一页回答一个问题：<strong>papertrade 的程序和钱，在区块链上放在哪些地址里？每个地址各管什么？</strong>它是一份官方通讯录：全文没有机制论述，就是 11 个地址，每个配一句话说明。但这份名单对初次接触的读者有两重用处——想知道“我的钱、我的仓位记在哪”，答案就在这些地址里；想知道“平台能不能偷偷改规则”，答案藏在最后的治理三件套里。</p>
+    <p>全页分两个板块，右栏对应两张正文卡：</p>
     <ul>
-      <li><strong>整串核对</strong>：假合约常仿造真地址的开头 6 位和结尾 4 位（钱包通讯录和浏览记录通常只显示首尾），所以“看着眼熟”毫无意义，必须整串比对，或干脆只用这页的超链接点过去。</li>
-      <li><strong>书签进场</strong>：把 docs.papertrade.xyz 和本页加入浏览器书签，永远从书签进官网，不从搜索结果进——假官网 + 假合约是 HyperEVM 生态最常见的组合拳。</li>
-      <li><strong>先查再签</strong>：任何要求你签名或转账的界面，先在 HyperEVMScan 上确认目标地址确实是本页清单里的合约（而不是某个长得像的个人钱包）。</li>
+      <li><strong>协议合约清单（页首导语 + 8 个地址）</strong>：先讲清这些合约（部署在区块链上、按写死的规则自动运行的程序）部署在哪条链、怎么公开查证、为什么都做成“代理合约”（对外地址固定、内部逻辑可升级），再逐个解释 8 个合约的分工——谁是总账本、谁供价格、谁管下单、谁管代币与质押。</li>
+      <li><strong>Collateral and governance（抵押品与治理，3 个地址）</strong>：平台用什么钱作抵押品；改协议的权力要走什么流程，为什么“悄悄改规则”在这套设计里行不通。</li>
     </ul>
-    <p>与区块浏览器对照的具体姿势：HyperEVMScan 就是这条链上的“Etherscan”（以太坊最常用的区块浏览器），界面和用法几乎一样，会看 Etherscan 就会看它。建议四步：① 每个地址点进去先看是不是<strong>合约</strong>（有代码）而非普通钱包；② 用 “Read as Proxy” 功能看 Exchange 这类代理背后真正的实现合约地址，确认没被换过；③ 看合约是否开源可验证（verified）——不开源的主合约是红旗；④ 盯 <strong>Events</strong>（事件流）：结算、赔付、PAPER 铸造都是公开事件，这是验证你调研结论（队列还债节奏、排放速度）最硬的原始数据。</p>
+    <p>读法提示：这是工具书式的页面，地址不用背，用的时候回来查。但有一条现在就值得记住——<strong>与 papertrade 交互只认这页列出的地址</strong>，且只从官方文档的链接点过去；在别处（搜索结果、群聊、私信）看到的“长得像”的地址，一律回到本页逐字符核对，仿冒地址是链上最常见的骗局。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-collateral">2 · Collateral and governance：钱是什么、谁管钥匙</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> <strong>USDC</strong>（<code>0xb883…630f</code>）：抵押品是 HyperEVM 上 Circle 官方原发（native：Circle 自己在这条链上发行的，不是第三方桥接跨过来的“仿品”）的 USDC。你全部回测按 USDC 计价、按 1 美元处理的假设成立；这也排除了“抵押品本身是桥接资产、有跨链托底风险”这一类担忧。</p>
-    <p><span class="tag n">★ 新细节 ④</span> <strong>Timelock</strong>（<code>0xB915…EA0F</code>）：7 天时间锁——协议的全部合约由它“拥有”，owner 要做的任何改动（改费率、改清算参数、升级合约）都得先在它这里排队，<strong>公开晾 7 天</strong>才能执行。这是给你的最大福利：任何危险变更都有 7 天预警期。你不需要信任官方的公告，只需要盯这个地址的排队记录——比任何社区传闻都快、都准。</p>
-    <p><span class="tag n">★ 新细节 ⑤</span> <strong>Multisig</strong>（<code>0x6962…d1F6</code>）：多签钱包（multisig：一把锁配多把钥匙，凑够规定数量才能开），这里是 3 把钥匙凑 2 把才能动。它拥有 Timelock，是唯一能安排、执行、取消 owner 操作的主体。意思是：改协议 = 3 人中至少 2 人同意 + 全网公开等 7 天。丢 1 把钥匙平台不会被劫持；作恶则需要串通 2 人且留下 7 天逃命窗口。对交易所来说这属于相当克制的权力配置——但要诚实地说一句：多签 + 时间锁管的是“协议规则”，管不住影子盘本身——订单流细节不透明这件事，链上治理再干净也改变不了。</p>
-    <p>这节和你影子盘研究的合读结论：papertrade 是“<strong>微观是影子，宏观是玻璃</strong>”。微观订单流（谁挂谁吃、限价单细节）链上没有，txHash 零命中已经证明拿不回来；但宏观资金流（每笔结算、每次赔付、每枚 PAPER 铸造、每个 owner 操作）全是上面这些合约的公开事件。以后想做长周期的平台行为验证（比如“赔付队列到底有没有按 FIFO 还债”“排放曲线跟文档一致吗”），路线就是：本页拿地址 → HyperEVMScan 拉 Events → 对你调研里的公式。这笔数据资产现在就躺在链上，随时可取。</p>
+    <h2><a href="#o-protocol">协议合约清单：八个地址各管什么</a><span class="jump">↑ 对应左栏地址清单</span></h2>
+    <p>左栏这一段由三部分组成：一句导语（合约部署在哪条链）、一段说明（每个地址可公开查证、都是代理合约）、以及 8 个合约条目。下面先讲三件背景事，再逐个解释 8 个合约。</p>
+    <ol>
+      <li><strong>程序放在哪、是什么。</strong>papertrade 的核心程序不是装在某家公司的服务器上，而是以“智能合约”（contract：部署在区块链上、按预先写好的规则自动运行的公开程序；代码公开，谁都看得到规则，改规则也要走链上公开流程）的形式，部署在 <strong>HyperEVM 主网</strong>上，链编号 <strong>999</strong>（HyperEVM 是 Hyperliquid 生态中一条兼容以太坊程序标准的公有链；每条区块链都有编号用来区分网络，999 是它正式主网的编号，与测试网相区分）。所谓“合约地址”，就是每个程序在这条链上的门牌号——你转账、调用、查账，都靠这个门牌号定位。</li>
+      <li><strong>每个地址都能公开查证。</strong>左栏每个地址都链接到 <strong>HyperEVMScan</strong>——这条链的“区块浏览器”，即把链上每一笔转账、每一次合约调用整理成可搜索网页的工具，相当于链上记录的搜索引擎。点开就能看到该地址的全部公开流水。这是本页的第一层信息：papertrade 的账目<strong>全部公开可查</strong>，这是它透明度的根基。</li>
+      <li><strong>为什么都是“代理合约”（proxy）。</strong>代理合约＝对外是一个固定不变的“门牌”地址，真正的业务逻辑装在门牌背后指向的“实现合约”里，升级时换内芯、不换门牌。原文特意强调 “the addresses below are the ones to call”（要交互就认下面这些对外地址）：门牌地址会被写进文档、钱包和各种程序里，如果逻辑一升级就换地址，所有旧引用立刻作废，还容易被造假者钻空子；固定门牌让升级平滑，也让用户永远只需认这一份名单。</li>
+      <li><strong>Exchange（交易所）＝总账本，<code>0x6cd5…D0a2</code>。</strong>它的一句话说明里列了四样：balances（各账户余额）、positions（各账户仓位）、settlement（平仓结算）、payout queue（赔付队列：平台一时赔不起时，把应付金额排队缓付的名单）。这四本账全记在这一个合约里——你押 $1,000 开 100 倍杠杆的 BTC 多仓，从保证金到结算盈亏，每一笔都发生在 Exchange 这个地址上。可以说它就是 papertrade 的总账本。</li>
+      <li><strong>BatchExecutor（批量执行器）＝下单入口，<code>0x233F…626E</code>。</strong>职责是“把一批批签好名的用户意图提交给 Exchange”。<strong>用户意图（intent）</strong>用白话说：你下单时不往链上发一条“帮我买入”的公开交易，而是在自己的设备上签名表达“我想做什么”；BatchExecutor 把很多人的意图攒成一批，统一交给 Exchange 执行。好处有二：链上交易笔数大减、手续费省；何时打包、以何顺序提交由协议统一处理，用户只管签名表达意图。</li>
+      <li><strong>PriceOracle（价格预言机）＝成交价来源，<code>0xa9B4…cC2e</code>。</strong><strong>预言机（oracle）</strong>指合约直接读取的链上价格来源。papertrade 没有自己的买卖盘，成交价取 <strong>Hyperliquid 的 BBO</strong>（best bid/offer：盘口上的最优买价与最优卖价，通常取两者中点当中间价）。PriceOracle 负责把 Hyperliquid 的盘口价格搬给 Exchange 用。举例：盘口最优买价 $60,000、最优卖价 $60,020，中间价 $60,010，成交就按这个价算。</li>
+      <li><strong>SessionKeyManager（会话密钥管理器）＝临时钥匙管家，<code>0x8326…B108</code>。</strong><strong>会话密钥（session key）</strong>是你登录网页后、由前端替你下单用的“临时钥匙”，让你不必每笔下单都解锁主钱包签名。这个合约做三件事：注册（发一把新钥匙）、检查（验证某笔操作是否真的出自授权钥匙）、吊销（把旧钥匙作废）。设计动机是方便与安全兼得：临时钥匙权限受限、随时可撤，主钱包私钥始终不外露。</li>
+      <li><strong>DepositProxyFactory（存款代理工厂）＝入金地址发号器，<code>0x1629…b38F</code>。</strong>职责是“为每个用户推算并部署专属存款地址”：你入金时看到的收款地址不是你的钱包地址，而是工厂按你的账号派生（推算出来）的一个独立合约地址；钱先进这个专属地址，再归集进协议。举例：你和朋友都在平台充 USDC（美元稳定币，1 枚锚定 1 美元），两人拿到的入金地址不同、互不干扰，对账各归各的。</li>
+      <li><strong>PaperToken＝PAPER 代币本体，<code>0xe40f…1C0e</code>。</strong>PAPER 是这个平台自己发行的代币（token：记录在公链上的可转让凭证）。按平台规则，PAPER 只能通过“亏损”铸造出来，不能凭空增发——类比游戏里只能靠打 Boss 掉落的稀缺装备，不存在充值购买的通道，具体规则另有专页细讲。这个地址是 PAPER 的“户口”，查发行总量、持有分布都来这里。</li>
+      <li><strong>PaperStaking（质押合约）＝押币收息柜台，<code>0xAAd6…F016</code>。</strong><strong>质押（staking）</strong>指把代币锁进合约以换取收益，类似把钱存成定期换利息：锁定期内代币不能随意动用，换来持续的收益发放。它管两件事：接收 PAPER 质押、发放 USDC 收益。想“押 PAPER 赚 USDC”，交互的就是这个地址。</li>
+      <li><strong>PaperTokenomics（代币经济学合约）＝规则执行者，<code>0x7517…63D9</code>。</strong>它管两件事：一是 <strong>铸造曲线（mint curve）</strong>——PAPER 的铸造速率随流动性池（LP，liquidity pool：与交易者对赌的资金池）规模变化的曲线，池子越小铸得越快、越大越慢，用来奖励早期承担风险的人；二是<strong>质押者 LP 溢出（staker LP excess）</strong>——LP 资金池超出为其设定的上限后，溢出部分分给质押者的那笔钱。这两条规则同样各有专页细讲；这个地址的意义在于：文档里写的铸造与分配规则不是宣传语，而是由合约逐条执行、可在链上核对的代码。</li>
+      <li><strong>怎么用好这份清单。</strong>三个实操要点：① 地址要<strong>整串核对</strong>——造假者常仿造真地址的开头和结尾几位，“看着眼熟”不算数，最稳妥是只用本页的超链接点过去；② 在 HyperEVMScan 点开地址后，先确认它是<strong>合约</strong>（有代码）而不是某个个人钱包；③ 每个合约在浏览器里都有 Events（事件流水）栏，结算、赔付、代币铸造都记在那里，是核对“文档说的规则是否真被执行”的第一手证据。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2>3 · 读完这页：本板块小结</h2>
-    <p>Developer reference 板块在快照里目前就收了这一页——这本身就是个信号：官方文档的“开发者”部分，核心就是这份地址清单，其余都靠区块浏览器和合约源码自己看。所以这页的读法是<strong>工具书</strong>：不用背，用的时候回来查。</p>
-    <p>带走的只有三样：① Exchange 是主账本，你的一切链上验证从它出发；② “意图批量执行 + 会话密钥 + 存款工厂”三个工具合约解释了交易是怎么发生的——用户签名意图，协议批量按 BBO 中间价成交，微观订单流天然不在链上；③ Timelock 的 7 天队列是免费的“危险变更预警器”，值得在 HyperEVMScan 上长期关注。至此“合约长什么样”看完，回到主线：下一轮按带读顺序继续读 How it actually works 板块的机制页。</p>
+    <h2><a href="#o-collateral">Collateral and governance（抵押品与治理）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节回答两个新问题。</strong>前面八个合约管“业务怎么跑”，这节的三件套管“<strong>钱是什么</strong>”（抵押品）和“<strong>谁有权改规则</strong>”（治理）。</li>
+      <li><strong>USDC＝抵押品本身，<code>0xb883…630f</code>。</strong><strong>抵押品（collateral）</strong>指你开仓时押进平台的保证金所用的货币。papertrade 只收 USDC，而且原文特意注明是 Circle 官方在 HyperEVM 上<strong>原生发行（native）</strong>的：Circle 是 USDC 的发行公司，“原生”意味着这是它直接在这条链上发行的版本，不是第三方把别条链的 USDC“桥接”跨链搬来的仿品——桥接版要多担一层跨链托管的信任风险。举例：你押 $1,000 USDC 开 100 倍杠杆仓位，这 $1,000 进入协议后，全程以原生 USDC 计价保管。</li>
+      <li><strong>Timelock（时间锁）＝全部合约的名义主人，<code>0xB915…EA0F</code>。</strong>原文说它 “owns the contracts”：papertrade 全部合约的管理员权限（owner 权限）都放在 Timelock 手里，而它有一条铁规——<strong>每个 owner 操作都要在这里先等 7 天才能执行</strong>。为什么这么设计：把“悄悄改规则”变成“提前 7 天公告”。如果某个改动对你有害（比如调整费率、改清算参数），你有整整一周时间看到它并作出反应（平仓、撤资离开）。这 7 天写死在代码里，不依赖任何人的口头承诺。</li>
+      <li><strong>Multisig（多签）＝掌握 Timelock 的那双手，<code>0x6962…d1F6</code>。</strong><strong>多签（multisig）</strong>指一把锁配多把钥匙、凑够规定人数签名才能开锁的钱包；这里是 <strong>2-of-3</strong>：3 名管理人中任意 2 人签名即可生效。原文强调它拥有 Timelock，“只有它能安排（schedule）、执行（execute）或取消（cancel）一个 owner 操作”。合起来，改动协议的完整流程是：3 人中至少 2 人同意 → 操作进入 Timelock 排队、全网公示 7 天 → 到期执行（期间多签也可以取消）。这套组合防住两类风险：单个管理员作恶（必须串通至少 2 人）和突然袭击（7 天公示期跑不掉）。</li>
+      <li><strong>合起来看本页全貌。</strong>业务层 8 个合约＋资金与权力层 3 个地址，就是 papertrade 在链上的全部家当。对普通用户意味着三条硬约束：钱进来是原生 USDC；规则改动必须提前 7 天公开预告；执行改动需要 3 人中 2 人同意。三条都能在 HyperEVMScan 上逐笔核实，而不是靠平台自觉。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li>papertrade 的核心程序全部以智能合约形式公开部署在 HyperEVM 主网（链 999）上，11 个地址是它的全部家当：8 个业务合约＋抵押品与治理 3 件套；每个地址都能在 HyperEVMScan 上查到公开流水。</li>
+      <li>业务合约各有分工：Exchange 是总账本（余额、仓位、结算、赔付队列）；PriceOracle 从 Hyperliquid 读 BBO 中间价当成交价；BatchExecutor 批量提交用户签名意图；SessionKeyManager 管会话密钥的注册、校验、吊销；DepositProxyFactory 给每个用户派生专属存款地址；PaperToken、PaperStaking、PaperTokenomics 分别管代币本体、质押收息、铸造曲线与质押者分配。</li>
+      <li>这些合约都是代理合约：对外地址固定、内部逻辑可升级，所以认地址只认本页清单，别处看到的地址一律回到这页逐字符核对。</li>
+      <li>抵押品是 Circle 官方在 HyperEVM 原生发行的 USDC，1:1 锚定美元，不是第三方桥接的仿品。</li>
+      <li>改协议的权力链是硬编码的：2-of-3 多签同意 → Timelock 排队公示 7 天 → 到期执行；任何规则变更都自带 7 天公开预警期。</li>
+    </ol>
+    <p>读完这份名单，下一步最顺的读法是翻到 How it actually works 板块的「整体架构」（how-architecture）——它会把这些地址如何配合完成一笔交易，串成一张完整的图。</p>
   </div>
 
 </div>

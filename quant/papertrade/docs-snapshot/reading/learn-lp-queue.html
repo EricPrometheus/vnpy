@@ -115,9 +115,7 @@
   <h1>对照阅读 ·「The LP and the payout queue」（LP 与赔付队列）</h1>
   <div class="sub">papertrade 官方文档 · How it works 板块 · 带读第 5 轮 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-lp-queue.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    左栏 = 官方原文 + 译文，右栏 = 逐节完整讲解；右栏讲解卡标题可点击跳到左栏对应原文位置
   </div>
 </header>
 
@@ -143,7 +141,7 @@
     which is minted to traders against losing closes and liquidations. At
     launch PAPER can't be transferred between wallets; staking and unstaking
     are supported.</p>
-    <p>【译】任何人也都无法<strong>直接</strong>往 LP 里存钱。想分享 LP 经济利益的唯一方式，是持有或质押 PAPER（协议的原生代币）——而 PAPER 只在一个时刻铸造给交易者：亏损平仓和被清算的时候。上线初期 PAPER 不能在钱包之间转账，只支持质押和赎回。</p>
+    <p>【译】也没有任何人能<strong>直接</strong>往 LP 里存钱。想分享 LP 经济利益的唯一方式，是持有或质押 PAPER（协议的原生代币）——而 PAPER 只在一个时刻铸造给交易者：亏损平仓和被清算的时候。上线初期 PAPER 不能在钱包之间转账，只支持质押和赎回。</p>
 
     <h2 id="o-queue">The payout queue</h2>
     <p>Sometimes the LP doesn't have enough USDC to immediately pay a
@@ -160,7 +158,7 @@
     always under your own control. A position opened with your queued
     balance as margin is different: its margin was itself a queue claim, so
     on close the whole surviving claim can be queued again.</p>
-    <p>【译】<strong>你的 USDC 保证金永远不会被排队。</strong>平掉一个用可用余额开的仓时，合约会立刻把你的原始保证金退回余额——只有盈利那部分，在 LP 缺钱时才可能落进队列。亏损平仓时，亏损从保证金里扣，剩下的立刻归你。哪怕队列有等待，你的本金始终在你自己手里。但用排队余额（queued balance）开的仓是另一回事：它的保证金本身就是一张白条，所以平仓时，整张幸存的白条可以再次入队。</p>
+    <p>【译】<strong>你的 USDC 保证金永远不会被排队。</strong>平掉一个用可用余额开的仓时，合约会立刻把你的原始保证金退回余额——只有盈利那部分，在 LP 缺钱时才可能落进队列。亏损平仓时，亏损从保证金里扣，剩下的立刻归你。哪怕队列有等待，你的本金始终在你自己手里。但用排队余额（queued balance）开的仓是另一回事：它的保证金本身就是一张白条，所以平仓时，尚存的那整张白条可以再次入队。</p>
 
     <figure style="margin:22px 0">
     <img
@@ -172,12 +170,12 @@
     you're paid immediately. If the LP can't, the queue absorbs the
     difference and pays you out as solvency returns. Your queued payout is
     real on-chain debt: not a refund, not a haircut, just a delay.</p>
-    <p>【译】盈利平仓时 LP 付得起，你就立刻到账；付不起，差额由队列吸收，等偿付能力恢复后付给你。你的排队应得是<strong>真实的链上债务</strong>：不是退款，不是打折，只是延期。</p>
+    <p>【译】盈利平仓时 LP 付得起，你就立刻到账；付不起，差额由队列吸收，等偿付能力恢复后付给你。排队应得的赔付是<strong>真实的链上债务</strong>：不是退款，不是折减，只是延期。</p>
     <p>Trading while the LP is low or underwater is incentivised by the <a
     href="#/learn/paper-emissions">PAPER emissions curve</a>: that's exactly
     when PAPER mints fastest, and while a queue exists, losses go toward
     paying it down.</p>
-    <p>【译】LP 很低或资不抵债时继续交易，是被 PAPER 排放曲线激励的：恰恰在这种时候 PAPER 铸得最快；而且只要队列还没还清，新的亏损就优先用于还白条。</p>
+    <p>【译】LP 很低或资不抵债时继续交易，会受到 PAPER 排放曲线的激励：恰恰在这种时候 PAPER 铸得最快；而且只要队列还没还清，新的亏损就优先用于还白条。</p>
     <p>For the academic background on this mechanism see the <a
     href="#/martingaler/overview">Martingaler LP overview</a>. For the
     on-chain implementation see <a href="#/how/solvency-queue">Solvency
@@ -192,38 +190,60 @@
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>这是清算页结尾预告过的「本板块最长页」（8.8K 的标称大半是那张示意图的编码，正文约 3.3K 字）。前两页讲的都是<strong>你自己的结算</strong>：Wins and losses 讲你平仓时怎么算钱，Liquidations 讲机器没收时怎么算钱——但两页都引用了两个没展开定义的词：<strong>LP</strong>（赔钱用的钱池）和 <strong>payout queue</strong>（赔付队列）。这页补上最底层的那块砖：<strong>赌场的钱从哪来、不够赔时怎么办</strong>。它也是资金流动三部曲的收官：结算（怎么收）→ 清算（怎么没）→ 本页（钱从哪来、到哪去）。</p>
-    <p>总览：这页的主干与你的费率调研<strong>逐字吻合</strong>——调研第八节风险条款第 1 条「盈利排队风险」几乎就是本页摘要（LP 从 $0 起步、利润部分入 FIFO 队列、本金永不入队），<span class="tag k">✓ 已知</span> 5 处占大头。<span class="tag n">★ 新细节</span> 2 处：①本金保护有一条边界条款——用排队余额开的仓，整张白条可以再次入队（调研只写了这类仓清算不收费，没写再入队规则）；②「白条是真实链上债务：不是退款、不是打折、只是延期」这句定性，把排队风险锁死在“时间”维度上，调研没这么点破。另外本页正文没提 <code>sideBucket</code>，讲解里会用调研 4.3/4.4 把这块拼图补齐。逐节对照开始。</p>
+    <h2>本页导读</h2>
+    <p>这页（The LP and the payout queue，LP 与赔付队列）回答原文导语开出的三个问题：<strong>你在跟谁对赌？对方的钱从哪来？它一时赔不起赢家时会发生什么？</strong>前面几页讲结算规则时反复出现一个没定义的词——LP：你赢的钱是它付的，你输的钱进了它的口袋，这页就把这块底砖补齐。</p>
+    <p>全文共 3 节，每节一句话预告：</p>
+    <ol>
+      <li><strong>The LP（流动性池）</strong>——认识你的对手方：一个从 $0 起步、谁也不能直接充值、唯一进水管是玩家亏损的总钱箱；想沾它的光只有一条路——持有或质押 PAPER 代币。</li>
+      <li><strong>The payout queue（赔付队列）</strong>——钱箱不够赔时怎么办：付不起的盈利先进先出排队，等新亏损回填池子后按序支付；并有一条铁律——你的本金永远不会被排队，只有利润可能等，外加一个例外。</li>
+      <li><strong>What this means for you（对你的实际含义）</strong>——把机制翻译成玩家视角：排队 = 足额但延期的真实债务；以及平台如何用 PAPER 排放曲线激励大家在池子最穷的时候进场。</li>
+    </ol>
+    <p>读法：左栏是英文原文加【译】文，右栏逐节讲透；只读右栏也能拿到该节的全部信息，每张讲解卡的标题可点回左栏对应位置。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-lp">1 · The LP：赌场的钱从零开始，进水管只有一条</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> <strong>LP 从 $0 起步：没有种子资金、没有创始人存款、没有事前募资</strong>——与调研「LP 从 $0 起步（无种子资金）」一致。值得停下来想一秒的是这事为什么成立：普通交易所开业得先自备资金应付提现，而 papertrade 是合成盘（没有订单簿、没有撮合，你直接跟 LP 对赌），玩家的“赢”只有在别人“输”时才有真钱可付。所以赌场不需要本钱就能开业——<strong>它把偿付完全押在“后续不断有人来输”上</strong>。这套从零自举的设计属于 Martingaler Protocol（本页结尾给了学术综述链接）。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>进水管只有一条：用户亏损</strong>。没有人能直接往 LP 充值，做市、当“赌场股东”都不行；想分享 LP 的经济利益，唯一途径是持有或质押 PAPER——而 PAPER 只在亏损平仓和被清算时铸造（调研第六节：LP 收费权分票；本页原文也重申了上线初不可转账、只能质押）。这意味着赌场的家底 = 历史亏损总额 − 历史已付盈利，账本干净得近乎透明，但脆弱得同样透明：<strong>盈利流出一旦跑赢亏损流入，队列就出现</strong>——正是下一节的机制。</p>
-    <p>一个时间维度的推论：LP 从 0 涨起，意味着<strong>上线初期是队列风险最高的窗口</strong>（家底最薄）。四个研究对象全部从上线第一天就在场（10-10 上线即交易），他们是在风险最裸露的时段用高杠杆赚走钱的——他们怎么处理这个风险，第 3 张卡片对照讲。</p>
+    <h2><a href="#o-lp">The LP（流动性池）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>LP 是什么。</strong>原文定义：LP 是协议（protocol，指跑在区块链上的这套程序本身）为结算交易而持有的 USDC 资金，USDC 是锚定美元的稳定币（1 USDC ≈ 1 美元）。白话说，LP（liquidity pool，流动性池）就是平台专门用来赔钱的总钱箱——papertrade 没有订单簿、没有撮合，你每一笔交易的对手方都是它：你赢，钱箱付你；你输，亏损进钱箱。</li>
+      <li><strong>它从 $0 起步，开业不筹一分钱。</strong>原文连说三个“没有”：没有种子资金、没有创始人的存款、没有事前的 LP 募资（raise，向早期出资人筹钱）。对比常识：一家交易所开业前总得自备一笔钱应付兑付；这个平台敢空手开业，是因为它是“合成盘”——玩家的“赢”只有在别人“输”时才有真钱可付，赔钱能力完全建立在“后续会不断有人来输”上，所以开业本身不需要本钱。</li>
+      <li><strong>它唯一的进水管：用户亏损。</strong>原文说 LP 随时间从累计的用户亏损（cumulative user losses）中增长。写成公式：池子家底 = 历史上玩家亏进去的钱 − 已经赔给赢家的钱。没有利息、没有外部投资、没有任何其他来源。</li>
+      <li><strong>谁也不能直接往池子里存钱。</strong>原文特意用斜体强调 <em>directly</em>（直接）：就算你想当“股东”，直接投钱进池子换分红，这个口子在设计上就不存在，堵死了。</li>
+      <li><strong>沾 LP 经济利益的唯一方式：持有或质押 PAPER。</strong>PAPER 是协议的原生代币（native token，平台自己发行的凭证，可以理解成这家“赌场”的股份）。池子的经济利益通过 PAPER 间接分给持有人。关键在它的来源：PAPER 不出售、不预留，只在两个时刻被铸造（mint，凭空发行新币）给交易者——<strong>亏损平仓时</strong>和<strong>被清算时</strong>（liquidation，保证金扛不住亏损、被强制平仓）。白话：只有输家才“挖得到矿”，而且是在亏钱的那一刻自动到账。</li>
+      <li><strong>上线初期的限制：PAPER 不能转账。</strong>刚上线时 PAPER 不能在钱包之间转手（等于不能卖给别人），只支持质押（staking，锁仓持有以换取收益）和赎回（unstaking，把币取回来）。为什么这么设计：防止早期拿币的人立刻倒卖套现、把代币变成纯投机筹码，先让“持币 = 分享池子收益”这条关系跑稳。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-queue">2 · The payout queue：白条怎么打、怎么还、会不会轮到你</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> <strong>白条队列</strong>：LP 付不起盈利平仓时，没付的差额进 FIFO 队列（先进先出——像排队买票，先来的先受理）；未来亏损回流充实 LP，从队首开始还。与调研风险条款 1 逐字对应。补一个调研没展开的视角：还款来源被精确锁定为“未来的亏损”——这个平台没有手续费留存（2% 费用五五分给质押者和 dev，协议自己不留成）、没有点差、没有资金费。所以<strong>白条还清的唯一方式是新输家进场</strong>。排在队里，本质上是在赌后续亏损流入的速度；排队时长不是协议拖延，是市场供给决定的。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>本金永不入队</strong>：平仓时原始保证金瞬间退回余额，只有利润部分可能排队；亏损平仓扣掉亏损、剩余立刻归你——调研条款 1 的括号原话。这个设计是平台能继续运转的关键：没有它，LP 一缺钱，所有玩家会挤兑式抢平仓夺回本金；有了它，排队的只是“锦上添花”的利润，游戏照常进行。</p>
-    <p><span class="tag n">★ 新细节 ①</span> <strong>但本金保护有一条边界：用排队余额（queued balance，已入队还没兑现的白条）当保证金开的仓，不享受这个保护</strong>——它的“本金”本身就是一张白条，平仓时整张幸存的白条可以再次入队。调研只在清算语境提过这类仓（不收清算费），没写再入队规则。实操含义：拿白条当保证金再赌一手，等于把债权重新暴露进队列；如果你处在排队状态又在考虑用排队余额开仓，要想清楚这层。</p>
-    <p>补齐本页没展开的一块拼图（调研 4.3/4.4 覆盖，与队列配套）：<strong>队列活跃时，亏损方的剩余保证金也不立刻退，进 <code>sideBucket</code>（侧桶）按队列顺序赔付，清算费同时豁免</strong>。方向值得记住：赌场缺钱时，不光赢家的利润要等，输家“落袋为安”的那部分也要等——所有人一起排队。左栏那张官方示意图画的正是两种状态：左栏 LP HEALTHY，win → LP → paid immediately；右栏 LP LOW，win → Queue(FIFO) → later，future loss → refills LP → 从队首付款。</p>
+    <h2><a href="#o-queue">The payout queue（赔付队列）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>队列什么时候出现。</strong>有时池子里的 USDC 不够立刻全额支付一笔盈利平仓。举例：某位赢家平仓时应得 $5,000，池子里只剩 $3,000——协议既不赖账也不打折，而是把付不起的 $2,000 差额放进一个 FIFO 队列（First In First Out，先进先出——像银行取号，先来的先受理）。</li>
+      <li><strong>队列怎么运转。</strong>合约（contract，部署在区块链上、按写死的规则自动执行的程序，谁也没法临时干预）维护着一张“未付盈利”的流水清单；每当新的玩家亏损流入、池子回血，就从队首开始付款。注意还款来源的巧妙之处：不是平台自掏腰包，恰恰是<strong>新输家的钱</strong>——排在队里，等的就是下一批亏损进场。</li>
+      <li><strong>铁律：你的 USDC 保证金永远不会被排队。</strong>原文加粗强调，拆成三种情况：① 平掉一个用<strong>可用余额</strong>（账户里当下就能动用的钱）开的仓时，合约<strong>立刻</strong>把原始保证金（collateral，开仓时押进去的本钱）退回你的余额——例：$1,000 本金开仓，平仓时连本带利该拿 $1,500，哪怕池子缺钱，$1,000 本金也秒回，可能进队列的只有 $500 利润那一部分。② <strong>亏损平仓</strong>时，亏损从保证金里扣，剩下的立刻归你——例：$1,000 保证金亏了 $300，那 $700 马上就是你的。③ 所以哪怕队列排得很长、要等很久，你的本金（principal，自己投进去的本钱）始终在自己手里。</li>
+      <li><strong>为什么这么设计。</strong>反着想：如果本金也会被冻结排队，池子一缺钱，所有玩家都会恐慌性抢着平仓夺回本金——跟银行挤兑一个道理，池子瞬间被抽干，系统直接崩盘。保住“本金即时可取”，让排队的只是锦上添花的利润，玩家就没有挤兑的动机，游戏照常运转。</li>
+      <li><strong>唯一的例外：用排队余额开的仓。</strong>排队余额（queued balance）是你之前赢过、但当时池子没钱赔、还在队列里排着的钱。你可以拿这笔“白条”去开新仓，但这种仓不享受铁律保护：它的保证金本身就是一张队列债权（白条），平仓时，只要这仓还活着，剩下那<strong>整张白条会再次入队</strong>——等于白条套白条，可能排两次队。实操含义：排队期间想拿白条再赌一手，要想清楚这层风险。</li>
+      <li><strong>官方示意图怎么读。</strong>本节末尾那张图并排画了两种状态。左半边「LP HEALTHY（池子健康）」：你的盈利 → 池子（有资金）→ 立即支付，一步完成。右半边「LP LOW (or underwater)（池子见底甚至资不抵债）」：你的盈利 → FIFO 队列 → 稍后支付；同时未来的亏损 → 回填池子 → 从队首付款。图底一句话总结：盈利先入队，池子一回血就照单支付。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-means">3 · What this means for you：白条的成色，与四个账户给出的对冲答案</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节 ②</span> 本页最值钱的一句话：<strong>「排队应得是真实链上债务：不是退款（不回滚你的交易），不是打折（不足额偿付），只是延期」</strong>。它把排队风险严格锁死在<strong>流动性风险</strong>（晚到）上，不外溢为信用风险（赖账）或价格风险（折价）——因为这是写进合约、链上可查、有 FIFO 顺位的债务，不是运营方的口头承诺。调研写了“延迟支付”，但没有这么点破。</p>
-    <p>结合调研可补全白条的<strong>金额口径</strong>：入队的不是你的全部利润——wins-losses 页的三层收费（0.2bps 死区 → 不对称影响折减 → 2% 赢家费）先扣完，入队的是净额；调研第五节写明「盈利者的排队债权已扣除该费用」——2% 费在平仓瞬间就从你应得中拿走了，只是发给质押者/dev 的派发动作暂停，等队列还清才恢复。换句话说：你的白条要打折，早在费率层折过了；白条本身足额。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>官方的对策：排放曲线补贴</strong>——LP 低或资不抵债时恰恰 PAPER 铸得最快（learn-paper-emissions 页已详读：LP 低于 $2M 时 100 PAPER/$1 顶格），用“亏得越快补贴越厚”吸引人来输血。本页再补上闭环的另一半：队列存在时，新亏损优先用于还白条。整套循环是：缺钱 → 补贴加厚 → 吸引亏损流入 → 先还白条 → 队列缩短。注意它成立的前提是“总有新的亏损进场”——平台的偿付能力被结构性绑定在持续的散户亏损上。</p>
-    <p>对照四个账户的提款结论：<strong>利润外移（大赚即提款）就是对排队风险的天然对冲</strong>。四人共 11 次大额资金操作全部是「大赚 → 立即大额提款」（NBS 赚 $30 万当夜提 $33 万、acc7 提光 $33.8 万、acc9 首日赚 $3.1 万当天提光），合计提走 $150.5 万；规则化表述是「权益创新高后提取利润 ≥50%，账户内保留资金不超过累计投入本金」。它咬合队列风险的方式有两层：①<strong>提走的钱物理脱离这套体系</strong>——白条再长、LP 再空，也碰不到你钱包里的 USDC；留在协议里的资金才承担任何形式的对手方风险。②<strong>利润不回流复利</strong>，账户内资金始终贴近本金规模，单次平仓“可能入队的利润”永远只有小额一笔——若把 $150.5 万留在场内滚，以 1000x 的盈利速度，单笔平仓利润很快会超过 LP 全部家底，排队会从偶发变成常态。也要诚实标注边界：外移防不了“平仓那一刻 LP 恰好不够”——那一刻的利润部分照样入队（真债务、会付、但晚）；它对冲的是「利润在系统内累积、敞口随复利放大」的结构性风险，不是单次事件。好在这页给了另一层保底：就算入队，白条足额不打折。</p>
+    <h2><a href="#o-means">What this means for you（对你的实际含义）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>盈利平仓只有两种结局。</strong>池子付得起 → 立即到账；付不起 → 差额由队列吸收，等偿付能力（solvency，付清全部欠款的能力）恢复后再付给你。没有第三种暗箱处理。</li>
+      <li><strong>白条的成色：真实的链上债务。</strong>原文用三个词给排队赔付定性，值得逐字读：它不是退款（refund，你的交易不会被撤销重来），不是折减（haircut，按比例剪掉一部分、少付你——不会发生），只是延期（delay，你会足额拿到，只是晚一点）。这句话把排队风险严格锁死在“时间”一个维度上：不赖账、不打折，唯一代价是等待——而且它是写进合约、链上公开可查、按先来后到顺位偿还的债务，不是运营方的口头承诺。</li>
+      <li><strong>池子最穷时，平台反而最起劲地请你来玩。</strong>LP 很低甚至资不抵债（underwater，欠的比有的多）时继续交易，是受 PAPER 排放曲线（emissions curve，代币按预定节奏逐步发行的曲线）激励的：恰恰在这种时候 PAPER 铸造得最快。直觉：池子越穷，越需要吸引人进场——进来的亏损能充实池子，所以用更快的铸币补贴玩家。本页还补上闭环的另一半：只要队列还没还清，新的亏损就优先用于偿还白条。整套循环：池子缺钱 → 补贴加厚 → 吸引亏损流入 → 先还白条 → 队列缩短。</li>
+      <li><strong>本页结尾的两个延伸指针。</strong>想看这套机制的学术背景，点「Martingaler LP overview」；想看它在链上的具体实现——队列在合约里怎么记账、三只桶各装什么——点「Solvency model: three-bucket queue（偿付能力模型：三桶队列）」，那是把本页一段话展开成完整账本模型的专页。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2>4 · 读完这页：资金流动三部曲收官</h2>
-    <p>「钱怎么动」的主线到此闭环：<strong>Wins and losses</strong>（正常结算，三层收费）→ <strong>Liquidations</strong>（硬没收，2% 清算费与队列期豁免）→ <strong>The LP and the payout queue</strong>（钱从哪来、不够怎么打白条）。前三页里一闪而过的词汇——LP、payout queue、sideBucket、queued balance——现在全部有了完整定义；费率调研里最抽象的第八节风险条款 1，也有了整页原文和官方示意图支撑。</p>
-    <p>这页结尾自己给出两个延伸指针：学术背景 <strong>Martingaler LP overview</strong>；链上实现 <strong>Solvency model: three-bucket queue</strong>（How it actually works 板块，13.6K，全系列最长之一）。“三桶”具体指哪三只桶、queued balance 在链上怎么记账、白条与 sideBucket 的还款顺位有没有细节——读到那页再对号入座，它就是把本页一段话展开成完整账本模型的地方。建议下一轮读它，把白条机制从“规则描述”落到“链上实现”。分支提示：本页两次链接的 PAPER 排放曲线已在 <strong>learn-paper-emissions</strong> 读过（LP 穷时补贴顶格），无需回头；learn 板块剩余的 staking-dividends（质押双源收益）、deposits-withdrawals、session-keys 都是短页，可快读扫尾。</p>
+    <h2>读完本页你该明白</h2>
+    <ul>
+      <li>LP（流动性池）是你每笔交易的对手方：从 $0 起步、拒绝一切直接充值、唯一进水管是用户亏损；家底 = 历史亏损总额 − 已付盈利。</li>
+      <li>分享池子利益的唯一途径是持有或质押 PAPER，而 PAPER 只在亏损平仓和被清算时铸造——只有输家挖得到矿；上线初期它还不能在钱包间转账。</li>
+      <li>池子赔不起时，盈利的未付部分进 FIFO 赔付队列，未来亏损回填池子后从队首照单支付——白条的还款来源就是新输家的钱。</li>
+      <li>你的 USDC 保证金永远不会被排队：本金秒退、亏损即时结算，能等的只有利润；唯一例外是用排队余额开的仓——白条当保证金，平仓后整张尚存白条可再次入队。</li>
+      <li>排队赔付是真实的链上债务：不退款、不折减、只延期，风险被锁死在时间维度上。下一页预告：「Solvency model: three-bucket queue（偿付能力模型：三桶队列）」把本页的白条机制展开成链上账本模型。</li>
+    </ul>
   </div>
 
 </div>

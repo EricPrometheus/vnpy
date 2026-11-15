@@ -114,11 +114,7 @@
 <header class="top">
   <h1>对照阅读 ·「$PAPER Overview」（PAPER 代币总览）</h1>
   <div class="sub">papertrade 官方文档 · $PAPER 板块第 1 页（共 2 页） · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/PAPER/paper-overview.md</div>
-  <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
-  </div>
+  <div class="legend">右栏讲解与左栏小节一一对应，讲解卡标题可点击跳到左栏对应原文位置</div>
 </header>
 
 <div class="wrap">
@@ -137,20 +133,20 @@
     <p>【译】$PAPER 是一种 ERC-20 风格的代币，身兼两个角色。上线之初，它不能在钱包之间转账；但铸造、质押、解押、领取这四件事全部正常工作。</p>
     <ul>
       <li><strong>Revenue share.</strong> Staked $PAPER earns a pro-rata share of half the protocol's trading fees, plus LP surplus above the staker reward cap, paid in USDC.
-        <p>【译】收入分成。质押中的 $PAPER 按持有比例，分走协议交易费的一半，外加 LP 池超过质押者奖励上限的溢出部分——全部以 USDC 支付。</p>
+        <p>【译】收入分成。质押中的 $PAPER 按持有比例，分走协议交易费的一半，外加 LP 超过质押者奖励上限的盈余部分——全部以 USDC 支付。</p>
       </li>
       <li><strong>Loss-backed supply.</strong> $PAPER is minted to a trader when they realise an eligible loss (closing at a loss or being liquidated) as a consolation claim on future protocol value.
-        <p>【译】亏损背书的供应量。当你实现一笔“合格亏损”（亏损平仓，或被清算）时，$PAPER 铸给你——官方的定性是：一张对未来协议价值的安慰性索取权。</p>
+        <p>【译】由亏损背书的供应量。当你实现一笔“合格亏损”（亏损平仓，或被清算）时，$PAPER 铸给你——官方的定性是：一张对未来协议价值的安慰性索取权。</p>
       </li>
     </ul>
 
     <h2 id="o-fair-launch">Fair launch</h2>
     <p>$PAPER is a fair launch in the strictest sense. Supply starts at <strong>zero</strong>. No pre-mint, no team allocation, no VC allocation, no airdrop, no vesting schedule. Every token that will ever exist must be minted through the on-chain emissions curve, and the only people who can trigger a mint are traders who close at a loss or get liquidated. The supply is purely community-owned by definition: anyone who wants exposure has to participate.</p>
-    <p>【译】$PAPER 是最严格意义上的公平发射。供应从零起步：没有预挖、没有团队份额、没有 VC 份额、没有空投、没有解锁时间表。未来存在的每一枚代币，都必须经过链上排放曲线铸出，而唯一能触发铸造的人，是亏损平仓或被清算的交易者。所以“供应完全归社区”不是承诺，是定义使然：谁想要敞口，谁就必须亲自下场。</p>
+    <p>【译】$PAPER 是最严格意义上的公平启动（即：零预挖、零团队预留、零投资方份额、零空投，所有人起点相同的发行方式）。供应从零起步：没有预挖、没有团队份额、没有 VC 份额、没有空投、没有归属期（锁仓分批解锁）安排。未来存在的每一枚代币，都必须经过链上代币产出曲线铸出，而唯一能触发铸造的人，是亏损平仓或被清算的交易者。所以“供应完全归社区”不是承诺，是定义使然：谁想要敞口，谁就必须亲自下场。</p>
 
     <h2 id="o-supply">How supply grows</h2>
     <p>Supply expands purely from trading activity. The <a href="https://docs.papertrade.xyz/#/how/mint-curve">mint curve</a> is front-loaded: while tracked LP is below the <strong>$2M flat threshold</strong> (including underwater), every $1 of eligible loss mint basis mints <strong>100 PAPER</strong>. Above that threshold, the rate decays asymptotically as cumulative LP gain grows.</p>
-    <p>【译】供应只从交易活动中生长。铸造曲线是前置加载的：当跟踪 LP（含资不抵债状态）低于 200 万美元的平坦阈值时，每 1 美元合格亏损铸造 100 枚 PAPER。越过阈值后，铸造率随累计 LP 增益的增长渐近衰减。</p>
+    <p>【译】供应量的增长完全来自交易活动。铸造曲线是前重后轻的：当账面 LP 资金池（tracked LP，即协议实时盯着的 LP 净值，资不抵债时也按账面计）低于 200 万美元的平坦阈值时，每 1 美元合格亏损铸造 100 枚 PAPER。越过阈值后，铸造率随着累计 LP 盈利的增长而渐近式衰减。</p>
 
     <h2 id="o-stakers">What stakers earn</h2>
     <p>Two revenue streams route to staked PAPER.</p>
@@ -160,7 +156,7 @@
         <p>【译】费用分成。每笔 2% 费用的一半归质押者：盈利平仓时，从盈利者的收益里收那笔赢家费；亏损平仓时，以及清算“从可用余额开的仓位”时，从 LP 的收益里切出那笔 LP 侧费。另一半归开发费收款地址。费用只在赔付队列为空、且 LP 覆盖得住时才实际派发。</p>
       </li>
       <li><strong>LP excess sweep.</strong> Once tracked LP climbs above the <strong>$5M staker reward cap</strong>, every dollar of further LP gain past that point is fully distributable to stakers via the public <code>pushStakerFees()</code> call.
-        <p>【译】LP 溢出扫出。一旦跟踪 LP 爬过 500 万美元的质押者奖励上限，此后 LP 每多赚的 1 美元，都全额可供质押者分配——通过公开的 <code>pushStakerFees()</code> 调用。</p>
+        <p>【译】LP 溢出归集。一旦账面 LP 资金池涨过 500 万美元的质押者奖励上限，此后 LP 每多赚的 1 美元，都全额可供质押者分配，通过公开的 <code>pushStakerFees()</code> 调用完成。</p>
       </li>
     </ul>
     <p>Both streams pay out as USDC, claimable through the staking flow with a wallet signature.</p>
@@ -175,77 +171,97 @@
 
 <!-- ============ 右栏：讲解 ============ -->
 <div class="col right">
-  <div class="colhead">🧭 讲解（对照你的费率调研与回测）</div>
+  <div class="colhead">🧭 讲解（逐节白话带读）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>这是 $PAPER 板块的开篇页，也是整份文档里你调研密度最高的一页——你的费率调研第五节（费用去向）、第六节（PAPER 经济模型）几乎逐条预写了这页的内容。通读下来，<strong>10 处与调研一致，只有 5 处真增量</strong>，而且全在表述层和合约交互层，不动摇你已建立的模型。</p>
-    <table>
-      <tr><th>小节</th><th>与调研的关系</th></tr>
-      <tr><td>What $PAPER is</td><td><span class="tag k">✓</span> 两角色、四功能 = 调研第六节浓缩；<span class="tag n">★</span> ERC-20-style 措辞、官方“安慰券”定性</td></tr>
-      <tr><td>Fair launch</td><td><span class="tag k">✓</span> 五零清单 = 调研 91 行原话；本节重点是讲透“为什么”</td></tr>
-      <tr><td>How supply grows</td><td><span class="tag k">✓</span> $2M 门槛 + 100 PAPER/$1 + 渐近衰减；<span class="tag n">★</span> 衰减驱动变量与门槛变量是两个量</td></tr>
-      <tr><td>What stakers earn</td><td><span class="tag k">✓</span> 双源、谁出钱、派发闸门 = 调研 84–87 行；<span class="tag n">★</span> 溢出靠公开 <code>pushStakerFees()</code> 主动推</td></tr>
-      <tr><td>Contracts</td><td><span class="tag n">★</span> 三个合约名首次出现</td></tr>
-    </table>
-    <p>一句话定位：这页是 PAPER 的“电梯演讲”，把铸造（第六节）和质押（第五节）各压成一段——细节都散在你已经读过的 how/ 板块里。它的新价值在于官方亲口给出的两个定性：<em>consolation claim</em>（安慰券）和 <em>fair launch in the strictest sense</em>（最严格意义的公平发射）。</p>
+    <h2>本页导读</h2>
+    <p>$PAPER 是这个平台自己发行的代币。这一页是 $PAPER 板块的开篇总览，回答四个问题：<strong>它是什么</strong>、<strong>它从哪来</strong>（凭什么铸出、铸多快）、<strong>押着它能赚什么</strong>、<strong>代码放在哪</strong>。</p>
+    <p>原文分 5 个小节，右栏对应 5 张讲解卡，每张讲一节：</p>
+    <ul>
+      <li><strong>What $PAPER is</strong>——这个代币的两个角色：质押分钱、亏损铸造；以及上线初期“不能转账”这条限制。</li>
+      <li><strong>Fair launch</strong>——发行方式的“五个零”：不预挖、不留给团队、不卖给投资方、不空投、不搞锁仓解锁。</li>
+      <li><strong>How supply grows</strong>——铸造速率的规则：LP 池低于 200 万美元时每 1 美元亏损铸 100 枚，之后逐渐衰减。</li>
+      <li><strong>What stakers earn</strong>——质押者的两条收入管道：费用分成、LP 溢出归集，都以 USDC 结算。</li>
+      <li><strong>Contracts</strong>——三个合约的名字，以及去哪查它们的链上地址。</li>
+    </ul>
+    <p>左栏是官方英文原文加中文翻译，右栏把这五节逐节讲透；讲解卡标题可以点击，跳到左栏对应位置。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-what">What $PAPER is —— 两个角色，一项被锁死的功能</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span>两角色定位就是你调研第六节的原样：收入分成（交易费一半 + $5M 溢出，USDC 结算）+ 亏损铸造（平仓亏或被清算，按合格亏损额铸）。官方导语一句话把两边都说完了。</p>
-    <p><span class="tag n">★ 新细节</span>“<strong>ERC-20-style</strong> token”这个措辞值得停一下。ERC-20 是以太坊上“同质化代币”的标准接口——转账、查余额、授权第三方代扣这一套函数签名。用“-style（风格）”而不是直接说 ERC-20，大概率因为 PAPER 部署在 HyperEVM + HyperCore 双层架构上（你调研确认过的平台机制），标准语义不完全适用——也可能暗示转账限制不是“暂停开关”而是合约层就没实现开放转账。留到 contract-addresses 页对着合约验证，不下结论。</p>
-    <p><span class="tag k">✓ 已知</span>上线初“不可转账”但 <strong>mint / stake / unstake / claim 四项全开</strong>——你调研 95 行写了“只能质押/取消质押”，87 行写了分红随时 claim，快照把四项凑成完整清单。翻译一下：早期 PAPER 是<strong>纯锁定凭证</strong>，能挣、能押、能领息，唯独不能卖、不能送、不能场外交易。</p>
-    <p><span class="tag n">★ 新细节</span>官方亲口给 PAPER 定性：“<strong>a consolation claim on future protocol value</strong>”——对协议未来价值的安慰性索取权。两半都重要：<em>consolation</em>（安慰）承认你拿到它只是因为亏了钱，它不是奖励、不是折扣券；<em>claim on future protocol value</em>（未来协议价值的索取权）说明它的价值锚不在自身，而在协议未来的费用流。串起你已知的 LP 自举机制：LP 从 $0 起步，早期每笔亏损都在真实充实 LP——LP 越穷，铸造越慷慨（见下节 $2M 平坦区），等于早期亏损者用真金白银换了一张“协议长大后费用池的看涨凭证”。<strong>官方自己承认这是亏损保险，不是福利。</strong></p>
+    <h2><a href="#o-what">What $PAPER is</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节的总纲：</strong>$PAPER 身兼两个角色。第一个角色是“收息凭证”——质押它，就能按份额分走协议的钱；第二个角色是“亏损纪念券”——你亏钱离场时，系统铸一批给你。官方导语一句话把两个角色都点明了。</li>
+      <li><strong>“ERC-20 风格的代币”是什么意思：</strong>ERC-20 是以太坊上“同质化代币”的标准格式（同质化 = 每一枚都等价、可互换，就像两张百元钞票没有区别）。$PAPER 兼容这套格式，所以通用钱包、区块浏览器这类工具都能识别它。原文措辞是“-style（风格）”而不是“就是 ERC-20”，说明它套用了格式但不完全等同标准实现——结合下一句“上线初不能转账”，可以理解为：格式兼容，但功能受限。</li>
+      <li><strong>上线初期：能做四件事，唯独不能转账。</strong>铸造（mint，新币产生）、质押（stake，把币押进合约换取分红资格）、解押（unstake，把押着的币取回）、领取（claim，把应得的收益提走）四项全部正常工作；但币不能在钱包之间转来转去。打个比方：早期 PAPER 像一张实名定期存单——能继续攒、能押着收息、能取利息，就是不能卖、不能送人。这条限制和下一节“唯一铸造入口是亏损”配合，保证早期每个持币者的币都是自己亏出来的。</li>
+      <li><strong>角色一：收入分成（Revenue share）。</strong>质押中的 $PAPER 按<strong>持有比例</strong>（pro-rata：你押 1 万枚、全网共押 10 万枚，奖池的十分之一归你）分两笔钱：一是协议<strong>交易费的一半</strong>（具体收什么费、怎么收，第四节展开）；二是 <strong>LP 超过“质押者奖励上限”的盈余</strong>（LP 即流动性池——这个平台上用户对赌的对手方资金池；这个上限是 500 万美元，见第四节数字）。两笔都以 <strong>USDC</strong> 支付——USDC 是锚定美元的稳定币，1 枚约等于 1 美元，等于直接发美元。</li>
+      <li><strong>角色二：由亏损背书的供应量（Loss-backed supply）。</strong>当交易者实现一笔<strong>合格亏损</strong>——原文定义为两种情况：亏损平仓，或者被清算（liquidation，保证金耗尽、仓位被强制全部平掉）——系统就铸造 $PAPER 给他。官方给自己的定性很诚实：<em>“对未来协议价值的安慰性索取权”</em>（consolation claim）。拆成两半看：安慰（consolation）承认这币是发给亏钱者的抚慰，不是奖励；索取权（claim）说明它的价值不来自币本身，而来自协议未来能收到的费用流。</li>
+      <li><strong>为什么这么设计：</strong>双角色把“亏损者”变成“协议未来的分享者”。你亏掉的钱充实了 LP（平台早期就是靠亏损喂大的），平台回赠你一张未来分钱的凭证——亏损越早、越多，拿到的凭证越多。它把“赌输离场”改写成“入股等待”。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-fair-launch">Fair launch —— 五个“零”，各堵死一条庄家路</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span>五零清单与你调研 91 行逐字对应：零供应起步、无预挖、无团队/VC 份额、无空投、无 vesting。这页的增量不在事实而在<strong>把五个零当成五条独立防线来读</strong>——每个零堵的不是同一个漏洞：</p>
-    <table>
-      <tr><th>零</th><th>堵死哪条路</th><th>没有它会怎样</th></tr>
-      <tr><td>no pre-mint（零预挖）</td><td>部署者自留</td><td>部署合约的人在创始区块给自己铸一笔，上线即坐庄</td></tr>
-      <tr><td>no team allocation（零团队份额）</td><td>项目方砸盘</td><td>“团队锁仓到期抛售”这个币圈经典尾部风险，直接不存在</td></tr>
-      <tr><td>no VC allocation（零 VC）</td><td>低价筹码收割</td><td>机构以几分之一价格进场，解锁后在二级市场对散户出货</td></tr>
-      <tr><td>no airdrop（零空投）</td><td>女巫撸毛</td><td>批量小号刷交互领币，上线即砸——想拿 PAPER 没有第二条路，必须真亏出来</td></tr>
-      <tr><td>no vesting（零解锁时间表）</td><td>未来抛压预期</td><td>别的项目讲公平是“我们的解锁曲线很公平”，这里压根没有“解锁”这个概念——因为没有任何人持有待解锁的筹码</td></tr>
-    </table>
-    <p><span class="tag k">✓ 已知</span>结尾那句推论值得记：“supply is purely community-owned <strong>by definition</strong>”——供应归社区不是治理承诺（可被投票推翻的那种），是数学必然：铸造入口只有一个（亏损），入口之外无出口（上线初锁转账），所以早期每一枚 PAPER 都对应一笔链上可查的真实亏损。想持有它，要么自己亏，要么等转账开放后从亏损者手里买。</p>
-    <p>顺带想一层“项目方图什么”：dev 的收入是每笔 2% 费用的另一半（调研 84 行，owner 可设置的 dev fee recipient），现金流来自交易量而非卖币——fair launch 对项目方是零成本还白送“绝对公平”的叙事。当然也要记住你调研 112 行那条风险：参数可改、合约可升级，当前口径都非硬承诺，“零”字清单同样写在可升级合约上。</p>
+    <h2><a href="#o-fair-launch">Fair launch</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节在说什么：</strong>$PAPER 的发行方式是“最严格意义上的公平启动”（fair launch：零预挖、零团队预留、零投资方份额、零空投，所有人起点相同的发行方式）。核心事实只有一个：<strong>创世时的总供应量是零</strong>——上线那一刻，一枚都不预先存在。</li>
+      <li><strong>五个“零”，逐个说：</strong>
+        <ul>
+          <li><strong>no pre-mint 零预挖</strong>——部署合约的人没有在上线前给自己悄悄铸一笔；</li>
+          <li><strong>no team allocation 零团队份额</strong>——项目方成员没有免费配额；</li>
+          <li><strong>no VC allocation 零投资方份额</strong>——没有风险投资机构（VC）以折扣价提前拿筹码；</li>
+          <li><strong>no airdrop 零空投</strong>——没有免费发放（airdrop：向用户免费送币的营销活动，常被批量注册的小号薅走）；</li>
+          <li><strong>no vesting 零归属期</strong>——不存在锁仓分批解锁（vesting：让早期持有者的币分几年慢慢解禁）的安排——因为压根没有任何人手里有待解锁的币。</li>
+        </ul>
+      </li>
+      <li><strong>那么币从哪来：</strong>未来存在的每一枚 $PAPER，都必须经过<strong>链上排放曲线</strong>（emissions curve：写在合约里的自动发币公式）铸出；而唯一能触发铸造的事件，是交易者<strong>亏损平仓或被清算</strong>。换句话说：新币只有一个水龙头，水龙头只对亏钱的人开。</li>
+      <li><strong>结尾的推论是本节的点睛：</strong>“供应完全归社区”不是一句治理承诺（承诺可以被投票推翻），而是<strong>定义使然</strong>（by definition）：铸造入口只有一个，入口之外无出口（上线初锁转账），所以早期每一枚币都对应一笔链上可查的真实亏损。想要“敞口”（exposure：持有并暴露于价格涨跌的头寸）只有两条路——要么亲自下场亏，要么等转账开放后从亏损者手里买。</li>
+      <li><strong>为什么这么设计：</strong>加密项目最常见的套路是“内部人低价拿币、上线后卖给散户”。五个零把这整条路堵死：没有低价筹码，就没有解锁砸盘，没有空投小号。谁想持有 $PAPER，谁就得真金白银地亏出来——持币者群体自动等于“为平台做过贡献的人”。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-supply">How supply grows —— 铸造数学的预告片</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span>核心参数全部对上你调研 92–94 行：tracked LP 低于 <strong>$2M 平坦阈值</strong>（<strong>含水下</strong>，即 LP 资不抵债、欠着赔付白条的状态也算“低于 $2M”）时，每 1 美元合格亏损铸 <strong>100 PAPER</strong>；越过 $2M 后渐近衰减，你调研里还多记了一个快照没给的参数 <code>tailDecayScaleUsd = $120M</code>。完整曲线公式在 how/mint-curve 页（同系列对照阅读会展开数学，reading 目录里已备好生成脚本）。</p>
-    <p>平坦区为什么定 100:1 这么高？看 LP 自举的时间线就懂：LP 从 $0 起步，冷启动期的每 1 美元亏损不是“亏给了交易所”，而是直接变成了 LP 本体（ Martingaler 协议的机制）。LP 最穷、最需要钱的阶段，铸造率给到最满——补偿力度与“亏损对 LP 的边际贡献”同向。等 LP 厚了，每 1 美元亏损对 LP 只是九牛一毛，铸造率随之衰减。100 PAPER 本身价值多少，早期无人能定价——它的价值兑现在未来费用流的分享权上，这是上一节“future protocol value”的数学面。</p>
-    <p><span class="tag n">★ 新细节</span>原文埋了一个你调研没记的精微区分：<strong>门槛变量和衰减变量是两个不同的量</strong>。门槛看 “tracked LP”（当前净值，会因赔付、白条减少甚至转负），衰减却看 “<strong>cumulative LP gain</strong>”（累计增益——历史净赚的总和，只增不减）。这个区分的实际含义：LP 可以亏回水下（门槛重新落入平坦区），但累计增益不会缩水，所以<strong>铸造率不会因 LP 回撤而回弹</strong>。“亏损越狠铸得越多”只在门槛维度成立，不在衰减维度成立。等 mint-curve 页给出精确公式时，回来验证“门槛 = tracked LP、衰减 = cumulative gain”这个读法。</p>
+    <h2><a href="#o-supply">How supply grows</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节在说什么：</strong>供应量的增长规则。一句话：新币<strong>只从交易活动里来</strong>——没有合格亏损，就没有任何新币产生；具体铸多少，由<strong>铸造曲线</strong>（mint curve）决定，完整公式在专门的 <a href="how-mint-curve.html">how/mint-curve 页</a>，这一节给轮廓。</li>
+      <li><strong>曲线的形状是“前重后轻”（front-loaded）：</strong>越早期铸造越慷慨，越后期越吝啬。分两个阶段说。</li>
+      <li><strong>阶段一（LP 池低于 200 万美元）：固定汇率 100:1。</strong>当<strong>账面 LP 资金池</strong>（tracked LP：协议实时盯着的 LP 净值）低于 <strong>$2M 平坦阈值</strong>——叫“平坦”，是因为这个区间内铸造率是平的、固定不变——每 1 美元合格亏损（作为铸造基数）铸出 <strong>100 枚 PAPER</strong>。原文特别注明“<strong>包括水下</strong>”（underwater：LP 资不抵债的状态，此时欠用户的应付款会记成白条，即 LP 赔不起时打下的欠条）：哪怕池子是负的或被欠条掏空，只要账面低于 200 万，就按 100:1 铸。举例：LP 池在 150 万美元时，你亏损平仓亏掉 $300，就铸出 300 × 100 = 30,000 枚 PAPER。</li>
+      <li><strong>阶段二（越过 200 万）：渐近衰减。</strong>LP 池越过 $2M 后，铸造率随着<strong>累计 LP 增益</strong>（cumulative LP gain：LP 历史净赚金额的总和）的增长而<strong>渐近式衰减</strong>（asymptotically：越降越慢、无限趋近于零但不归零）——LP 越富，同样的 1 美元亏损换到的币越少，但永远不会降到零。</li>
+      <li><strong>一个容易漏看的细节：</strong>原文把<strong>门槛</strong>和<strong>衰减</strong>挂在两个不同的量上——门槛看 tracked LP（当前净值，会涨也会跌），衰减看 cumulative gain（累计值，只增不减）。这意味着：即使 LP 后来亏回 200 万以下（门槛重新落回平坦区），累计增益不会缩水，<strong>铸造率不会因此回弹到 100:1</strong>。“亏得越狠铸得越多”只在门槛维度成立，不在衰减维度成立。</li>
+      <li><strong>为什么这么设计：</strong>LP 是从 0 美元白手起家的，冷启动期每一笔亏损都是直接喂给 LP 的真金白银——早期亏损对平台的边际贡献最大，补偿力度（100:1）也最大；等 LP 厚了，1 美元亏损只是九牛一毛，补偿随之递减。补偿力度与贡献同向，这就是“前重后轻”的合理性。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-stakers">What stakers earn —— 两条管道、三道闸门</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span>双源收益逐条对上调研 84–86 行：每笔 2% 费用五五分（50% 质押者 + 50% dev fee recipient）；tracked LP 过 <strong>$5M staker reward cap</strong> 后的增量全部可分给质押者。你甚至比快照多一处细节：调研 76 行记了“用<strong>排队余额</strong>开的仓位被清算不收清算费”，快照只写了正向限定（available balance 开的仓才收）。</p>
-    <p><span class="tag k">✓ 已知</span>“谁出钱”的三条管道调研同样全覆盖：赢家费从盈利者折减后的收益里收（只作用于盈利平仓）；亏损平仓时从 LP 收益里切 LP 侧费；清算费从没收的保证金里收。输家从头到尾不付任何附加费——他只赔 PnL，还倒拿 PAPER。费用流向图：</p>
-    <div class="flow">盈利平仓 → 赢家收益 −2% ──┐
-亏损平仓 → LP 收益   −2% ──┼─→ 50% stakers + 50% dev
-清算(可用余额仓) → 保证金 −2% ──┘
-清算(排队余额仓) → 豁免，不收费</div>
-    <p><span class="tag k">✓ 已知</span>派发的三道闸门（调研 70/85 行）：赔付队列为空、LP 自由现金覆盖得住，费用才实际落账；队列活跃时豁免，盈利者的排队债权在平仓瞬间就已扣掉这份费——只是分配延后，<strong>费用永远从你的应得里拿走，不因排队而免单</strong>。</p>
-    <p><span class="tag n">★ 新细节</span>溢出的分发机制：不是自动到账，而是靠公开函数 <code>pushStakerFees()</code> 主动“推”，<strong>任何链上账户都能调用</strong>（调用者自付 gas）。这是典型的拉取式结算：协议不设定时器，把“何时结算”交给市场——LP 溢出累积得够多时，自然有套利者或机器人为了不放过这笔链上可见的钱来代跑。对你的含义：<strong>溢出收益存在时滞</strong>，从“LP 过了 $5M”到“钱实际进了分红账本”之间隔着有人愿意付 gas 调用的时间，实际年化要看链上机器人的勤快程度。</p>
-    <p><span class="tag k">✓ 已知</span>结算货币 USDC、质押流程内签名领取，对应调研 87 行“无锁定、无冷却、无 vesting、claim 无手续费”。把整页串起来看：质押者的收益画像不是固定票息，而是“LP 健康度的看涨头寸”——LP 赔付力强，费用流连续；LP 打白条，stakers 一起断粮；LP 长过 $5M，增量全归你。机制在激励所有 PAPER 持有者关心同一件事：LP 做大。</p>
+    <h2><a href="#o-stakers">What stakers earn</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节在说什么：</strong>质押者的钱从哪来。答案是<strong>两条收入管道</strong>，最后都汇成 USDC 打给你。</li>
+      <li><strong>先补一个背景——“每笔 2% 费用”是什么：</strong>这个协议只在“有收益”的场景收费，分两种：①<strong>赢家费</strong>（win fee）：你盈利平仓时，从你赚到的收益里收 2%；②<strong>LP 侧费</strong>：你亏损平仓时，你的亏损进了 LP 的口袋，等于 LP 赚了钱，平台就从 LP 这笔收益里切 2%。被清算的仓位同理——但注意原文的限定：只有<strong>从可用余额开的仓位</strong>（available balance：账户里当下可动用的资金）被清算时才收这笔。这一节讲的就是：这些费用里的一半归谁——归质押者。</li>
+      <li><strong>管道一：费用分成（Fee share）。</strong>每笔 2% 费用<strong>五五开</strong>：一半进质押者奖池，另一半给 <strong>dev fee recipient</strong>（开发费收款地址——项目方的收入入口，等于团队靠协议赚手续费、而不是靠卖币赚钱）。承接上一条：赢家费从盈利者的盈利里出，LP 侧费从 LP 的收益里出——<strong>输家从头到尾不付任何附加费</strong>，他只赔掉亏损本身。</li>
+      <li><strong>管道一有闸门：</strong>费用不是记上账就到手，要满足两个条件才实际派发——<strong>赔付队列为空</strong>（payout queue：LP 赔不起时把欠款记成“白条”排队，白条清完才轮到分红）且 <strong>LP 自己覆盖得住</strong>。也就是说，质押者的分红顺位排在赔付之后：先还债，后分钱。</li>
+      <li><strong>管道二：LP 溢出归集（LP excess sweep）。</strong>一旦 tracked LP 涨过 <strong>$5M 质押者奖励上限</strong>（staker reward cap：LP 留给自身的“安全垫”额度），此后 LP 每多赚的 1 美元都<strong>全额</strong>可供质押者分配。注意分发方式：不是自动到账，而是通过公开函数 <code>pushStakerFees()</code> 主动“推”——<strong>任何链上账户都能调用</strong>，调用者自付 gas（在链上执行操作的手续费）。这是典型的“拉取式结算”：协议不定时器，LP 溢出攒得够多时，自然有套利者为了这笔链上可见的钱代跑腿。对质押者的含义：溢出从“产生”到“入账”有<strong>时间差</strong>，长短取决于机器人多勤快。</li>
+      <li><strong>结算与领取：</strong>两条管道都以 <strong>USDC</strong> 结算，在质押流程里用<strong>钱包签名</strong>领取（用私钥签一笔确认，相当于按一下“领取”按钮），没有额外门槛。</li>
+      <li><strong>算一笔账感受一下：</strong>某人盈利平仓赚 $2,000，赢家费 2% = $40，其中 $20 进质押者奖池、$20 归开发费地址；若全网共质押 100,000 枚、你押 10,000 枚（占 10%），这 $20 里有 $2 是你的份额。再看管道二：LP 从 $5.2M 涨到 $5.3M，新增的 $100,000 全部进入可分配范围——过线之后 LP 越猛，质押者吃越饱。</li>
+      <li><strong>为什么这么设计：</strong>固定份额（费用的一半）给质押者一条旱涝保收的底线；溢出全归则把质押者收益与 LP 做大<strong>深度绑定</strong>——LP 赔付力强，费用流就连续；LP 打白条，质押者一起断粮。整个机制激励所有持币者关心同一件事：LP 做大。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-contracts">Contracts —— 三个合约，一个分工预告</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节</span>三个合约名首次出现：<code>PaperToken</code>（代币本体：铸造、转账限制）、<code>PaperStaking</code>（质押、解押、分红领取）、<code>PaperTokenomics</code>（从命名看，大概率承载铸造曲线与费用分账逻辑——五五分账、$5M cap、<code>pushStakerFees()</code> 应该都在这里；具体分工到 contract-addresses 页对合约验证，不提前下结论）。</p>
-    <p>这一节本身只是路标，零信息量，快速通过。真正值得记的是命名透露的架构观：<strong>代币、质押、经济模型是三个独立合约</strong>——意味着升级与授权边界可以分开划，也意味着你以后在区块浏览器上查任何一笔 PAPER 流水，都要先分清它发生在哪一层。</p>
+    <h2><a href="#o-contracts">Contracts</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节在说什么：</strong>很短的一节路标：整套系统装在三个智能合约（部署在链上、按代码自动执行的程序）里，各自的链上地址在「合约地址」（Contract addresses）页查询。</li>
+      <li><strong>三个合约分别管什么</strong>（原文只给了名字，下面按命名做合理推测，可到合约地址页核对）：<code>PaperToken</code>——代币本体，管铸造与转账限制；<code>PaperStaking</code>——质押、解押与分红领取；<code>PaperTokenomics</code>——经济模型，铸造曲线与费用分账（五五分账、$5M 上限、<code>pushStakerFees()</code> 这些规则大概率都写在它里面）。</li>
+      <li><strong>值得记下的架构观：</strong>代币、质押、经济模型是三个独立合约——升级与权限的边界可以分开划，改经济模型不用动代币本体。以后在区块浏览器上查任何一笔 $PAPER 流水，先分清它发生在哪一层。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2>读完后 · $PAPER 板块小结与下一页</h2>
-    <p><strong>本页一句话</strong>：PAPER 把亏损变成对协议未来的看涨凭证，把费用流变成质押者的粮票；五零 fair launch + 锁转账 + 唯一铸造入口，三者咬合，让“早期持有者 = 真实亏损者”成为定义而非承诺。</p>
-    <p><strong>对照 emissions 数学</strong>（本页任务的留口）：快照只给了 $2M / 100 PAPER / 渐近衰减三个词，你调研多出的 <code>tailDecayScaleUsd=$120M</code> 和这次读出的“门槛看 tracked LP、衰减看 cumulative gain”都要在 how/mint-curve 页拿公式验证。曲线的形状（平坦区多宽、尾部多平）直接决定“早期亏损者相对晚期亏损者的补偿倍数”——这是评估 PAPER 值不值得“为拿币而亏”的核心变量。</p>
-    <p><strong>下一页：$PAPER Staking</strong>（板块第 2 页）——讲 stake/unstake/claim 的操作细节与分红账本。你调研 87 行的“无锁定、无冷却、无 vesting、claim 无手续费”会逐条对上，重点看它有没有本次没暴露的新约束（比如分红快照粒度、领取的 gas 成本由谁担）。</p>
-    <p><strong>和你回测的一个接口</strong>：你唯一可机械化的 NBS 纯动量腿（200x、总财富 3.27x、145 笔仅 1 清算）若搬到 papertrade 实盘，每笔亏损平仓都会按合格亏损额掉 PAPER，清算同样按全额损失铸——200 倍杠杆下亏损是常态，PAPER 返还是会持续累积的。只是记住：上线初锁转账，这些币在可转让之前只是账面凭证，别把它计进回测收益。</p>
+    <h2>读完本页你该明白</h2>
+    <ul>
+      <li><strong>$PAPER 有两个角色：</strong>押着它，按持有比例分协议的钱（以 USDC 结算）；亏着离场，系统按亏损额铸币给你——官方自己定性这是“对未来协议价值的安慰性索取权”，不是奖励。</li>
+      <li><strong>发行是“最严格意义的公平启动”：</strong>零预挖、零团队份额、零投资方份额、零空投、零归属期，总供应从零起步；唯一铸造入口是亏损平仓或被清算，所以“供应归社区”是定义使然，不是承诺。</li>
+      <li><strong>铸造前重后轻：</strong>LP 池低于 200 万美元（哪怕资不抵债的“水下”状态）时，每 1 美元合格亏损固定铸 100 枚；越过之后随 LP 累计增益渐近衰减，而且衰减不会因为 LP 亏回去而回弹。</li>
+      <li><strong>质押者吃两条管道：</strong>每笔 2% 费用的一半（赢家费与 LP 侧费都是五五分），加上 LP 涨过 500 万美元后的全部溢出（靠任何人都可调用的 <code>pushStakerFees()</code> 推送）；都以 USDC 结算、签名即领，但实际派发以赔付队列清空、LP 覆盖得住为前提——分红顺位在还债之后。</li>
+      <li><strong>下一页预告：</strong>$PAPER Staking 将展开质押操作的细节——stake / unstake / claim 具体怎么做、分红如何记账与领取。</li>
+    </ul>
   </div>
 
 </div>

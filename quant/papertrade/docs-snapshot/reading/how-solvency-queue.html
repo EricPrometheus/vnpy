@@ -115,9 +115,7 @@
   <h1>对照阅读 ·「Solvency &amp; queue」（偿付状态与赔付队列）</h1>
   <div class="sub">papertrade 官方文档 · How it actually works 第 4 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-solvency-queue.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    左栏 = 官方原文 + 译文，右栏 = 逐节完整讲解；右栏讲解卡标题可点击跳到左栏对应原文位置
   </div>
 </header>
 
@@ -139,7 +137,7 @@ users' available balances, margin locked in open positions, and accrued
 fees, and what remains is free LP cash. Cannot go negative.<p>【译】LP 现金：金库 treasury 中不欠任何人的那部分。treasury 是交易所持有的全部 USDC；减去用户可用余额、未平仓锁定的保证金和应计费用，剩下的就是自由 LP 现金。不可为负。</p></li>
 <li><strong><code>sideBucket</code></strong>: loss proceeds parked while
 the queue is non-empty, earmarked inside that cash. Drained first by
-harvest into queue payouts.<p>【译】sideBucket：队列非空期间“就地封存”的亏损收益，是这笔现金内部的专款标记；harvest 还债时第一个动它。</p></li>
+harvest into queue payouts.<p>【译】sideBucket（侧袋：亏损保证金的暂存区）：队列非空期间“就地封存”的亏损收益，是在 LP 现金内部划出的专款标记；harvest 还债时第一个动它。</p></li>
 <li><strong>Payout queue</strong>: a FIFO of unpaid winning closes. Each
 entry: <code>(user, amount)</code>.<p>【译】赔付队列：未支付的盈利平仓组成的 FIFO（先来先服务）队列，每个条目是 (user, amount)。</p></li>
 </ul>
@@ -162,11 +160,11 @@ without waiting on the queue.<p>【译】USD 仓的保证金/抵押品——经 
 winner pays the 2% win fee, but it reaches stakers and the dev only when
 the queue is empty and the LP can fund it as well; otherwise it isn't
 paid out, and the winner's queued claim is that much smaller. Loss and
-liquidation fees are waived while the queue is non-empty.<p>【译】排在队前的赢家应得的费用——永不支付。每个赢家都缴 2% 赢家费，但只有队列清空且 LP 现金也宽裕时，它才真正发到质押者和 dev 手里；否则不发放，赢家的排队债权是扣费后的净额。队列非空期间，亏损费和清算费一律豁免。</p></li>
+liquidation fees are waived while the queue is non-empty.<p>【译】优先于排队赢家发放的费用——永不支付。每个赢家都缴 2% 赢家费，但只有队列清空且 LP 现金也宽裕时，它才真正发到质押者和开发者手里；否则不发放，赢家的排队债权是扣费后的净额。队列非空期间，亏损费和清算费一律豁免。</p></li>
 <li><strong>USD-funded losses while queue non-empty</strong> — earmarked
 in <code>sideBucket</code> instead of becoming free LP cash. They still
 credit tracked LP in full when they settle; harvest uses available
-queue-backing cash and debits <code>sideBucket</code> first.<p>【译】队列非空期间的 USD 亏损——封存进 sideBucket，而不是变成自由 LP 现金。结算时它们仍全额计入 tracked LP；harvest 用可用的备付现金付款，并优先扣减 sideBucket。</p></li>
+queue-backing cash and debits <code>sideBucket</code> first.<p>【译】队列非空期间的 USD 亏损——封存进 sideBucket，而不是变成自由 LP 现金。结算时它们仍全额计入 tracked LP（账面 LP 资金池口径）；harvest 用可用的备付现金付款，并优先扣减 sideBucket。</p></li>
 </ul>
 <figure style="margin:22px 0">
 <img
@@ -176,7 +174,7 @@ park in <code>sideBucket</code> (queue active); debt-funded losses bring
 in no cash and only shrink the user's queue claim (a liquidation wipes
 it). Wins pay direct from LP cash when solvent, else queue. Harvest pays
 queued claims from available backing cash and debits
-<code>sideBucket</code> first.<br><span style="color:var(--muted)">【译】USD 仓的亏损/清算收益：队列空→直接变成 LP 现金；队列活跃→封进 sideBucket。债务仓的亏损不带现金进来，只会让用户的白条缩水（清算则整条清零）。赢家在 solvent 时从 LP 现金直付，否则入队。harvest 用可用的备付现金给队列付款，优先扣减 sideBucket。</span></figcaption>
+<code>sideBucket</code> first.<br><span style="color:var(--muted)">【译】USD 仓的亏损/清算收益：队列空→直接变成 LP 现金；队列活跃→封进 sideBucket。债务仓的亏损不带现金进来，只会让用户的白条缩水（清算则整条清零）。赢家在资可抵债（solvent）时从 LP 现金直付，否则入队。harvest 用可用的备付现金给队列付款，优先扣减 sideBucket。</span></figcaption>
 </figure>
 
 <h2 id="o-winning">Winning closes</h2>
@@ -185,7 +183,7 @@ whatever the LP's state. Then:</p><p>【译】用户盈利平仓时，无论 LP 
 <ol type="1">
 <li>If the queue is empty: pay the user immediately from the LP's free
 cash, up to the payout. The fee goes to stakers and the dev only if free
-cash covers it as well; otherwise it isn't paid out.<p>【译】队列空：立即从 LP 自由现金支付，最多付到 payout 为止。只有自由现金连费用也能覆盖时，费用才发给质押者和 dev；否则不发放。</p></li>
+cash covers it as well; otherwise it isn't paid out.<p>【译】队列空：立即从 LP 自由现金支付，最多付到应付金额（payout）为止。只有自由现金连费用也能覆盖时，费用才发给质押者和开发者；否则不发放。</p></li>
 <li>Append whatever the LP couldn't pay (the whole payout if the queue
 is non-empty) to the back of the queue as <code>(user, payout)</code>.
 LP cash is unchanged for the queued part.<p>【译】LP 付不起的部分（队列非空时则是整笔 payout）以 (user, payout) 追加到队尾。排队的那部分不动用 LP 现金。</p></li>
@@ -193,7 +191,7 @@ LP cash is unchanged for the queued part.<p>【译】LP 付不起的部分（队
 <p>A debt-funded position settles the same way, except the LP owes its
 whole surviving claim: margin plus profit after the win fee, or margin
 minus the loss. The queue claim it consumed at open was contingent
-collateral, not money the user held.</p><p>【译】债务仓的结算方式相同，只是 LP 欠的是整条存续债权：保证金 + 扣费后利润，或保证金 − 亏损。开仓时消耗的那笔队列债权只是“或有抵押品”，不是用户持有的钱。</p>
+collateral, not money the user held.</p><p>【译】债务仓的结算方式相同，只是 LP 欠的是整条存续债权：保证金 + 扣费后利润，或保证金 − 亏损。开仓时消耗的那笔队列债权只是“或有抵押品”（只有最终赢了才变成真钱），不是用户持有的钱。</p>
 <h2 id="o-losing">Losing closes &amp;
 liquidations</h2>
 <p>When a USD-funded position closes at a loss (or is liquidated):</p><p>【译】USD 仓亏损平仓（或被清算）时：</p>
@@ -249,7 +247,7 @@ caps and debt-queue gas limits. Closing at a profit may either pay you
 directly or queue you, depending on solvency. The UI shows both an
 "available" balance (paid out) and a "queued" balance (waiting on
 harvest); both are spendable for new opens, because queued balance can
-be consumed as position collateral.</p><p>【译】开仓不受队列状态影响（正常的 OI 上限和债务队列 gas 限制除外）。盈利平仓可能直接到账，也可能排队，取决于偿付状态。UI 同时显示“可用余额”（已支付）和“排队余额”（等待 harvest）；两者都能用来开新仓，因为排队余额可以作为仓位保证金被消耗。</p>
+be consumed as position collateral.</p><p>【译】开仓不受队列状态影响（正常的 OI 上限和债务队列 gas 限制除外；gas 即链上交易手续费）。盈利平仓可能直接到账，也可能排队，取决于偿付状态。UI 同时显示“可用余额”（已到账）和“排队余额”（等待 harvest）；两者都能用来开新仓，因为排队余额可以作为仓位保证金被消耗。</p>
 <p>Source: <code>contracts/src/QueueLib.sol</code> and the
 close/liquidate flows in <code>contracts/src/Exchange.sol</code>.</p><p>【译】来源：contracts/src/QueueLib.sol，以及 contracts/src/Exchange.sol 中的平仓/清算流程。</p>
 
@@ -261,105 +259,108 @@ close/liquidate flows in <code>contracts/src/Exchange.sol</code>.</p><p>【译�
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>你已经读过「The LP and the payout queue」（learn 版，用户视角：保证金永不入队、排队余额也能开仓）。这页是<strong>同一机制的合约视角</strong>——learn 版讲"你会看到什么"，这页讲"钱在账本上怎么走"：三个桶怎么分账、白条怎么还、哪些事在排队期照常、哪些停摆。它也是全文档最长的一页（原文 13.6K 字），因为这里是"这个赌场到底会不会赖账"这个问题的最终答案。</p>
-    <p>你的 <code>papertrade-费率调研.md</code> 已写了骨架（风险点 1、§4.3/4.4、§5）：LP 从 $0 起步、赔不起就打 FIFO 白条、队列活跃时亏损保证金进 <code>sideBucket</code>、费用暂停派发——这些全部得到原文逐句确认（<span class="tag k">✓ 已知</span>）。增量（<span class="tag n">★ 新细节</span>）集中在四件事：<strong>三个桶的精确定义</strong>、<strong>赢家结算的"能付多少先付多少"算法</strong>、<strong>债务仓（用排队余额开的仓）的债权口径</strong>、<strong>harvest 还债机制与三条不变量</strong>。</p>
-    <p>先给结论：全页的"偿付状态机"其实只有一个开关——<strong>队列空不空</strong>。空 = solvent（资可抵债），不空 = insolvent（暂时资不抵债）。两种状态不是两套规则，是同一套结算函数里的一个 if。另外，本页反复出现的 <code>tracked LP</code>（账面 LP 口径，铸币曲线和质押上限的自变量）和亏损侧铸币口径，是下一页 mint-curve 的直接伏笔。</p>
+    <h2>本页导读</h2>
+    <p>前面 learn 版的「The LP and the payout queue」已经从玩家视角讲过白条机制：LP（liquidity pool，流动性池——平台跟你对赌的那只总钱箱，你赢它付钱、你输钱进它口袋）一时赔不起时，你的盈利会打白条排队。这一页把镜头切到合约的账本上，回答更底层的问题：<strong>LP 从 $0 起步、注定会经历"暂时资不抵债"（insolvent，手头现金暂时不够还欠款），这笔账到底怎么记？白条怎么还？凭什么相信赢家最终按先来后到拿到钱？</strong>导语给出的答案是一套三件组合：FIFO（first-in-first-out，先来先服务）赔付队列保证"按序支付"，侧袋（sideBucket）把还债的钱提前封存成专款，而协议全程不冻结新交易。</p>
+    <p>全文共 6 节，逐节预告：</p>
+    <ol>
+      <li><strong>The model（三桶模型）</strong>——搭骨架：钱的账本分成三个桶（LP 现金、侧袋、赔付队列），每个桶装什么，以及什么进队列、什么坚决不进。</li>
+      <li><strong>Winning closes（赢家平仓）</strong>——结算算法：先扣 2% 赢家费，现金够几成就先付几成，付不起的尾巴打白条进队尾；债务仓按"整条存续债权"结算。</li>
+      <li><strong>Losing closes &amp; liquidations（输家平仓与清算）</strong>——输家是还债的一方：队列空时亏损直接充实 LP 现金，队列活跃时封进侧袋；债务仓的白条缩水或蒸发；PAPER 铸币全程不停。</li>
+      <li><strong>Harvest（收割兑付）</strong>——还债机制：从队首逐条付款、优先动侧袋、每个区块最多兑付 32 条，任何人都能调用。</li>
+      <li><strong>Invariants（不变量）</strong>——三条算术级硬约束：不可能超付、不可能插队、允许账面为负。</li>
+      <li><strong>What the user sees（用户视角）</strong>——落到体验：开仓照常、界面显示两个余额、白条余额还能直接当保证金开新仓。</li>
+    </ol>
+    <p>阅读方式：左栏是英文原文加【译】文，右栏逐节讲透；只读右栏也能拿到该节全部信息，每张卡标题可点回左栏对应位置。先给你一把钥匙：全页所有规则其实只由一个开关决定——<strong>队列空不空</strong>。空 = 资可抵债（solvent），一切即时结算；不空 = 暂时资不抵债，所有新赔付一律排队。盯住这个开关，后面的规则会好记很多。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-model">1 · The model（三个桶：钱到底放在哪）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 白条 + FIFO + 队列活跃时亏损进 <code>sideBucket</code>，与调研一致。但"三个桶"的精确定义是增量，尤其是 <strong>LP cash 不是"交易所的钱"，而是"交易所持有的钱里不欠任何人的那部分"</strong>：</p>
-    <div class="flow">treasury（金库：交易所持有的全部 USDC）
- − 用户可用余额（balances[user]）
- − 未平仓仓位锁定的保证金
- − 应计费用
- = LP cash（自由 LP 现金，unsigned，不可为负）</div>
-    <p>这个分账值得停下来想一下：你充进去的 USDC 从来到不了 LP 的口袋，它一直记在你名下，第一行就被减出去了。<strong>"LP 没钱赔"永远不等于"交易所挪用了用户本金"</strong>——排队赔的只能是 LP 自己的钱。这就是 $0 自举敢玩的原因：赔不起就打白条，但用户的本金从未进过资金池。</p>
-    <p><span class="tag n">★ 新细节</span> <code>sideBucket</code> 极易误读成"另一个池子"——不是。原文的措辞是 <em>earmarked inside that cash</em>：<strong>同一笔 treasury 现金上贴的封条</strong>。队列活跃时你的亏损保证金不是被搬进某个保险柜，而是原地贴上"专款，只许赔给排队的人"的标签，harvest 还债时第一个动它。它就是一个 unsigned 整数、一个记账标记，不是一个独立账户。</p>
-    <p><span class="tag n">★ 新细节</span> "什么进队列、什么不进"把白条的边界画得非常干净——<strong>入队的只有"平仓时 LP 应付但付不起"的部分</strong>：USD 仓是扣完 2% 后的利润，债务仓是存续债权。三个明确排除：</p>
+    <h2><a href="#o-model">The model（三个桶：钱到底记在谁的账上）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节在搭整页的骨架。</strong>原文说，概念上（conceptually）Papertrade 有三个相互独立的记账桶。理解了这三只桶，后面每一节的资金流向都只是在回答"钱从哪个桶进、哪个桶出"。</li>
+      <li><strong>桶一：LP cash（自由 LP 现金）——它不是"交易所的全部钱"，而是"交易所持有的钱里不欠任何人的那部分"。</strong>treasury（金库）是交易所持有的全部 USDC（锚定美元的稳定币，1 USDC ≈ 1 美元）；从 treasury 里减去三样东西——用户可用余额、未平仓仓位锁定的保证金、应计费用，剩下的才是 LP cash。举例：金库 $2,000,000，减用户可用余额 $900,000，减未平仓保证金 $1,000,000，减应计费用 $10,000，LP cash = $90,000。这个减法值得停一下：你充进去的 USDC 从第一天起就记在你自己名下，第一个被减掉，从来到不了 LP 的口袋。所以"LP 没钱赔"永远不等于"交易所挪用了用户本金"——排队赔的只能是 LP 自己的钱。另外 LP cash 不可为负（为什么，第 5 节不变量揭晓）。</li>
+      <li><strong>桶二：sideBucket（侧袋：亏损保证金的暂存区）——极易误读成"另一个池子"，它不是。</strong>原文措辞是 earmarked inside that cash（在那笔现金内部划出专款）：它是贴在同一笔金库现金上的"专款标签"。队列非空期间，流进来的亏损钱不变成随便能花的 LP 现金，而是原地贴上封条："专款，只许赔给排队的人"。harvest（第 4 节的兑付动作）还债时第一个动它。它本质上是一个记账标记，不是一个独立账户。</li>
+      <li><strong>桶三：payout queue（赔付队列）。</strong>一张 FIFO（先来先服务）的欠条名单，装的是"还没付出去的盈利平仓"；每条记录是一个二元组 (user, amount)——"欠某用户多少钱"。</li>
+      <li><strong>这一整套机制的名字叫 Martingaler。</strong>传统做法要预筹一大笔"随叫随付"的资金养着等赔；papertrade 反过来：不预筹，储备不够时让赢家排队打白条，等未来的亏损持续回填 LP，再按队首顺序逐步清偿。举例：LP cash $90,000，来了个赢家应付 $150,000——先付 $90,000，剩下 $60,000 打白条进队尾；之后输家们的钱陆续进来，白条按先来后到逐条兑付。</li>
+      <li><strong>什么进队列：只有"平仓时 LP 应付但当时付不起"的净额。</strong>两种情况：USD 仓（用真金白银的 USDC 做保证金开的仓）入队的是扣完 2% 赢家费之后的利润；债务仓（用排队余额当保证金开的仓，第 2、3 节展开）入队的是整条存续债权。注意限定语"at close time"（平仓那一刻）：付不付得起按平仓瞬间的预算判断，不是按开仓时。</li>
+      <li><strong>三样东西明确不进队列：</strong>
+        <ul>
+          <li><strong>保证金/抵押品——秒退，绝不等队列。</strong>USD 仓平仓时，保证金经 marginCredit 立即退回你的余额 balances[user]（原文给了函数级证据：QueueLib.settle 里 marginOut = size256）。举例：你 $1,000 保证金开仓、赢了 $200 平仓——$1,000 保证金平仓瞬间就回你余额，可提可复用；可能需要排队的只有 $200 利润里付不起的部分。</li>
+          <li><strong>费用——永不排在排队赢家前面发放。</strong>每个赢家都缴 2% 赢家费（平仓瞬间已从利润里扣走，你的白条是扣费后的净额），但这笔钱只有当队列清空、且 LP 现金连费用也一起供得起时，才真正发到 stakers（质押者：锁仓 PAPER 代币换取分红的人）和 dev（开发者）手里；否则就不发放。另外，队列非空期间，亏损费和清算费一律豁免（免单，不是挂账）。两条合起来：排队期 = 全平台抽成停摆期，平台还债时不挣钱，赢家的白条排在平台收入前面。</li>
+          <li><strong>队列非空期间的 USD 亏损——封进 sideBucket。</strong>不变成自由 LP 现金；但结算时仍然全额计入 tracked LP（账面 LP 资金池：衡量 LP 历史上被亏损累计充实了多少的账面数字，是 PAPER 铸币曲线和质押上限的输入变量，本页和后两页反复出现）。harvest 付款时用可用的备付现金，并优先扣减 sideBucket。</li>
+        </ul>
+      </li>
+      <li><strong>本节中间那张三桶图，是全页资金流的速查表。</strong>左上：USD 仓的亏损/清算收益分流——队列空就直接落进 LP cash，队列活跃就封进 sideBucket；右上：赢家平仓分流——资可抵债（solvent）时从 LP cash 直付，否则排队。中间最特殊的是债务仓亏损：不带任何现金进来，只会让用户的白条缩水（被清算则整条清零）。sideBucket 的箭头经 harvest 流向队列赔付。图底一行是全页最重的话：净 LP 权益 = LP cash（含 sideBucket）− 队列总额，CAN go negative（可以为负）——账面资不抵债是 Martingaler 的设计特性，不是事故，第 5 节正式展开。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-winning">Winning closes（赢家平仓：能付多少先付多少）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节给赢家平仓的结算算法，开场先立一条无例外的规矩：</strong>无论 LP 处于什么状态（有钱、没钱、正在还债），2% 赢家费都先从利润里扣掉。你排队的从来都是扣费后的净额。</li>
+      <li><strong>第 1 步：队列空 → 立即支付，up to the payout（最多付到应付额为止）。</strong>从 LP 自由现金里直接付：现金够就全额付清；不够就把现金付光。2% 费用只有在自由现金把 payout 和费用"都能覆盖"时，才发给质押者和开发者；只够付赢家的场合，赢家全额拿，费用这一轮不发。</li>
+      <li><strong>代入数字走一遍。</strong>你 $1,000 保证金、1000 倍杠杆开多 BTC，名义仓位 = $1,000,000（名义价值 = 保证金 × 杠杆）；BTC 涨 5% 你平仓，利润 $50,000，扣 2% 费 $1,000，应付你 $49,000。若当时 LP 现金有 $60,000：$49,000 秒到账，$1,000 费也照发给质押者和开发者。若 LP 现金只有 $30,000：先付你 $30,000，剩下的 $19,000 打白条进队尾；$1,000 费这一轮不发——老赢家 &gt; 平台抽成，永远这个顺序。</li>
+      <li><strong>第 2 步：付不起的部分追加到队尾。</strong>以 (user, payout) 的格式记进队列末尾；队列非空时则整笔 payout 都入队（为什么是整笔？第 5 节揭晓：队列非空时，能用于新赔付的现金被强制归零，一分都付不出）。排队的那部分不动用 LP 现金——白条在兑付之前不花 LP 一分钱。</li>
+      <li><strong>债务仓的结算方式完全相同，只是"LP 欠多少"的口径不同：整条存续债权。</strong>赢了是保证金 + 扣费后利润；输了是保证金 − 亏损。理解钥匙是原文那句 contingent collateral（或有抵押品：只有最终赢了才变成真钱的东西）：你开仓时押进去的那笔排队余额，本来就不是你手里的钱，而是 LP 欠你的白条——你只是把白条反过来押给 LP 当抵押。举例：你有一张 $2,000 白条，拿它当保证金、1000 倍杠杆开仓，名义 $2,000,000；赢了 3%，利润 $60,000，扣 2% 费 $1,200，LP 欠你整条债权 = $2,000 + $58,800 = $60,800，之后照 USD 仓同样的规则支付或排队。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-losing">Losing closes &amp; liquidations（输家与清算：封存、缩水、铸币不停）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节讲还债的那一侧。</strong>输家的亏损就是 LP 的还款来源，所以亏损的钱去哪，直接取决于队列空不空。USD 仓和债务仓的逻辑完全不同，要分开读。</li>
+      <li><strong>USD 仓亏损（或被清算），队列空：直接充实 LP 现金。</strong>LP 留存的部分（亏损 − 2% 费）成为自由 LP cash。举例：你亏 $500 平仓，2% 费 $10，则 $490 直接进 LP 现金，随时可以用来赔给赢家。</li>
+      <li><strong>USD 仓亏损，队列非空：封进 sideBucket。</strong>钱留在 treasury 里，但被标记进 sideBucket 专用于队列赔付，不变成自由 LP 现金；同时亏损费/清算费豁免——还债期平台不抽成。这些钱在结算时仍然全额计入 tracked LP。</li>
+      <li><strong>本节最重要的一句：PAPER 铸币照常触发，一个不少。</strong>已实现亏损（realised losses）都会铸出 PAPER——包括 LP 资不抵债期间的平仓亏损和清算在内；现金改道进 sideBucket <strong>不抑制</strong>铸币。PAPER 是平台代币、只能通过亏损铸造（输家才有矿），所以这句话的含义是：哪怕平台正在还债、手头一分自由现金都没有，输家的代币补偿也一分不少、准时到账。兑现形式（现金）可以排队，兑现承诺（铸币）不打折。</li>
+      <li><strong>债务仓的亏损或清算：零现金流，纯记账动作。</strong>不带来任何现金——用户队列债权（白条）中被摧毁的部分直接"不再被欠"（减记），所以既没有钱变成 LP 现金，也不进 sideBucket。举例：$2,000 白条当保证金、1000 倍杠杆，名义 $2,000,000；价格跌 0.05%，亏损 $1,000——白条中被摧毁的 $1,000 直接减记，账上无声无息，没有任何现金移动。</li>
+      <li><strong>债务仓亏损平仓（还没到清算）：剩下的白条像盈利一样处理。</strong>存续债权会被支付或排队——流程与赢家结算完全一样。2% 的 LP 侧亏损费则很挑剔：只有队列空、且自由 LP 现金能同时覆盖存续债权加这笔费时才收，否则豁免。接上例：存续债权 $1,000，队列空且现金宽裕 → 这 $1,000 直付，费照收；队列活跃 → $1,000 排队，费豁免。</li>
+      <li><strong>清算是终点站：整条债权摧毁、不收费。</strong>清算会摧毁债务仓的整条队列债权——连存续部分都不留，而且 LP 一分费都不收。把这一条和上一条连起来看：一张白条只有两条合法消失路径，且都出自持有人自己——拿去开仓赌输（部分减记），或被清算（整条蒸发）。合约层面不存在"平台赖账"这条路。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-harvest">Harvest（收割兑付：从队首开始还债）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节回答"白条怎么还"。</strong>一个 keeper（链上定时工：自动定时执行任务的角色）周期性调用 <code>harvest(maxEntries)</code>——harvest 直译"收割"，收的就是用来还队列的现金。流程分三步。</li>
+      <li><strong>第 1 步：从队首向前逐条付款。</strong>沿着队列头往前走，每一条 (user, amount) 都从"可用的队列备付现金"里支付——严格先来先服务，队首不清完，轮不到后面的人。</li>
+      <li><strong>第 2 步：每付一笔，先扣减 sideBucket；备付现金耗尽即停。</strong>侧袋里封存的专款是还债的第一来源；如果备付现金在队列清空之前用完了，harvest 就地停下——绝不透支，等未来的亏损或被释放的现金来支撑下一次 harvest。</li>
+      <li><strong>第 3 步：队列清空后，侧袋残余物归原主。</strong>若队列空了而 sideBucket 还有余钱（说明当初封存多了），残余释放回普通 LP 现金。关键在于：harvest 和这次释放都<strong>不改变 tracked LP</strong>——亏损在结算那一刻就已经计入过 tracked LP 了，还债只是挪现金，不改写历史账面；铸币曲线和质押上限的输入不受任何影响。</li>
+      <li><strong>谁都能跑，但跑了没钱拿。</strong>harvest 是 permissionless（无需许可）的：任何人不经批准就能调用，不过调用者没有报酬——纯公共品。实践上你不用操心：协议自己的队列 keeper 只要有现金可付，就在每个新区块调用 <code>harvest(32)</code>——每个区块最多兑付 32 条。所以队列深的时候，回款按区块节拍推进：100 条白条、现金充足时，也要三四轮才能清完。</li>
+      <li><strong>打个比方收尾。</strong>赌场资金链暂时断了，按登记顺序给赢家打白条；清盘员每开一轮盘，先拿当轮收入还 32 个号；sideBucket 是他抽屉里的专款信封，信封空了就等下一轮营收；谁都可以替他跑腿发钱，但没有工资。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-invariants">Invariants（不变量：三条算术级硬约束）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节是全页的信用基石。</strong>不变量（invariant）= 任何时刻都必须成立的性质。它们不是口头承诺，而是写进合约算术里的硬约束——想违反都做不到。</li>
+      <li><strong>不变量一：treasury 和 sideBucket 不可能为负。</strong>两者都是 unsigned（无符号整数：编程里只能表示非负数的数字类型）。后果："超付"在合约层就不存在——LP 永远不可能付出比它持有的更多的钱，白条系统变不成印钞机。</li>
+      <li><strong>不变量二：只要队列里有东西，可用于新赔付的自由 LP 现金就是 0。</strong>函数 <code>lpBankrollAvailable()</code>（可动用的 LP 资金）在队列非空时被强制归零。这是全页最硬的一条：FIFO 不是君子协定，是算术——新赢家永远不可能被排到先排队的人前面，因为"能付新赢家的钱"这个数字直接就是零。它也解释了第 2 节的规则：为什么队列非空时，新赢家的 payout 要整笔入队。</li>
+      <li><strong>不变量三：净 LP 权益可以为负——这就是设计之内的"暂时资不抵债"。</strong>净 LP 权益 = LP 现金（含 sideBucket）− totalQueued（白条总额）。举例：LP 现金 $90,000、白条总额 $150,000，净权益 = −$60,000。负值不代表危机，代表"欠的比手头现金多、正在按序还"这个 Martingaler 的正常经营状态。</li>
+      <li><strong>三条合起来读。</strong>不能超付（无符号）、不能插队（排队即归零）、允许负权益（打白条）——赢家手里的白条因此是足额、按序、靠"侧袋专款 + 未来亏损"持续兑付的真实债务。还要注意：资不抵债 ≠ 停机，开仓、交易、铸币全部照常——导语里 keeping the protocol from blocking new trades（不让协议卡死新交易）说的就是这个：传统交易所遭挤兑会冻结提款，这里改成"永不冻结、按序慢付"。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-user">What the user sees（用户视角：几乎无感，除了到账时序）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>这一节把机制翻译回玩家体验。</strong>结论先行：队列状态几乎不影响你的任何操作，唯一可能碰到的是"赢了之后钱什么时候到账"。</li>
+      <li><strong>开仓完全不受队列影响。</strong>只有两个与队列无关的常规限制照旧生效：OI 上限（OI = open interest，全平台未平仓仓位的总规模上限，属常规风控）和 debt-queue gas 限制（用排队余额开仓时的 gas 上限；gas 即链上交易手续费）。</li>
+      <li><strong>平仓时才见分晓。</strong>盈利平仓可能直接到账，也可能排队——取决于当时的偿付状态（队列空不空）；亏损平仓与清算按第 3 节的规则走，与你在不在等回款无关。</li>
+      <li><strong>界面上你会看到两个余额。</strong>available（已兑付、可自由使用）和 queued（白条，等待 harvest 兑付）。两者相加，就是你对 LP 的全部债权。</li>
+      <li><strong>两个余额都能直接用来开新仓——这是本节最有分量的一句。</strong>原文给了理由：queued balance can be consumed as position collateral（排队余额可以作为仓位保证金被消耗）。这个设计把"提现权"变成了"再赌的筹码"：手里有白条的人正是最想继续玩的人群（想翻本），白条正好当子弹；他们继续输，一边充实 sideBucket（还别人的债），一边减记甚至清零自己的白条（LP 的 totalQueued 自己变小）——LP 的偿付压力被玩家自己的行为吸收了一部分。</li>
+      <li><strong>最后原文给了源码坐标。</strong>contracts/src/QueueLib.sol（队列与结算的库合约）和 contracts/src/Exchange.sol 里的 close/liquidate（平仓/清算）流程。想在链上验证这页的任何一句话，从这两个文件入手。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
     <ul>
-      <li><strong>保证金即时退</strong>——原文给了函数级证据：<code>QueueLib.settle</code> 里 <code>marginOut = size256</code>，USD 仓平仓时保证金经 <code>marginCredit</code> 立刻回到 <code>balances[user]</code>，不等队列。调研里"本金保证金永不入队"这句话的合约依据就在这。</li>
-      <li><strong>排在前面的赢家应得的费，never paid</strong>——注意不是"延后"。2% 赢家费在平仓瞬间已从你的应得里扣走（你的白条是扣费后的净额），只是这钱到不了 stakers 和 dev 手里，除非队列清空且现金宽裕。而亏损/清算费在队列活跃期干脆<strong>豁免</strong>（免单，不是挂账）。两条合起来：<strong>排队期 = 全平台抽成停摆期</strong>，平台在还债期不挣钱，赢家的白条先行。</li>
-      <li><strong>队列活跃期的 USD 亏损封进 <code>sideBucket</code></strong>，不变成自由现金，但结算时<strong>全额计入 tracked LP</strong>（tracked LP = 账面 LP 口径，铸币曲线和 $5M 质押上限都以它为自变量，本页和后两页反复用到）。</li>
+      <li>LP 暂时资不抵债是设计内的正常状态：赔不起就打 FIFO 白条——永不冻结新交易、永不挪用用户本金，按先来后到慢慢还。</li>
+      <li>账本分三个桶：LP cash = 金库里"不欠任何人的那部分"（你的充值从第一天起就记在你名下，从来到不了这里）；sideBucket = 排队期亏损现金上的"专款"封条，不是独立账户；payout queue = 一张张 (user, amount) 的欠条名单。</li>
+      <li>队列只装"应付但付不起"的净额：保证金秒退、费用永不排在排队赢家前面（排队期亏损费/清算费干脆豁免）、排队期亏损现金封进侧袋；2% 赢家费则无论 LP 什么状态都先从利润里扣。</li>
+      <li>还债靠 harvest：从队首逐条付款、优先动 sideBucket、每个区块最多 32 条，任何人可调用但没报酬；全程不改 tracked LP——亏损在结算时已经计入过。</li>
+      <li>三条不变量锁死公平：无符号整数不可能超付；队列非空则可用现金归零、不可能插队；净 LP 权益允许为负，这就是 Martingaler 的"暂时资不抵债"。下一页预告：「mint-curve（PAPER 铸造曲线）」——本页反复出现的 tracked LP 和"亏损照常铸 PAPER"正是那页的主角：LP 越穷，每 1 美元亏损铸出的 PAPER 越多。</li>
     </ul>
-    <p>本节中间那张三桶图把全页逻辑画成了一张图：左上"USD 亏损/清算收益"分流——队列空则直接落进 LP cash，队列活跃则封进 <code>sideBucket</code>；右上"赢家平仓"分流——solvent 时直付（从 LP cash 扣），否则整笔入队；<code>sideBucket</code> 经 harvest 流向队列赔付。图底一行是全页最重的话：<em>net LP equity = LP cash（含 sideBucket）− queueTotal，CAN go negative</em>——账面可以资不抵债，这是 Martingaler（就是 $0 自举机制的正式名字）的设计特性，不是事故。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-winning">2 · Winning closes（赢家结算：付不起的入队，能付多少先付多少）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 2% 赢家费无论 LP 状态先扣——调研 §4.2 第 3 条"只要盈利平仓就先扣"逐字对应。</p>
-    <p><span class="tag n">★ 新细节 ①</span> 赢家结算不是"全付"和"全排队"二选一，是<strong>部分直付 + 部分入队</strong>：队列空时"pay the user immediately ... <em>up to</em> the payout"——现金够几成先付几成，付不起的尾巴入队尾。调研里"盈利的利润部分进入队列"其实已是这个意思，但这页写成了显式算法。<strong>对我们回测引擎的含义要记下：引擎按"赢了全额即时到账"记账，等价于"队列永远为空"假设</strong>——对利润的存在性没影响（白条也是足额真债权），对"何时能提现"有影响。</p>
-    <p><span class="tag n">★ 新细节 ②</span> 费用优先级写得很直白：现金必须同时覆盖 payout <em>和</em> fee，fee 才真正发出去；只够付赢家时，赢家全额拿、fee 不发。优先级永远是<strong>老赢家 &gt; 平台抽成</strong>——宁可 dev 和质押者这轮没收入，不能欠排队的人。</p>
-    <p><span class="tag n">★ 新细节 ③</span> 债务仓的结算口径：LP 欠的是<strong>整条存续债权</strong> = 保证金 + 扣费后利润（赢）或保证金 − 亏损（输）。理解钥匙是这句：<em>The queue claim it consumed at open was contingent collateral, not money the user held</em>——你开仓时"押进去"的那笔排队余额，本来就不是你手里的钱，是 LP 欠你的白条；你只是把白条押回给 LP 当抵押（contingent collateral，或有抵押品：只有你赢了它才变成真钱）。赢了，白条换成更大的白条；输了，白条变小；清算，白条归零。</p>
-    <p>对照你的研究：四位真人的逐笔数据没有资金来源字段，无法判别哪些仓是债务仓（此前的仓位结构分析默认全部可用余额口径，样本声明照旧）。以后若分析排队期活跃的账户，这一段口径必须加进 PnL 复算。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-losing">3 · Losing closes &amp; liquidations（输家与清算：钱封存、白条缩水、铸币不停）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> USD 亏损：队列空 → LP 留存部分（亏损 − 2% 费）直接成为 LP 现金；队列活跃 → 封进 <code>sideBucket</code>、亏损/清算费豁免——与调研 §4.3/§4.4 逐字对应。</p>
-    <p><span class="tag n">★ 新细节 ①</span> 本节最重要的一句：<em>PAPER mint still fires for realised losses, <strong>including insolvent close losses and liquidations</strong>; the cash routing to sideBucket does not suppress PAPER emission.</em>——LP 资不抵债期间发生的亏损<strong>照样铸 PAPER</strong>，钱被 sideBucket 封存<strong>不阻断铸币</strong>。接上你的调研：铸币率在 LP &lt; $2M 时最高（100 PAPER/$1），而排队期恰恰是 LP 最穷的时候——<strong>输家在平台最缺钱的时候拿到最多的代币补偿</strong>。亏损的 mint basis（合格亏损基数：用来乘铸币率的"亏损额"口径）在排队期、水下期、清算时全部有效。这是下一页 mint-curve 的伏笔。</p>
-    <p><span class="tag n">★ 新细节 ②</span> 债务仓的亏损<strong>零现金流</strong>：白条中亏损掉的部分"stops being owed"——直接减记，不产生 LP 现金、不进 sideBucket。亏损平仓时剩下的存续债权"paid or queued like a win"，对持有者而言和赢的处理一样；清算则整条白条蒸发、零费用。这给 learn-wins-losses 讲解卡里的"排队债权注销"补上了合约级完整口径——<strong>排队债务的自愈机制</strong>：白条持有者拿白条再赌，赌输则 totalQueued 变小，LP 的债务自我收缩；赌赢则债务变大但 sideBucket 也被充实，两头都在往"还得起"的方向使劲。</p>
-    <p>对照回测：清算全损与队列状态无关——不管 solvent 与否，清算都是 −100% 保证金。规律策略 1000x 忠实版回测的 46 笔清算全部按全损建模，这页确认建模安全，无需为"排队期清算"打补丁。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-harvest">4 · Harvest（还债机制：每区块批量兑付 32 条）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 全节新</span>（调研只写了"队列延迟支付"，没写怎么还）。<code>harvest(maxEntries)</code> 三步：</p>
-    <div class="flow">keeper（链上定时工）定期调用 harvest(maxEntries)
- ① 从队首往前逐条付款 (user, amount)
- ② 每付一笔先扣 sideBucket；备付现金耗尽即停
- ③ 队列清空后，sideBucket 残余释放回普通 LP cash</div>
-    <p>三个值得记的点：</p>
-    <ul>
-      <li><strong>tracked LP 全程不动</strong>——harvest 只是"挪现金还债"，亏损在结算那一刻就计入过 tracked LP 了。tracked LP 是"历史亏损充实了多少"的累计账面，还债不改写历史，铸币曲线和质押上限的输入不受影响。</li>
-      <li><strong>permissionless（无需许可）且调用者没钱拿</strong>——任何人都能跑 harvest，纯公共品。协议自己的 keeper 在每个"有现金可付"的新区块调 <code>harvest(32)</code>，用户不用自己发交易催债。</li>
-      <li><strong>还债以区块为节拍、每块最多 32 条</strong>——队列深时回款按块推进。原文没给块时间，回款耗时取决于队列深度和后续亏损流入速度，别拿这个数算精确 ETA。</li>
-    </ul>
-    <p>打个比方：赌场资金链断了，按登记顺序给赢家打白条；清盘员每开一轮盘，先拿当轮赌场收入还 32 个号，<code>sideBucket</code> 是他抽屉里的专款信封，信封空了就等下一轮营收。谁都可以替他跑腿发钱，但没有工资。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-invariants">5 · Invariants（不变量与偿付状态机）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>三条不变量各管一件事：</p>
-    <ul>
-      <li><strong>unsigned 不可负</strong>——<code>treasury</code> 和 <code>sideBucket</code> 是无符号整数，物理上写不进负数，"超付"在合约层就不存在，白条系统变不成印钞机。</li>
-      <li><strong><code>lpBankrollAvailable()</code> 有排队即 0</strong>——全页最硬的一条：不是"规则上禁止插队"，而是"能付新赢家钱的那个变量被强制归零"。<strong>FIFO 不是君子协定，是算术。</strong></li>
-      <li><strong>净 LP 权益可以为负</strong>——= LP cash（含 sideBucket）− totalQueued。负值 = 设计内"暂时资不抵债"。</li>
-    </ul>
-    <p>把全页收拢成状态机，其实只有一比特：</p>
-    <div class="flow">队列空？──空──→ SOLVENT：赢家直付；fee 照发；亏损直接充实 LP cash
-      │
-      └─非空─→ INSOLVENT：新赢家整笔入队尾；亏损封 sideBucket；
-                 亏损/清算费豁免；PAPER 照铸；
-                 harvest 每块还 32 条
-      还清 → 自动回 SOLVENT，sideBucket 残余释放</div>
-    <p>注意 <strong>insolvent ≠ 停机</strong>：开仓、交易、铸币全部照常，"资不抵债"只是"付新账要排队"的记账状态。导语里 <em>keeping the protocol from blocking new trades</em> 说的就是这个——传统交易所挤兑时冻结提款，这里改成"永不冻结、按序慢付"。</p>
-    <p>最扎心的问题——<strong>破产时赢家债权怎么处理</strong>——原文的答案是"什么都不发生"：白条不折价、不清零、不重排，<code>(user, amount)</code> 在 FIFO 里等着，靠 sideBucket 专款 + 未来亏损持续回填 + 每块 32 条兑付。白条消失只有两条合法路径，且都来自你自己：拿去开仓赌输（减记），或被清算（整条蒸发）。合约层面没有"赖账"路径——但记住调研风险点 2：owner 可调整参数并可升级合约，"最终兑付"是当前版本合约的承诺，不是永久承诺。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-user">6 · What the user sees（用户视角：两个余额都能开仓）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 框架（learn 版已带读）：开仓不受队列影响（OI 上限照旧）；赢可能直付也可能排队；UI 有 available / queued 两个余额。</p>
-    <p><span class="tag n">★ 新细节</span> 两处：一是 <strong>debt-queue gas limits</strong>（用排队余额开仓时的 gas 限制，原文一笔带过没展开，知道有这回事即可）；二是最后一半句的分量——<em>both are spendable for new opens, because queued balance can be consumed as position collateral</em>。<strong>排队中的白条可以直接当保证金押上牌桌。</strong></p>
-    <p>这个设计值得停十秒：它把"提现权"变成了"再赌的筹码"。排队者本来就是最想继续玩的人群（白条在手、想翻本），现在白条还能当子弹；他们继续亏，一边充实 sideBucket（还别人的债），一边可能减记甚至清零自己的白条（降 totalQueued）。<strong>LP 的偿付压力被玩家自己的行为吸收了一部分</strong>——精明，也狠。对你个人的操作含义：排队期继续交易 = 接受"你的新盈利也要排在旧债后面"；用 queued balance 开的高杠杆仓一旦被清算，白条直接蒸发，连"等回款"都省了。</p>
-    <p>末行给了源码坐标：<code>contracts/src/QueueLib.sol</code>（队列与结算库）+ <code>contracts/src/Exchange.sol</code> 的 close/liquidate 流程。想在链上验证这页的任何一句话，从这两个文件入手。</p>
-  </div>
-
-  <div class="note-card">
-    <h2>7 · 对照数据：NBS 53 笔里能看到的排队痕迹（和看不到的）</h2>
-    <p>拿归档的 <code>trades_NBS_3.json</code>（53 笔全量，10-12 13:41 → 10-13 10:01）对着这页做了一次数据取证：</p>
-    <ul>
-      <li><strong>能看到 ①：赢家费无条件先扣。</strong>每笔盈利平仓 feeUsd / pnlUsd 精确等于 2%（首笔 194.10 / 9704.76 = 2.000%），逐笔无一例外——印证原文"2% win fee comes off the profit <em>whatever the LP's state</em>"；同时确认账面 pnlUsd 是"折减后、扣费前"口径。</li>
-      <li><strong>能看到 ②：盈利笔 paperMinted 全为 0。</strong>铸币只发生在亏损侧，与本节"PAPER mint still fires for realised losses"的另一半（亏损侧才铸）互为印证。</li>
-      <li><strong>看不到：哪笔直付、哪笔入队、哪些仓是债务仓。</strong>get_trade_history 不暴露资金来源和队列状态字段。NBS 在上线初期（LP 从 $0 自举阶段）约 20.5 小时净赚约 $502K、前 8 笔胜单占毛利 90%——若队列当时活跃，他这种成簇的大额胜单正是典型的整条入队对象。但"利润的现金可用性"无法从归档数据判别，要确证得读链上队列事件，未做，不下结论。</li>
-    </ul>
-    <p>对回测的结论不变：引擎按 API 口径"赢了全额即时记账"，与本页"白条也是足额真债权"一致，利润存在性不受影响；只有做"提现时序/现金流动性"类研究时，才必须补队列延迟模型。</p>
-  </div>
-
-  <div class="note-card">
-    <h2>8 · 读完这页，下一页预告</h2>
-    <p>下一页：<strong>mint-curve（PAPER 铸造曲线）</strong>。本页两次露脸的两个词——<code>tracked LP</code> 和 <em>PAPER mint still fires</em>——正是那页的主角：tracked LP 是铸造曲线的自变量（LP 越低，每美元亏损铸得越多），mint basis 是"哪些亏损算数"的口径，本页已确认排队期亏损、资不抵债期亏损、清算全都算数。本页讲"白条怎么还"，下一页讲"亏损怎么按曲线换成 PAPER"。读完 mint-curve，再往后是 how-deposits（充值技术细节）和 how-risk（风险清单），How it actually works 板块就收尾了。</p>
   </div>
 
 </div>

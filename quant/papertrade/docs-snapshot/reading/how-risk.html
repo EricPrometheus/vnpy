@@ -114,11 +114,7 @@
 <header class="top">
   <h1>对照阅读 ·「Risk」（操纵残留与 admin 权力结构）</h1>
   <div class="sub">papertrade 官方文档 · How it actually works 板块第 8 页（收官）· 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-risk.md</div>
-  <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
-  </div>
+  <div class="legend">左栏为官方原文（含【译】文）；右栏为逐节讲解，讲解标题可点击跳到左栏对应原文位置</div>
 </header>
 
 <div class="wrap">
@@ -130,16 +126,16 @@
 <h1 id="o-top">Risk</h1> <p class="doc-lead">The main protocol-level risk surface is BBO price manipulation on Hyperliquid's order book. This page covers that unresolved vector, the contract's economic frictions and exposure controls, the operational guards on top, and the gated/public/admin surfaces.（协议层面的主要风险面，是 Hyperliquid 订单盘上的 BBO 价格操纵。本页覆盖这个尚未解决的攻击向量、合约的经济摩擦与敞口控制、其上的运维守卫，以及门控/公共/管理员三类操作面。）</p> <h2 id="o-bbo">BBO jitter risk</h2> <p>Papertrade reads its execution price directly from Hyperliquid's BBO. The natural BBO spread on BTC and ETH is tight but non-zero, and within that spread an attacker can place a small limit order on HL's book that does not need to fill: simply sitting on the inside changes the best bid or best ask, which moves the BBO mid by a tick or two.</p>
     <p>【译】Papertrade 直接从 Hyperliquid 的 BBO 读取成交价。BTC 和 ETH 的自然点差很窄但不是零，攻击者可以在点差之内挂一张小额限价单——这张单<strong>不需要成交</strong>：只要“坐在内侧”，最优买价或最优卖价就变了，BBO 中间价随之移动一两个 tick（最小报价单位）。</p> <p>An attacker who shifts BBO this way may be able to open or close a Papertrade position at a distorted midpoint and profit when the quote returns toward the natural market. This is a real residual risk: the pricing pipeline has no independent reference price against which to reject the quote.</p>
     <p>【译】这样拨动 BBO 的攻击者，可以按被扭曲的中间价开仓或平掉 Papertrade 仓位，等报价回归自然市场时获利。这是<strong>真实的残留风险</strong>：定价管线没有任何独立参考价，可以拿来拒收这个报价。</p> <h2 id="o-frictions">Economic frictions and exposure controls</h2> <p>The protocol has three relevant controls, but none is proof that BBO manipulation is impossible or unprofitable:</p>
-    <p>【译】协议有三道相关控制，但开头就把话说死：<strong>没有一道能证明 BBO 操纵“不可能”或“无利可图”</strong>：</p> <ol type="1"> <li><strong>0.2 bps jitter-protection deadband.</strong> On a winning close, raw profit smaller than <code>entryPrice / 50000</code> (≈0.2 bps of price) is zeroed before the impact curve runs; larger wins have that amount removed before scaling.
+    <p>【译】协议有三道相关控制，但原文开门见山承认——没有一道能证明 BBO 操纵“不可能”或“无利可图”：</p> <ol type="1"> <li><strong>0.2 bps jitter-protection deadband.</strong> On a winning close, raw profit smaller than <code>entryPrice / 50000</code> (≈0.2 bps of price) is zeroed before the impact curve runs; larger wins have that amount removed before scaling.
     <p>【译】赢利平仓时，小于 <code>entryPrice / 50000</code>（约价格的 0.2 bps）的原始利润先归零，再走影响曲线；更大的盈利先扣掉这个量再折减。</p></li> <li><strong>Asymmetric impact curve.</strong> The <a href="how-asymmetric-impact.html">haircut</a> on profitable closes is steepest on the smallest moves, reducing the payout from some small BBO distortions without comparing BBO to an independent price.
-    <p>【译】盈利平仓的折减（haircut，“剪发”）在最小波动上最狠——不用对比任何独立价格，就能削掉一部分小幅 BBO 操纵的收益。</p></li> <li><strong>Configurable directional OI caps.</strong> Every instrument has independent long and short caps, and an open that would exceed the selected side's cap reverts. For launch, the keeper will be configured to target each side's current OI plus asset quantity worth $1 billion at the current BBO. The keeper leaves the cap alone while that headroom remains within a 10% hysteresis band ($900M–$1.1B) and rebuilds it toward $1 billion outside the band. These are limits on new per-side exposure, not a $1 billion total-OI ceiling, a loss ceiling, or a guarantee against manipulation profit.
-    <p>【译】每个品种有独立的多/空两个上限，会突破所选方向上限的开仓直接被拒。上线时 keeper 将把每方向目标设为“当前 OI + 按当前 BBO 计价 10 亿美元”的资产量；余量在 10% 滞回带（$9 亿–$11 亿）内不动，出带才向 10 亿重建。这些只是对<strong>新开仓方向敞口</strong>的限制——不是 10 亿美元总 OI 上限、不是亏损上限、更不是“操纵赚不到钱”的担保。</p></li> </ol> <p>Together these controls can reduce payoff and limit how much new directional exposure fits under the configured caps. A manipulated but non-zero, uncrossed BBO can still pass the oracle, so residual manipulation and LP-loss risk remain.</p>
-    <p>【译】三道控制合起来，能压低操纵收益、限制新方向敞口。但一个“非零、未交叉”的被操纵 BBO 依然能通过 oracle 校验——残留操纵与 LP 亏损风险继续存在。</p> <h2 id="o-guards">Operational guards</h2> <ul> <li><strong>Rigorous watching keeper set.</strong> The protocol team operates an active keeper set that monitors BBO, open interest, and live position health, and runs harvests and liquidations.
-    <p>【译】协议团队自己运营一组活跃 keeper（链下运维员，替合约跑腿的程序/人员），监控 BBO、未平仓量与持仓健康，并执行队列收割与清算。</p></li> <li><strong>Terminal market retirement and global opens gate.</strong> The pause guardian can retire a market ID if something looks anomalous; that ID can never accept another open, and existing positions remain closeable only against the BBO frozen at retirement. Retirement can't be undone, which blocks obscure attack vectors around reopening a market; the product may later be listed again under a fresh instrument ID. The separate global trading pause is the reversible way to halt opens without retiring markets.
+    <p>【译】盈利平仓的折减（haircut，英文直译是“剪发”，指剪掉一部分）在最小波动上最狠——不用对比任何独立价格，就能削掉一部分小幅 BBO 操纵的收益。</p></li> <li><strong>Configurable directional OI caps.</strong> Every instrument has independent long and short caps, and an open that would exceed the selected side's cap reverts. For launch, the keeper will be configured to target each side's current OI plus asset quantity worth $1 billion at the current BBO. The keeper leaves the cap alone while that headroom remains within a 10% hysteresis band ($900M–$1.1B) and rebuilds it toward $1 billion outside the band. These are limits on new per-side exposure, not a $1 billion total-OI ceiling, a loss ceiling, or a guarantee against manipulation profit.
+    <p>【译】每个品种有独立的多/空两个上限，会突破所选方向上限的开仓直接被拒。上线时 keeper（链下运维员，替合约跑腿的程序/人员）将把每方向目标设为“当前 OI + 按当前 BBO 计价 10 亿美元”的资产量；余量在 10% 滞回带（$9 亿–$11 亿）内不动，出带才向 10 亿重建。这些只是对<strong>新开仓方向敞口</strong>的限制——不是 10 亿美元总 OI 上限、不是亏损上限、更不是“操纵赚不到钱”的担保。</p></li> </ol> <p>Together these controls can reduce payoff and limit how much new directional exposure fits under the configured caps. A manipulated but non-zero, uncrossed BBO can still pass the oracle, so residual manipulation and LP-loss risk remain.</p>
+    <p>【译】三道控制合起来，能压低操纵收益、限制新方向敞口。但一个“非零、未交叉”的被操纵 BBO 依然能通过 oracle（预言机，即合约直接读取的链上价格来源）校验——残留操纵与 LP 亏损风险继续存在。</p> <h2 id="o-guards">Operational guards</h2> <ul> <li><strong>Rigorous watching keeper set.</strong> The protocol team operates an active keeper set that monitors BBO, open interest, and live position health, and runs harvests and liquidations.
+    <p>【译】协议团队自己运营一组活跃 keeper（链下运维员，替合约跑腿的程序/人员）严密盯盘：监控 BBO、未平仓量与持仓健康，并执行队列收割与清算。</p></li> <li><strong>Terminal market retirement and global opens gate.</strong> The pause guardian can retire a market ID if something looks anomalous; that ID can never accept another open, and existing positions remain closeable only against the BBO frozen at retirement. Retirement can't be undone, which blocks obscure attack vectors around reopening a market; the product may later be listed again under a fresh instrument ID. The separate global trading pause is the reversible way to halt opens without retiring markets.
     <p>【译】发现异常时，暂停守护者可把市场 ID 退役：退役后的 ID 永远不再收新开仓，存量仓位只能按退役时冻结的 BBO 平仓。退役不可逆——这堵死了“重开市场”一类的绕道攻击；产品日后要再上架，就换一个全新的 instrument ID。另一个独立的全局暂停是可逆方案：只停新开仓、不动价格。</p></li> <li><strong>Trailing OI cap operator.</strong> The market keeper applies the configured policy independently to each side. For launch, it will be configured to target current OI plus $1 billion of BBO-valued headroom and update only after that headroom leaves the 10% hysteresis band.
     <p>【译】市场 keeper 按配置对每个方向独立执行：目标“当前 OI + 10 亿美元余量”，余量离开 10% 滞回带才动手调整。</p></li> </ul> <h2 id="o-surfaces">Permissionless and gated surfaces</h2> <p>Trading goes through Papertrade's relayer: opens, closes, session-key registration, proxy deployment, and staking actions are submitted by configured relayer keys through the batch executor. Every intent is still signed by the user's wallet or session key and checked onchain, so the relayer can't act on an account without its signature.</p>
     <p>【译】交易经由 Papertrade 的 relayer（中继器，替用户把交易广播上链的官方服务器）：开仓、平仓、session key 注册、代理部署、质押动作，全由配置好的 relayer key 经 batch executor（批量执行合约）提交。但每个意图仍要用户钱包或 session key 签名、上链校验——<strong>relayer 拿不到你的签名，就动不了你的账户</strong>。</p> <p>Withdrawals remain user-controlled: direct <code>withdrawToCore</code> is callable by the wallet, and <code>withdrawToCoreBySig</code> can be submitted by anyone but requires the user's real wallet signature. Liquidations, queue harvest, sweep/finalize maintenance, and pushing Exchange-held staker fees remain public maintenance paths. The contract has no admin kill-switch on user balances; user value can be in available balance, open-position margin, or queued debt collateral.</p>
-    <p>【译】提现始终在用户手里：<code>withdrawToCore</code> 由钱包直接调用；<code>withdrawToCoreBySig</code> 谁都能提交，但必须带用户真实钱包签名。清算、队列收割、sweep/finalize 维护、推送 Exchange 侧持有的 staker 费，都是公共维护路径（谁都可以执行）。合约对用户余额<strong>没有管理员急停开关</strong>；用户价值只会存在于三种形态：可用余额、持仓保证金、排队债权抵押。</p> <h2 id="o-admin">Admin keys</h2> <p>Three roles, each scoped to a narrow surface:</p>
+    <p>【译】提现始终在用户手里：<code>withdrawToCore</code> 由钱包直接调用；<code>withdrawToCoreBySig</code> 谁都能提交，但必须带用户真实钱包签名。清算、队列收割、sweep/finalize 维护、推送 Exchange 侧持有的 staker 费，都是公共维护路径（谁都可以执行）。合约对用户余额<strong>没有管理员急停开关</strong>；用户价值只会存在于三种形态：可用余额、持仓保证金、排队中的债务抵押品（亏损仓位被扣进赔付队列的保证金）。</p> <h2 id="o-admin">Admin keys</h2> <p>Three roles, each scoped to a narrow surface:</p>
     <p>【译】三个角色，每个只管一小块地盘：</p> <ul> <li><strong>Pause guardian.</strong> Can retire an instrument ID or engage the global opens gate. Market retirement <em>freezes the oracle</em>: the BBO snapshot captured at retirement becomes the permanent close price for that ID. The retired ID cannot be unpaused or reopened; a later relist uses a fresh instrument ID. Existing positions remain closeable against the frozen BBO. The global gate blocks opens on every market without freezing prices; the guardian can engage it, but only the owner can lift it.
     <p>【译】可以退役 instrument ID 或拉起全局开仓闸。市场退役会<strong>冻结 oracle</strong>（预言机，合约读取外部价格的通道）：退役那一刻的 BBO 快照成为该 ID 永久的平仓价。退役 ID 不能解冻、不能重开；日后重上用全新 ID。存量仓位仍可按冻结价平掉。全局闸挡住所有市场的新开仓但不冻结价格；guardian 能拉闸，<strong>但只有 owner 能解除</strong>。</p></li> <li><strong>Owner.</strong> Can tune impact-curve and fee-rate parameters, set the dev fee recipient (only it can claim accumulated dev fees), swap configured relayers/keepers, list new markets, reconcile deposits whose normal sweep failed, and upgrade the contract implementations. The contracts are proxied, so in principle the owner can do anything the implementation can be rewritten to do.
     <p>【译】可调影响曲线与费率参数、设 dev 费收款人（且只有 owner 能领累计 dev 费）、更换 relayer/keeper、上新市场、对 sweep 失败的充值做对账补记，以及<strong>升级合约实现</strong>。合约是代理（proxy）模式——原则上，实现代码能被改写成什么，owner 就能做什么。</p></li> <li><strong>Market keeper.</strong> Moves the configurable per-asset, per-side OI caps and holds the minimum margin and minimum position value (margin × leverage) for opens. Can effectively pause new opens on a side by setting its cap to zero, but unlike the pause guardian this does not freeze the oracle: the BBO still floats and closes still settle at live BBO mid. Cannot move user collateral, cannot freeze the oracle, and cannot touch the impact curve.
@@ -152,108 +148,85 @@
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>整份文档里<strong>唯一一页正面的“风险自白”</strong>，也是回答“要不要把真金白银放进这个平台”时最该细读的一页。你费率调研第八节列了 4 条风险点，其中两条在这里被官方整节展开：第 4 条“BBO 操纵残余风险——协议自己承认无独立偏离熔断”对应本页前两节；第 2 条“参数可改、owner 可代理升级合约——当前费率非硬承诺”对应本页最后一节 Admin keys，而且官方写得比你调研里那一句更彻底。</p>
-    <p>全页 ✓/★ 总览：前两节（BBO 风险、经济摩擦）的<strong>结论</strong>你全部已知（<span class="tag k">✓</span>），增量在攻击机制的白描和官方“不保证”的措辞；后三节（运维守卫、门控面、admin keys）几乎全新（<span class="tag n">★</span>），特别是 Admin keys——全站第一次系统披露“谁手里握着什么权力、权力边界在哪”。本页讲解重心：把这套权力结构讲透。</p>
+    <h2>本页导读</h2>
+    <p>这页回答的是每个打算往里放钱的人都该问的问题：<strong>这个平台最大的风险在哪里？出了事，谁有权动什么？</strong>它是「How it actually works」板块的收官页——前七页讲的都是“这套系统怎么运转”，这一页换官方自己出面，把风险面和权力面摊开给你看。</p>
+    <p>导语先亮结论：协议层面最主要的风险，是<strong>在 Hyperliquid 的订单盘上操纵 BBO 价格</strong>——一个官方承认、至今没有堵死的攻击向量。整页顺着“风险 → 经济防御 → 运维兜底 → 权力盘点”四步展开。</p>
+    <p><strong>本页分五节，各一句话预告：</strong></p>
+    <ol>
+      <li><strong>BBO jitter risk</strong>：最大风险面的白描——攻击者在盘口点差里挂一张<strong>不需要成交</strong>的小单，就能拨动 papertrade 的成交价，而合约没有任何独立参考价可以拒收这种报价。</li>
+      <li><strong>Economic frictions and exposure controls</strong>：三道写在合约规则里的经济防御（小额死区、不对称折减曲线、方向性持仓上限），以及官方对它们的诚实定位——<strong>没有一道能证明“操纵不可能或无利可图”</strong>。</li>
+      <li><strong>Operational guards</strong>：合约之外的兜底——团队自己运营的盯盘运维组，加上“市场退役”与“全局开仓闸”两个紧急开关。</li>
+      <li><strong>Permissionless and gated surfaces</strong>：盘点每类操作谁能发起——核心结论：交易必须带你的签名、提现只认你的签名、合约对用户余额<strong>没有管理员急停开关</strong>。</li>
+      <li><strong>Admin keys</strong>：三个管理角色（暂停守护者、所有者、市场运维）各自的权力清单与边界，以及全页最重的一句——所有者原则上可以改写一切规则。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-bbo">1 · BBO jitter risk：拨一下盘口就能定价</a><span class="tag n">★ 机制增量</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>先钉术语：<strong>BBO</strong> = best bid / offer，盘口上的最优买价和最优卖价；<strong>中间价 mid</strong> = 两者取平均，papertrade 的成交价就是它（pricing-bbo 页读过：<span class="tag k">✓ 已知</span>）。</p>
-    <p><span class="tag n">★ 新细节</span> 这节的增量是攻击的白描，三个要点拼出一个<strong>便宜得离谱的攻击</strong>：挂在点差之内、<strong>不需要成交</strong>、撤单即走。不成交就不用承担成交后果，攻击者花的只是“占位”期间的资金占用，换来的是整个 papertrade 市场定价基准被拨动一两个 tick。</p>
-    <p>“一两个 tick”这个量级值得圈出来：它恰好落在下一节死区 0.2bps 的射程里——这不是巧合，死区就是照着这种攻击的量级设计的。反过来说，能穿透死区的操纵需要更大的拨动，拨得越大越容易被 HL 盘口自己的套利者扳回来（报价偏离自然市场，会有人立刻来吃）。原文没展开这层，但“quote returns toward the natural market”（报价回归自然市场）半句已经暗示：操纵价是<strong>弹性的</strong>，攻击者赚的是偏离窗口里的差价。</p>
-    <p><span class="tag k">✓ 已知</span> 结论层面与你的调研第 4 条一字不差地互相印证：官方原话 “no independent reference price against which to reject the quote”（没有独立参考价可用来拒收报价）= 你调研写的“无独立偏离熔断”。更深一层这不是工程疏漏而是<strong>结构性宿命</strong>：papertrade 无订单簿、无撮合，价格 100% 外包给 HL，信任 HL 盘口未被操纵是这条信任链上不可替换的一环。</p>
+    <h2><a href="#o-bbo">BBO jitter risk</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>节名直译“BBO 抖动风险”。先钉住两个术语，本节和后面几节都靠它们：<strong>BBO</strong> = Best Bid/Offer，盘口上的最优买价与最优卖价——买方愿意付的最高价、卖方愿意收的最低价；<strong>中间价（mid）</strong>= 两者取平均，而 papertrade 的成交价正是这个中间价。</p>
+    <ol>
+      <li><strong>这段在说什么：成交价是从别人家的盘口“借”来的。</strong>Papertrade 自己没有订单簿、没有撮合，开仓平仓一律读 Hyperliquid 订单盘的 BBO 中间价。你在 papertrade 上按“开多”，成交价 = 此刻 Hyperliquid 上 BTC 盘口的（买一价 + 卖一价）÷ 2。这个设计换来零点差零滑点的体验，代价是把定价权整个外包了出去。</li>
+      <li><strong>攻击的土壤：点差窄但不是零。</strong>点差（spread）= 买一价与卖一价之间的缝隙。BTC、ETH 这类大市场的自然点差非常窄——比如买一 $100,000、卖一 $100,001，中间价 $100,000.5。窄，说明市场健康；不是零，说明缝里站得下单。</li>
+      <li><strong>攻击手法：在缝里“占个位”，根本不用成交。</strong>攻击者在点差之内挂一张小额限价单（limit order：指定价格、挂在盘口上等成交的单子）。这张单<strong>不需要真的成交</strong>——只要它“坐在内侧”，最优买价或最优卖价就变了，中间价随之移动一两个 tick（最小报价单位）。接上面的例子：挂一张 $100,000.5 的买单，买一就从 $100,000 变成 $100,000.5，中间价从 $100,000.5 抬到 $100,000.75——只挪了两毛五。攻击的全部成本只是挂单期间占用的资金，因为单子随时可撤、从不承担成交后果，便宜得离谱。</li>
+      <li><strong>攻击怎么赚钱：在扭曲价上开/平仓，等价格弹回。</strong>拨动 BBO 之后，攻击者可以按被扭曲的中间价开或平一个 papertrade 仓位。比如把中间价压低后开多 1 BTC，等报价“回归自然市场”（HL 盘口自己的套利者会迅速吃掉异常报价、把价格扳回来）再平掉——假设压低到 $100,000.5 开多、弹回 $100,001 平仓，1 BTC 赚 $0.5。单次很小，但成本极低、可以反复做，积少成多。</li>
+      <li><strong>为什么防不住：没有独立参考价可以“验货”。</strong>本节最关键的一句：定价管线里<strong>没有任何独立参考价</strong>可以拿来对比、拒收可疑报价。合约看到中间价从 $100,000.5 变成 $100,000.75，它无法分辨这是正常波动还是有人挂单拨的。结构性原因也简单：价格 100% 读 HL 盘口，“信任 HL 盘口未被操纵”是这条信任链上不可替换的一环。</li>
+      <li><strong>官方的态度：这是真实的残留风险。</strong>原文用词是 “a real residual risk”——不是理论推演，而是承认它存在、当前无解。下一节的三道经济防御，全部是围绕这个“打不死”的威胁设计的减伤手段，而不是免疫。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-frictions">2 · 三道经济摩擦：压收益，不验价格</a><span class="tag k">✓ 结论已知</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 三道控制你全见过：死区 0.2bps 与不对称折减是三层收费的前两层（四账户逐笔复算验证过），OI 上限 $1B + 10% 滞回带（$9 亿–$11 亿）是你调研第七节的原样。这节的增量不在控制本身，在<strong>官方对自家防御的定位语</strong>：第一段就承认 “none is proof that BBO manipulation is impossible or unprofitable”——三道闸没有一道是“操纵不可能或无利可图”的证明。</p>
-    <p>为什么只能“压”不能“拒”？上一节已经给出答案：没有独立价格可对比，合约在链上<strong>无法判定“这个 BBO 是假的”</strong>。所以全部防御只能作用在收益端（让你操纵了也少赚），而不是价格端（拒收可疑报价）。操纵者过三道闸后的算账单：</p>
-    <div class="flow">拨动 BBO 一两个 tick，开仓 → 回归 → 平仓
-   ↓
-① 死区 0.2bps：小于它的利润直接归零
-   ↓
-② 折减曲线：小波动砍最狠（0.1% 波动约砍 26%）
-   ↓
-③ OI cap：操纵要堆敞口，每方向 $1B 封顶
-   =
-收益被层层剥皮，但不为零 —— 残留风险成立</div>
-    <p><span class="tag n">★ 新细节</span> OI cap 有个容易误读的地方，官方专门澄清：“not a $1 billion total-OI ceiling, a loss ceiling”——它<strong>不是全站总上限、不是亏损上限</strong>，只是新开仓的限速器。含义：某方向被操纵者堆满后，你<strong>新开仓会进不去</strong>（超 cap 直接 revert），但已开的仓照样按可能被拨动的 BBO 结算。保护是“进门票”，不是“在座各位的保险”。</p>
-    <p>推论（非原文，标注清楚）：你的清算与平仓也按 BBO 结算，BBO 被拨动时你的强平线同样被拨动——这属于本页承认的“残留风险”范畴，但官方没有展开清算操纵场景。你回测里 1000x 合成策略 1390 笔 46 次清算、每次 -100% 保证金——那个回测价格来自 HL 真实盘口，没叠加操纵；真遇上蓄意拨动，损失只会更糟。</p>
+    <h2><a href="#o-frictions">Economic frictions and exposure controls</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>节名直译“经济摩擦与敞口控制”。原文开头先把丑话说尽：协议有三道相关控制，但<strong>没有一道能证明 BBO 操纵“不可能”或“无利可图”</strong>。为什么只能“减伤”不能“拒收”？上一节已经给出答案——链上无法判定“这个 BBO 是假的”，所以防御全部作用在收益端：让你操纵了也少赚、想堆仓也堆不大。逐道讲：</p>
+    <ol>
+      <li><strong>第一道：0.2 bps 抖动保护死区（deadband，死区 = 直接抹掉的利润区间）。</strong>先补单位：bps = 基点，1 bps = 万分之一（0.01%），0.2 bps = 0.002%。规则只作用于<strong>盈利平仓</strong>：若原始利润小于 <code>entryPrice / 50000</code>（恰好约等于价格的 0.2 bps），这笔利润<strong>先归零</strong>，再走影响曲线；若利润更大，也<strong>先扣掉这个量</strong>再进入折减。举例：入场价 $100,000，死区宽度 = 100,000 ÷ 50,000 = $2——赚 $1.9 平仓，一分拿不到；赚 $102 平仓，先扣 $2，剩下的 $100 再折减。为什么这么设计：上一节说过，拨动一两个 tick 的差价就是几毛钱量级，恰好被死区罩住——最小号的操纵利润被直接抹平，代价是普通用户的最小微利也被顺带收走。</li>
+      <li><strong>第二道：不对称影响曲线（asymmetric impact curve）。</strong>盈利平仓要过一道折减（haircut，直译“剪发”，即从盈利里剪掉一部分，曲线细节见 asymmetric-impact 页），而且<strong>波动越小、剪得越狠</strong>。举例（示意）：同样 $100 的盈利，来自 0.1% 小波动的会被剪掉一大截，来自 5% 大波动的几乎不剪。它的妙处是<strong>不需要对比任何独立价格</strong>——只看“这笔盈利对应的波动幅度有多大”，就能削掉相当一部分小幅 BBO 拨动的收益。“不对称”指它只砍盈利端：亏损平仓不打折，亏多少赔多少。</li>
+      <li><strong>第三道：可配置的方向性持仓上限（directional OI caps）。</strong>OI = open interest，未平仓量——某个方向上所有还没平掉的仓位的总名义价值。规则：每个品种（instrument）有<strong>独立的多头上限与空头上限</strong>，一笔会突破所选方向上限的新开仓直接被拒（revert：交易回滚，像没发生过）。上线配置：由 keeper（链下运维员，替合约跑腿的程序/人员）把每方向上限设为“当前 OI + 按当前 BBO 计价值 $10 亿的资产量”。举例：某方向当前 OI = $3 亿，上限就是 $13 亿——普通人开 $5,000 随便开，但有人想一口气堆 $10 亿敞口去撬价格，就进不来。<strong>滞回带（hysteresis band，故意留出的“迟钝区”，防止在临界点附近来回抖动、频繁调参）</strong>：余量在 10% 带内（$9 亿–$11 亿之间）keeper 不动手，出了带才向“当前 OI + $10 亿”重建。<strong>官方专门澄清的误读点</strong>：这些只是对“新开仓方向敞口”的限制——不是 $10 亿全站总 OI 上限，不是亏损上限，更不是“操纵赚不到钱”的担保。推论：某方向被堆满后，你新开仓进不去，但已开的仓照样按可能被拨动的中间价结算。</li>
+      <li><strong>三道合起来的效果与边界。</strong>原文收尾：合在一起能<strong>压低操纵收益</strong>、<strong>限制新方向敞口能堆多大</strong>——仅此而已。一个“非零、未交叉”的被操纵 BBO 依然能通过 oracle（预言机：合约直接读取的链上价格来源）校验——“非零”指报价还存在，“未交叉”指买价仍低于卖价、盘口形式上完全正常。只要拨动没把盘口拨到格式异常，合约照单全收。<strong>残留操纵与 LP 亏损的风险继续存在</strong>——LP = 流动性池（与你对赌的资金池），操纵者赚走的每一分钱，最终由 LP 和排队赔付的用户埋单。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-guards">3 · Operational guards：人盯 + 一键报废</a><span class="tag n">★ 新细节</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节</span> 这一节你的调研完全没碰过。三个守卫分两层：<strong>keeper 盯盘是“人肉层”</strong>——团队自己运营一组 keeper（链下运维员，替合约跑腿），盯 BBO、OI、持仓健康，跑收割和清算；<strong>退役与全局闸是“合约层”</strong>——写死在代码里的紧急开关。出事的处置顺序显而易见：先靠人发现，再由有权限的角色动手。</p>
-    <p>市场退役（market retirement）三个关键词：<strong>永久</strong>（退役 ID 永不再收新开仓）、<strong>冻结</strong>（退役那一刻的 BBO 快照成为该 ID 永久的平仓价）、<strong>不可逆</strong>（不能撤销）。官方解释了为什么故意做成不可逆：堵“重开市场”一类的绕道攻击——如果市场能重开，攻击者就能用重开机制做文章。宁可错杀整个市场，不给二次机会；要再上架，换全新 instrument ID。</p>
-    <p>全局闸与退役的对照（原文散在两处，收拢成一张表）：</p>
-    <table>
-      <tr><th></th><th>全局开仓闸</th><th>市场退役</th></tr>
-      <tr><td>可逆性</td><td>可逆（解除后照常）</td><td><b>不可逆</b></td></tr>
-      <tr><td>价格</td><td>不冻结，BBO 照浮动</td><td>冻结在退役瞬间</td></tr>
-      <tr><td>存量仓位</td><td>照常按实时价平仓</td><td>只能按冻结价平</td></tr>
-      <tr><td>谁拉 / 谁解</td><td>guardian 拉，<b>仅 owner 解</b></td><td>guardian 拉，无人能解</td></tr>
-    </table>
-    <p>表里最值得玩味的是权限不对称：<strong>guardian 只能踩闸、没有钥匙松闸</strong>。紧急时刻不需要多人共识（一脚踩下去），恢复却必须 owner 出手。这是个“单向棘轮”设计——防的是乱开闸，代价是误拉一次也要 owner 亲自来解。</p>
-    <p>第三条 trailing OI cap 与第二节是同一套机制（$1B 余量 + 10% 滞回带）的操作层复述，快速滑过即可。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-surfaces">4 · 谁能动你的钱：三种操作面</a><span class="tag n">★ 新细节</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节</span> 这节其实是一张权限表，原文按“门控/公共/管理员”混着写，收拢后一目了然：</p>
-    <table>
-      <tr><th>操作</th><th>谁能执行</th><th>关键约束</th></tr>
-      <tr><td>开/平仓、session key 注册、代理部署、质押</td><td>relayer（官方中继器）提交</td><td>必须带用户钱包/session key 签名，链上校验</td></tr>
-      <tr><td>提现 <code>withdrawToCore</code></td><td>用户钱包直接调用</td><td><b>不经 relayer</b></td></tr>
-      <tr><td>提现 <code>withdrawToCoreBySig</code></td><td>任何人提交</td><td>必须带用户真实钱包签名</td></tr>
-      <tr><td>清算、队列收割、sweep/finalize、推 staker 费</td><td>任何人（公共维护路径）</td><td>逻辑确定，无裁量空间</td></tr>
-    </table>
-    <p>relayer 的定位对照你的影子盘结论：你的每笔交易都从官方中继出去——txHash 在 HL 主网 909 万笔成交零命中的原因，builder-codes 页已用官方文字对照过一次。但这页补上了关键的一半：<strong>relayer 是“腿”不是“手”</strong>——没有你的签名，它只是个广播员，动不了你的账户。</p>
-    <p>全页对用户最友好的一句是收尾那句：“The contract has no admin kill-switch on user balances”（合约对用户余额没有管理员急停开关）。大白话：不存在“管理员一键冻结你的余额”。你资产的三种形态——可用余额、持仓保证金、排队债权抵押——在当前代码下都不是管理员可以伸手的地方。</p>
-    <p>实操含义：提现通道不走 relayer 审批，只认签名。“钱能不能拿回来”不取决于运营方态度或客服工单，只取决于你手里有没有那把签名钥匙。对一个 2026 年还敢打“对赌盘”招牌的平台，这条通道的硬度是信任评估里分量最重的一格。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-admin">5 · Admin keys：权力金字塔（本页核心）</a><span class="tag n">★ 全页最大增量</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节</span> 三个角色按权力从大到小排，原文逐条列出的能力收拢成一张对照表：</p>
-    <table>
-      <tr><th>角色</th><th>能做</th><th>不能做</th><th>制衡</th></tr>
-      <tr><td><b>Pause guardian</b>（暂停守护者）</td><td>退役市场（冻结 oracle，不可逆）、拉全局闸</td><td>不能解除自己拉的闸</td><td>无——单向棘轮</td></tr>
-      <tr><td><b>Owner</b>（所有者）</td><td>调费率/折减参数、设 dev 收款人并独占 dev 费领取、换 relayer/keeper、上新市场、充值对账补记、<b>升级合约实现</b></td><td>——原文没给它列任何“不能”</td><td>无</td></tr>
-      <tr><td><b>Market keeper</b>（市场运维）</td><td>调各方向 OI cap、定最低保证金/最低仓位价值</td><td>不能动用户抵押品、不能冻结 oracle、不能碰折减曲线</td><td>cap 设 0 = 变相停开（不冻价）</td></tr>
-    </table>
-    <p>全页最重的一句话是 owner 条目末尾：“The contracts are proxied, so in principle the owner can do anything the implementation can be rewritten to do.”（合约是代理模式，原则上实现能被改写成什么样，owner 就能做什么。）<strong>代理合约</strong>（proxy pattern）：用户交互的合约地址固定不变，真正的业务逻辑放在“实现合约”里，owner 把指针一换，全部规则换血。翻译成大白话：<strong>前面所有的“没有”和“不能”——没有急停开关、keeper 不能动你的钱——都只在当前实现代码下成立；owner 升级一次，全部条款重新措辞。</strong></p>
-    <p>这就是你调研第 2 条“参数非硬承诺”的完全体：不止费率和折减曲线，连“合约没有 kill-switch”这条安全承诺本身也在可升级范围内。官方敢把这句写进文档是诚实的加分项，但诚实不等于安全——它只是把权力的真实边界告诉你。</p>
-    <p>权力结构三层总结：</p>
+    <h2><a href="#o-guards">Operational guards</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>节名直译“运维守卫”。上一节的三道防御写在合约规则里，这一节换成“合约之外的人与开关”，分两层：<strong>人盯</strong>（发现异常）+ <strong>开关</strong>（处置异常）。逐条讲：</p>
     <ul>
-      <li><strong>Owner = 立法权 + 修宪权</strong>：改参数（日常立法）+ 换实现（重写宪法），文档承认它“原则上无所不能”；</li>
-      <li><strong>Guardian = 紧急刹车权</strong>：只能踩不能松，刹车后交由 owner 收尾；</li>
-      <li><strong>Keeper = 参数微调权</strong>：限速器级别，调上限、定门槛，碰不到钱和价格。</li>
+      <li><strong>严密的盯盘 keeper 组。</strong>协议团队自己运营一组活跃的 keeper（链下运维员，替合约跑腿的程序/人员），常盯三样东西：BBO 报价、未平仓量、每个在册持仓的健康度；同时负责执行队列收割（harvest：把赔付队列里当下赔得起的欠款推进付账）与清算（liquidation：把保证金不足的仓位强制平掉）。这是整套风控唯一的“人肉层”——异常靠他们发现，处置靠下一条的紧急开关动手，而谁握有动手权限，第五节细讲。</li>
+      <li><strong>终极手段：市场退役 + 全局开仓闸。</strong>暂停守护者（pause guardian：握有“紧急暂停”权限的角色，第五节细讲）若发现某个市场异常，可将该市场 ID <strong>退役</strong>（retire）。退役三个关键词：<strong>永久</strong>——退役 ID 永远不再接受任何新开仓；<strong>冻结</strong>——存量仓位仍可平掉，但只能按退役那一刻冻结的 BBO 计算平仓价；<strong>不可逆</strong>——退役不能撤销。为什么故意做成不可逆：如果市场能重开，“重开机制”本身会变成新的绕道攻击面（攻击者围绕重开做文章），干脆堵死——宁可整个市场报废，不给二次机会；产品日后要再上架，就换一个全新的 instrument ID（品种标识，相当于新开一个市场号）。旁边还有个<strong>独立的全局交易暂停</strong>：挡住所有市场的新开仓、不动价格、<strong>可逆</strong>——这是“情况可疑但还没到报废地步”时的轻量选项。</li>
+      <li><strong>滑动的 OI 上限执行者（trailing OI cap operator）。</strong>市场 keeper 按上一节配置的策略对多空两侧各自独立执行：目标始终是“当前 OI + $10 亿按 BBO 计价的余量”，且余量离开 10% 滞回带（出 $9 亿–$11 亿区间）才动手调整。它是第二节第三道防御的日常执行层——一句话记住：<strong>上限不是写死的常数，而是有人（程序）按规则拖着走的活目标。</strong></li>
     </ul>
-    <p>这页文档里<strong>没有出现任何制衡 owner 的机制</strong>。</p>
-    <p><span class="tag n">★ 原文留白</span> 评估 admin key 风险有两个行业标尺问题，本页只字未提：owner 是单个私钥（EOA，外部账户，一把钥匙说了算）还是多签（multisig，几个人里凑够门槛人数才能动手）？参数改动有没有时间锁（timelock，改动公示一段时间后才生效，给用户留撤资窗口）？在答案出现之前，理性假设是“<strong>单点、即时生效</strong>”。这是空白标注，不是事实陈述——宁按最坏情况设防。</p>
-    <p>另有一个值得单独圈出的入口：owner 可对 sweep 失败的充值做 reconcile（对账补记）。用途是补救、方向是“帮你入账”，但这是三个角色里唯一会直接触碰用户充值记录的权力——同样受“当前实现”约束，同样随升级可变。</p>
   </div>
 
   <div class="note-card">
-    <h2>6 · How 板块收官：信任账本 + 下一站</h2>
-    <p>上页预告校对：builder-codes 页结尾猜这页“会展开清算与强平细节，可对照回测的清算成本数字”——<strong>猜错了方向</strong>，如实记录：本页零清算细节（那些在 learn/liquidations 页），讲的是操纵面与权力面。46 次清算、每次 -100% 保证金那组对照数字，留给 liquidations 带读时用。</p>
-    <p>至此 How it actually works 板块 8 页全部读完，一句话一张图收个尾：</p>
-    <div class="flow">① architecture      影子盘：合约+USDC 账本+HL 盘口，交易不在 HL 账本
-② pricing-bbo       成交价 = BBO 中间价，预编译直读，无点差滑点
-③ asymmetric-impact 赢家三层扣减：死区→折减→2%，只砍盈利
-④ solvency-queue    LP 没钱赔就打白条，FIFO 队列，亏损保证金优先赔付
-⑤ mint-curve        PAPER 只能靠亏损铸造，LP 越穷铸得越快
-⑥ deposits          充值先进 CREATE2 预定地址，满 10 USDC 扫入账本
-⑦ builder-codes     未上线：第三方前端从 LP 收入分 1%
-⑧ risk（本页）       操纵残留无解 + 权力金字塔：owner 一人之下无制衡</div>
-    <p>把这页压成三行可执行的信任账本：</p>
+    <h2><a href="#o-surfaces">Permissionless and gated surfaces</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>节名直译“无需许可与设门控的操作面”——盘点每类操作走哪条通道、谁有权发起。理解它的钥匙只有一个词：<strong>签名</strong>——链上世界，一笔操作只有带着你的私钥签名才算数，谁持签名谁说了算。逐条看：</p>
     <ul>
-      <li><strong>价格面</strong>：信任 100% 外包给 HL 盘口，操纵残留官方承认无解，防御只有“让你少赚”没有“拒收假价”——小额玩无所谓，往 $10M 名义上限打的大仓位要掂量这个面。</li>
-      <li><strong>资金面</strong>：提现只认你的签名、余额无急停开关、维护路径公共化——“拿回自己的钱”是硬通道，这是全页对用户最有利的事实。</li>
-      <li><strong>规则面</strong>：owner 可升级一切，“今天的规则”不承诺是“明天的规则”；多签/时间锁信息缺失，按“单点、即时生效”假设对待。</li>
+      <li><strong>交易通道：中继器代发，签名还是你的。</strong>开仓、平仓、会话密钥注册、代理部署、质押动作，全部经由 Papertrade 的中继器（relayer：官方运营的代发服务器），由配置好的中继器密钥经批量执行合约（batch executor：统一拆包、逐条派发的入口合约）提交。三个动作顺手解释：会话密钥（session key）= 你授权给交易软件的“子钥匙”，作用受限，注册后单笔操作不必每次弹钱包；代理部署（proxy deployment）= 为你的充值/账户生成智能合约钱包；质押（staking）= 把 PAPER 代币锁进合约换取收益。关键是这句：<strong>每个意图（intent：签好名的操作声明）仍要用户钱包或会话密钥签名，并上链校验</strong>——中继器只是“腿”，替你广播；拿不到你的签名，它动不了你的账户。</li>
+      <li><strong>提现通道：完全握在用户手里。</strong>两个函数：<code>withdrawToCore</code>（提现到 HyperCore 账户）由你的钱包直接调用，不经中继器；<code>withdrawToCoreBySig</code>（按签名提现）谁都可以替你提交，但必须带你的真实钱包签名。大白话：“钱能不能拿回来”不取决于运营方批不批，只取决于你手里有没有那把签名钥匙。</li>
+      <li><strong>公共维护路径：谁都可以执行。</strong>清算、队列收割、sweep/finalize 维护（把暂存地址里的充值扫入账本/做收尾）、推送 Exchange 持有的质押者费用——这些活儿没有专职操作员，任何人都能跑。为什么开放：这些操作逻辑写死在合约里、结果确定、无裁量空间；开放执行意味着<strong>不依赖任何特定服务器在线</strong>——某个运维停机，任何人都能接着跑，协议不停车。</li>
+      <li><strong>没有急停开关：管理员冻结不了你的余额。</strong>原文原话：合约对用户余额<strong>没有管理员急停开关</strong>（kill-switch：一键断电式的紧急开关）。你的价值在合约里只有三种形态：<strong>可用余额</strong>（账上没动用的钱）、<strong>持仓保证金</strong>（押在开着仓位里的钱）、<strong>排队中的债务抵押品</strong>（亏损仓位赔不起时被扣进赔付队列的保证金）——三种形态都不是管理员能伸手的地方。</li>
     </ul>
-    <p>下一站：新板块 <strong>Martingaler LP</strong> 的第 1 页「Overview」（马丁格勒 LP 总览，原文 8.4K 字）——对手盘的总账本。你的研究主线“用户亏损充实 LP、LP 破产打白条”将在这页看到官方完整版，LP 一侧怎么看待“和全体用户对赌”这件事，也会第一次有官方口径。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-admin">Admin keys</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>全页分量最重的一节：官方系统列出<strong>谁手里握着什么权力、边界在哪</strong>。开场一句定调：三个角色，每个只管一小块地盘——但其中有一个例外。逐个讲：</p>
+    <ul>
+      <li><strong>暂停守护者（pause guardian）——只能踩刹车，没有钥匙松闸。</strong>两件事可做：退役某个品种 ID，或拉起全局开仓闸。退役细节在这里补全：<strong>市场退役会冻结 oracle</strong>（预言机：合约读取外部价格的通道）——退役那一刻的 BBO 快照成为该 ID <strong>永久的平仓价</strong>；退役 ID 不能解冻、不能重开，日后重上用全新 ID；存量仓位仍可按冻结价平掉。全局闸则挡住<strong>所有市场</strong>的新开仓，但<strong>不冻结价格</strong>。权力不对称是精髓：全局闸 guardian <strong>能拉、不能解</strong>——只有 owner 能解除。这是“单向棘轮”设计：紧急时刻一脚踩下不需要任何人批准；恢复必须由更高角色出手，防的是守护者权限被劫持后乱开闸。</li>
+      <li><strong>Owner（所有者）——唯一的全能角色。</strong>清单逐条过：调整影响曲线与费率参数；设定 dev 费（开发者费，平台抽成）收款人，且<strong>只有 owner 能领取累计 dev 费</strong>；更换配置的中继器/keeper；上架新市场；对正常 sweep 失败的充值做对账补记（reconcile：链上钱到了、账没记上时手动补平——三个角色里唯一直接触碰用户充值记录的权力）；以及最重的一条——<strong>升级合约实现</strong>。最后一条的分量来自“代理（proxy）模式”：用户交互的合约地址固定不变，真正的业务逻辑住在“实现合约”里，owner 把指针一换，全部规则换血。所以原文写出全页最重的一句话：<strong>“原则上，实现代码能被改写成什么样，owner 就能做什么。”</strong>——本页前面所有的“没有”和“不能”（没有余额急停、keeper 碰不到你的钱），都只在“当前这份实现代码”下成立；owner 升级一次，条款重新措辞。</li>
+      <li><strong>市场 keeper（market keeper）——参数微调员，碰不到钱和价。</strong>三件事：调整各资产各方向的 OI 上限；掌握开仓的最低保证金与最低仓位价值（仓位价值 = 保证金 × 杠杆，举例：$1,000 保证金 × 100 倍杠杆 = $100,000 仓位价值，达不到门槛就开不了仓）；把某方向上限设为 0，等于变相暂停该方向新开仓。但注意与暂停守护者的本质区别：这种“变相暂停”<strong>不冻结 oracle</strong>——BBO 照常浮动，存量仓位照常按实时中间价结算。边界原文写得清清楚楚：不能动用户抵押品、不能冻结 oracle、不能碰影响曲线。</li>
+    </ul>
+    <p>收拢成一句权力结构：<strong>owner 独大</strong>——改参数是日常立法，换实现是重写宪法；<strong>guardian</strong> 是只能踩不能松的紧急刹车；<strong>keeper</strong> 是限速器级别的微调。另记一条阅读心态（原文未提，如实标注）：本页没说 owner 是单人密钥还是多签（multisig：多个密钥凑够约定人数才能动手），也没说参数改动有没有时间锁（timelock：改动公示一段时间后才生效）——在官方补齐之前，把“今天读到的每条规则”都当作“owner 可随时重写的规则”来理解最稳妥。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li><strong>最大风险官方自己承认没堵死</strong>：成交价完全读 Hyperliquid 的 BBO 中间价，在点差里挂一张不需要成交的小单就能拨动它一两个最小报价单位，而合约没有独立参考价可以拒收——官方原话叫“真实的残留风险”。</li>
+      <li><strong>三道经济防御只做“减伤”，不做“免疫”</strong>：0.2 bps 死区抹掉最小号的操纵利润；不对称折减曲线在最小波动上砍得最狠、且不需要对比独立价；每方向 $10 亿余量的 OI 上限限制敞口能堆多大。被拨动但形式正常的 BBO 照样能过 oracle——操纵与 LP 亏损的残留风险仍在。</li>
+      <li><strong>合约之外是“人盯 + 两个开关”</strong>：团队 keeper 组盯 BBO、未平仓量与持仓健康，并跑收割与清算；异常时的处置分两级——全局开仓闸（可逆、只停开仓、不冻价）与市场退役（不可逆、冻结价格、永不再开）。</li>
+      <li><strong>你的钱只认你的签名</strong>：交易经中继器代发但每笔必须带你的签名；提现两个函数都以你的签名为唯一凭证；清算、收割等维护路径谁都能跑（逻辑写死、无裁量、不依赖特定服务器）；合约没有管理员冻结余额的急停开关。</li>
+      <li><strong>权力金字塔的顶点是 owner</strong>：guardian 只能拉闸不能解，keeper 只能调参数、碰不到钱和价；owner 能调一切参数并升级合约——代理模式下“当前合约做不到”不等于“永远做不到”，今天读到的每条安全承诺都以“当前实现”为前提。</li>
+    </ol>
+    <p>下一页预告：进入新板块「Martingaler LP」的第一页「Overview」——视角换到对手盘，看 LP 这个资金池怎么看“和全体用户对赌”这件事。</p>
   </div>
 
 </div>

@@ -113,10 +113,9 @@
 
 <header class="top">
   <h1>对照阅读 ·「Trades and pricing」（成交与定价）</h1>
-  <div class="sub">papertrade 官方文档 · How it works 第 1 页 · 已在聊天中带读，本页为对照阅读固化版 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-trades-pricing.md</div>
+  <div class="sub">papertrade 官方文档 · How it works 第 1 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-trades-pricing.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    左栏 = 官方原文全文 + 【译】文；右栏 = 逐节完整讲解
     右栏讲解标题可点击跳到左栏对应原文位置
   </div>
 </header>
@@ -130,7 +129,7 @@
 
     <h1 id="o-intro">Trades and pricing</h1>
     <p class="doc-lead">What a trade looks like from the trader's side, and where the price comes from.
-    （从交易者角度看重仓是什么样，以及价格从哪来。）</p>
+    （从交易者角度看一笔交易是什么样的，以及价格从哪来。）</p>
 
     <p>To open a trade, you pick a market (BTC or ETH for now), pick a
     direction (long or short), pick how much margin you want to commit and
@@ -138,14 +137,14 @@
     position immediately at Hyperliquid's order-book mid price. Closing
     works the same way: you click, the protocol reads the current mid, and
     your PnL settles against the LP.</p>
-    <p>【译】开仓时你选市场（目前是 BTC 或 ETH）、选方向（多或空）、选要投入的保证金和其上加多少杠杆，然后点击。协议立即按 Hyperliquid 的盘口中间价开出仓位。平仓同理：你点击，协议读取当前中间价，你的盈亏与 LP 结算。</p>
+    <p>【译】开仓时你选市场（目前是 BTC 或 ETH）、选方向（多或空）、选要投入的保证金以及在其上加多少杠杆，然后点击。协议立即按 Hyperliquid 的盘口中间价开出仓位。平仓同理：你点击，协议读取当前中间价，你的盈亏与 LP 结算。</p>
 
     <h2 id="o-counterparty">Who you're trading against</h2>
     <p>The counterparty on every trade is the LP. There is no orderbook on
     Papertrade, no matching engine, no other trader on the other side.
     Whether you win or lose flows directly to or from the LP's balance. This
     is what lets the protocol skip slippage and funding costs entirely.</p>
-    <p>【译】每笔交易的对手方都是 LP。Papertrade 上没有订单簿、没有撮合引擎、没有另一边的其他交易者。你的输赢直接流入或流出 LP 的余额。正因如此，协议才能完全跳过滑点和资金费。</p>
+    <p>【译】每笔交易的对手方都是 LP。Papertrade 上没有订单簿、没有撮合引擎、没有另一边的其他交易者。你的输赢直接体现为资金流入或流出 LP 的余额。正因如此，协议才能完全跳过滑点和资金费率。</p>
 
     <h2 id="o-price">Where the price comes from</h2>
     <p>The price you trade at is Hyperliquid's order-book mid for that
@@ -153,14 +152,14 @@
     There's no separate price feed, no oracle committee, no admin signer.
     The price the contract sees is the same price Hyperliquid's market
     makers are quoting at that block.</p>
-    <p>【译】你成交的价格是该资产在 Hyperliquid 的盘口中间价，由智能合约直接从 Hyperliquid 网络读取。没有独立的价格源、没有预言机委员会、没有管理员签名者。合约看到的价格，就是那个区块里 Hyperliquid 做市商正在报出的价格。</p>
+    <p>【译】你成交的价格是该资产在 Hyperliquid 的盘口中间价，由智能合约直接从 Hyperliquid 网络读取。没有独立的价格源，没有预言机委员会（预言机：合约直接读取的链上价格来源），也没有管理员签名者。合约看到的价格，就是那个区块里 Hyperliquid 做市商正在报出的价格。</p>
 
     <h2 id="o-fees">Fees, funding, slippage</h2>
     <p>No funding cost, no spread, and no user-paid gas. The relayer pays
     gas. The protocol's cut comes from profitable closes: an <a
     href="learn-wins-losses-对照阅读.html">asymmetric impact</a> haircut and a 2% win
     fee. Losses are not charged above the loss itself.</p>
-    <p>【译】无资金费、无点差、无用户支付的 gas（gas 由 relayer 代付）。协议的份子来自盈利平仓：一次不对称影响折减 + 2% 赢家费。亏损不会在亏损之外再加收。</p>
+    <p>【译】无资金费率、无点差，用户也不用付 gas（链上手续费，由 relayer 代付）。协议的抽成来自盈利平仓：一笔不对称影响折减 + 2% 赢家费。亏损不会在亏损本身之外再加收。</p>
 
     <h2 id="o-margin">Margin</h2>
     <p>Each trade lives as its own self-contained position. The margin you
@@ -169,20 +168,20 @@
     out to free up collateral elsewhere. There's no cross-margining between
     positions, no isolated-vs-cross toggle, no leverage adjustment after the
     fact.</p>
-    <p>【译】每笔交易都是自包含的独立仓位。开仓时投入的保证金会一路锁到仓位结束：不能追加保证金去推迟清算，也不能抽出保证金腾挪到别处。仓位之间没有交叉保证金，没有逐仓/全仓切换，事后不能调杠杆。</p>
+    <p>【译】每笔交易都是自成一体的独立仓位。开仓时投入的保证金会一路锁到仓位结束：不能追加保证金去推迟清算，也不能抽出保证金腾挪到别处。仓位之间没有交叉保证金，没有逐仓/全仓切换，事后不能调杠杆。</p>
     <p>The only way to edit a position is to close it (you decide when, full
     size only) or have it liquidated (the protocol decides when, by hitting
     your bust price). Want to scale into the same direction? Open a second
     position. Want to take some risk off the table? Close this one and open
     a smaller one.</p>
-    <p>【译】编辑仓位的唯一方式是平掉它（何时平你说了算，只能全平）或被清算（何时爆协议说了算——触及你的 bust price）。想同方向加码？再开一仓。想减点风险？平掉这仓，再开个小仓。</p>
+    <p>【译】编辑仓位的唯一方式是平掉它（何时平你说了算，只能全平）或被清算（何时爆是协议说了算——触及你的爆仓价）。想同方向加码？再开一仓。想减点风险？平掉这仓，再开个小仓。</p>
 
     <h2 id="o-cap">What's available, what's the cap</h2>
     <p>BTC and ETH today, both with up to <strong>1000× leverage</strong>. A
     single position's notional (margin × leverage) can be up to
     <strong>$10M</strong>. Markets are added by the contract owner and are
     limited to assets that exist on Hyperliquid's order book.</p>
-    <p>【译】目前有 BTC 和 ETH，都支持最高 1000 倍杠杆。单仓名义价值（保证金 × 杠杆）上限 $10M。市场由合约 owner 添加，仅限 Hyperliquid 盘口上存在的资产。</p>
+    <p>【译】目前有 BTC 和 ETH，都支持最高 1000 倍杠杆。单仓名义价值（保证金 × 杠杆）上限 $10M。市场由合约所有者添加，仅限 Hyperliquid 盘口上已有的资产。</p>
   </div>
 </div>
 
@@ -191,75 +190,90 @@
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>How it works 板块第 1 页，官方给“一笔交易的一生”画的总纲：怎么开（对赌 LP、按 HL 中间价）、价格哪来（直读盘口）、钱怎么收（只在盈利平仓收）、仓位怎么管（保证金锁死）。此页已在聊天中带读过，本页把讲解固化成对照阅读版。</p>
-    <p><span class="tag k">✓ 已知</span>约占九成：对赌 LP、BBO mid 定价、零点差零资金费零 gas、保证金隔离、BTC/ETH 1000x、$10M 单仓上限——全部在 <code>papertrade-费率调研.md</code> 里，且费率公式已被四账户逐笔复算验证（残差中位 &lt;2%）。</p>
-    <p>值得停下来的 <span class="tag n">★ 新细节</span> 有三处，也是本页讲解的三条主线：①价格信任模型的原文直白程度（无委员会、无签名者）；②“at that block”透露的结算粒度；③Margin 节那句“想加码？开第二仓”——它把你反推报告里的拆单指纹从行为推测升级成了机制必然。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-intro">1 · 开场白：一笔交易的一生</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 选市场、选方向、选保证金和杠杆，点击即成交，一次成型；平仓同一条路。注意这里<strong>没有</strong>出现的东西：挂单、部分成交、订单状态机、成交回报延迟。</p>
-    <p>对你复算工作的意义：每笔 fill 都是完整的开/平事件，数据里不存在“下了 10 万只成交 3 万”这类脏状态。这是逐笔复算能把残差压到 &lt;2% 的数据前提——公式再对，数据有歧义也算不出干净残差。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-counterparty">2 · Who you're trading against（对手是谁）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 对手方=LP，无订单簿无撮合，输赢直接进出 LP 余额。</p>
-    <p>“无滑点”的真正含义值得说透：不是滑点小，而是<strong>市场冲击这个概念不存在</strong>。你的单子根本不进市场——量再大也推不动价格一分钱，协议只是按 mid 跟你结账。传统交易所里“大单砸穿盘口”的故事，在这里在物理上不可能发生。</p>
-    <p>回照你的“影子盘”结论：txHash 在 HL 主网 909 万笔成交中零命中——机制根源就在这节。成交不发生在 HL 账本上，HL 只是被读价格的行情源，所以 papertrade 的成交永远不可能在链上留痕，订单流角色（吃单/挂单）分析也就永久缺失（session summary 第 8.1 节照录的局限）。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-price">3 · Where the price comes from（价格从哪来）</a><span class="tag n">★ 本页核心之一</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>原文一句顶一万句：<strong>no separate price feed, no oracle committee, no admin signer</strong>（无独立价格源、无预言机委员会、无管理员签名者）。对比一下常规链上衍生品的价格路径就知道这话有多硬：</p>
-    <div class="flow">常规链上衍生品：
-  交易所行情 → 预言机节点网络（委员会/多签）
-    → 链上聚合价 → 合约读取
-  每一环都是信任假设：节点串谋、签名者拖延、feed 延迟被利用
-
-papertrade：
-  HL 做市商报价（那个区块） → 预编译直读 → 合约
-  中间环节整个删掉，只剩一条信任假设：
-  “Hyperliquid 盘口本身是诚实的”</div>
-    <p>所谓“比预言机更硬”，不是“去中心化程度更高”这种程度差，而是<strong>攻击面被删没了</strong>：收买一个小委员会、拖延几个签名者，都比操纵一个全球级盘口便宜得多。价格管线的每一寸都收窄到 HL 盘口这一个点上。</p>
-    <p><span class="tag n">★ 新细节</span> 结算粒度=区块。<strong>“the market makers are quoting at that block”</strong>——价格的刻度不是秒，更不是 1 分钟 K 线，而是区块。对秒级研究的三个含义：</p>
+    <h2>本页导读</h2>
+    <p>这页回答两个问题：<strong>一笔交易从你（交易者）这边看是什么样的</strong>——怎么开、跟谁交易、收什么费、保证金怎么管、最多能玩多大；以及<strong>成交价格从哪里来</strong>——为什么这个价格值得信。</p>
+    <p>开场白先把一笔交易的骨架画了出来，两句话讲完：</p>
     <ul>
-      <li><strong>同一秒 ≠ 同一价</strong>：NBS 同秒拆出的多笔（#400785/#400714/#400793 同秒开）若落进不同区块，mid 可能不同。反推时把同秒多笔当“同一价格环境”处理，是近似不是精确。</li>
-      <li><strong>你用的 HL 原生 1s K 线有分辨率天花板</strong>：协议结算比 1s 更细，1s K 线看不见“同一秒内先动后动”，而高手恰恰可能在这个缝隙里扣扳机。</li>
-      <li><strong>但别把翻盘希望寄托在更细的数据上</strong>：回测已判决，机械版输在“事件选择器”（何时不出手，19 枪/小时 vs 真人 1.7 枪/小时），跟数据是 1s 还是区块粒度无关。粒度是天花板的位置，不是瓶颈本身。</li>
+      <li><strong>开仓 = 四个选择 + 一次点击</strong>：选市场（目前只有 BTC 或 ETH）、选方向（做多 = 赌它涨，做空 = 赌它跌）、选投入多少保证金（开仓时押进去的本金）、选在其上加多少杠杆（拿本金放大仓位的倍数），然后点击。协议<strong>立即</strong>按 Hyperliquid 的盘口中间价（盘口上最高买价与最低卖价的平均，第 2 节细讲）开出仓位——没有挂单等待，没有部分成交。</li>
+      <li><strong>平仓走完全相同的路</strong>：你点击，协议读取当前的中间价，你的盈亏（PnL，Profit and Loss 的缩写，一笔交易赚了或亏了多少）当场与 LP（流动性池：由协议运营、和所有玩家对赌的大资金池）结算。开仓和平仓之间，没有第三种操作。</li>
+    </ul>
+    <p>正文共五节，与左栏小节一一对应：</p>
+    <ol>
+      <li><strong>你的对手是谁</strong>——每笔交易的对面都是 LP，没有任何其他交易者；</li>
+      <li><strong>价格从哪来</strong>——Hyperliquid 的盘口中间价，由合约直接读取，中间环节一个都没有；</li>
+      <li><strong>费用</strong>——零资金费率、零点差、gas 有人代付，协议只在盈利平仓时收两笔钱；</li>
+      <li><strong>保证金</strong>——开仓即锁死，仓位完全独立、互不相通；</li>
+      <li><strong>市场与上限</strong>——BTC/ETH 两个市场、最高 1000 倍杠杆、单仓 $10M 封顶。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-counterparty">Who you're trading against（你的对手是谁）</a><span class="jump">↩ 跳到左栏原文</span></h2>
+    <ul>
+      <li><strong>这段在说一件事</strong>：你在 papertrade 上的每一笔交易，对面站的都是 LP（流动性池），从头到尾没有第二个人参与。你不是在猜"别的交易者会怎么做"，你是在和池子直接对赌。</li>
+      <li><strong>三个"没有"逐个看</strong>：没有订单簿（交易所里所有人挂出的买卖单列表）、没有撮合引擎（把买单和卖单配对成交的机器）、没有另一边的其他交易者。传统交易所里你之所以买得到，是因为恰好有陌生人想卖；这里没有这个环节，交易的另一头永远是池子。</li>
+      <li><strong>输赢怎么走账</strong>：你赢了，钱从 LP 的余额直接划进你的账户；你输了，钱直接划出你的账户进 LP。每一笔交易都是"你对池子"的二人结算。举例：你在 $100,000 的价格开 1 BTC 多仓，后来涨到 $110,000 平仓，赚到的 $10,000 就是 LP 从池子余额里直接划给你的——中间不存在"接走你仓位的买家"。</li>
+      <li><strong>为什么因此没有滑点</strong>：滑点是指你下单时看到的价格和实际成交价之间的差，它来自"你的单子进入市场、把价格砸偏了"。而这里你的单子根本不进入任何市场——哪怕开 $10M 的大仓也推不动价格一分钱，协议只是照中间价跟 LP 结账，滑点这个概念在物理上就不存在。</li>
+      <li><strong>为什么因此没有资金费率</strong>：资金费率是永续合约市场上多空双方定期互付的一笔钱，用途是把合约价格"拴"在现货价格附近。papertrade 的价格本来就直接读 Hyperliquid 的真实盘口（下一节），不需要任何机制去拴价格，这笔费用自然也不存在。</li>
     </ul>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-fees">4 · Fees, funding, slippage（费率）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 本节是「Wins and losses」页的索引句：无资金费、无点差、gas 由 relayer 代付；协议份子只在盈利平仓收（不对称影响折减 + 2% 赢家费），亏损不加收。三层收费的完整公式（0.2bps 死区 → 折减 scale ≤0.9 → 2%）在该页对照阅读里，四账户逐笔复算残差中位 &lt;2% 已验证。</p>
-    <p>relayer 代付 gas 这半句对你的复算有个 quietly 重要的含义：成本公式里<strong>天然没有 gas 项</strong>——不需要估 gas 波动、不需要按区块拥挤度修正。这也是残差能压干净的原因之一：协议把交易成本的结构删得太简单，简单到可以精确复算。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-margin">5 · Margin（保证金）</a><span class="tag n">★ 本页核心之二：官方盖章</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 规则清单：保证金开仓即锁死、不可追加推迟清算、不可抽回腾挪、无交叉保证金、无逐仓/全仓切换、事后不可调杠杆。编辑仓位的唯一方式：平（全平，你选时机）或爆（协议按 bust price 选时机）。</p>
-    <p><span class="tag n">★ 官方盖章 ①</span> <strong>“Want to scale into the same direction? Open a second position.”</strong>（想同方向加码？开第二仓。）这句把反推报告里的拆单指纹从“行为推测”升级为“机制必然”——在 papertrade 上，加仓和开新仓是<strong>同一个动作</strong>，每笔都独立带保证金、独立清算线：</p>
+    <h2><a href="#o-price">Where the price comes from（价格从哪来）</a><span class="jump">↩ 跳到左栏原文</span></h2>
     <ul>
-      <li><strong>NBS 同秒拆单</strong>（report_nbs：53 笔合并仅 40 个逻辑入场簇，#400785/#400714/#400793 同秒开）——他的“爆发式开火”不是把一个仓位滚大，而是一排并列的独立仓。</li>
-      <li><strong>acc6 的 22 组连发</strong>（report_acc6：同币种同向同杠杆同保证金、≤120 秒连发、共 49 笔占 30%）——波段建仓只能一组一组开独立仓，22 组=22 次独立开仓决策，每组自带清算线，互相不垫保证金。</li>
-      <li><strong>acc9 同理</strong>（report_acc9：104 笔合并为 88 个决策事件，80/88 事件拆单出场 bps 完全一致）——程序化把一个意图拆成 2-5 笔，因为协议只提供这一种加仓语法。</li>
+      <li><strong>这段在说一件事</strong>：你成交用的那个价格，是 Hyperliquid（另一家大型永续合约交易所）上该资产的盘口中间价，由智能合约（跑在区块链上、按写死的规则自动执行、没人能中途篡改的程序）直接从 Hyperliquid 的网络读取过来。</li>
+      <li><strong>"盘口中间价"白话版</strong>：交易所盘口上永远挂着两个关键价——全场最高的买价和最低的卖价，两者的平均就是中间价。比如最高买价 $99.90、最低卖价 $100.10，中间价就是 $100.00。</li>
+      <li><strong>三个"没有"是这一节的灵魂</strong>：没有独立的价格源，没有预言机委员会（预言机：合约直接读取的链上价格来源；委员会：一小组负责往链上送价格的节点），没有管理员签名者（一个有权往链上填价格的特权后台账号）。常规链上衍生品的价格要经过"行情源 → 预言机节点 → 链上聚合价 → 合约"好几道手，每一道都是一个可能被操纵、被拖延、被钻空子的环节；这里把这些中间环节整个删掉了。</li>
+      <li><strong>最后一句锁定了价格的时间刻度</strong>：合约看到的价格，就是那个区块（区块链打包交易的时间单位，每隔一小段时间产出一个）里 Hyperliquid 的做市商（在盘口两边同时挂买卖单、靠买卖差价赚钱的专业机构）当时正在报出的价格。换句话说，价格不是哪个机构事后填报的数字，而是那一刻市场上真实存在的活跃报价。</li>
+      <li><strong>为什么这么设计</strong>：价格是所有盈亏计算的原料，源头越单一，能动手脚的地方越少。整条定价管线最后只依赖一条信任假设——Hyperliquid 的盘口本身是一个真实活跃的市场。</li>
     </ul>
-    <p><span class="tag n">★ 官方盖章 ②</span> 无交叉保证金的结构推论：<strong>每仓一条独立清算线，爆一笔不牵连其他仓</strong>。NBS 敢在同一分钟多空双向试探（13:41~13:52 UTC ETH 既开空又开多），底气就是两个方向互不拖累——输的那边输光自己的保证金为止。这在交叉保证金交易所不可能存在（多空仓会互相对冲）。同理，“跌了加仓摊平成本”在这里也不存在：旧仓的入场价和清算线纹丝不动，加仓只是多一个新仓。acc6 被证伪的“金字塔加仓”（六级建仓逐级比值 P90=1.00，严格等量分批）正是这个机制下的等量分批。</p>
-    <p>对反推方法论的实际影响：以前把“拆单”当程序化指纹，现在知道它同时是<strong>协议约束的必然形态</strong>——人人加仓都长成拆单的样子。程序化指纹的判定依据应从“有拆单”修正为“拆单参数是否高度一致”（acc6 同参数连发、acc9 同出场 bps 才是指纹；拆单本身人人都得有）。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-cap">6 · What's available, what's the cap（市场与上限）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> BTC/ETH 双市场、最高 1000x、单仓名义上限 $10M、市场由合约 owner 添加且仅限 HL 盘口存在的资产。</p>
-    <p>两个回照：①$10M 上限对四高手<strong>无约束力</strong>——acc9 标准仓名义 ~$4.4M（$4,444 保证金 × 1000x），NBS 名义 49/53 笔取 $2.5M 整数倍，离上限都有余量，他们的仓位规模是自我选择而非协议钳制的结果。②“仅限 HL 盘口资产”是价格来源原则贯彻到选品：不在 HL 盘口上的资产没有可读的 mid，自然上不了——整条价格管线只信一个源头，选品也不例外，逻辑自洽。</p>
+    <h2><a href="#o-fees">Fees, funding, slippage（费用）</a><span class="jump">↩ 跳到左栏原文</span></h2>
+    <ul>
+      <li><strong>这段在说一件事</strong>：交易里最常见的三种成本在这里全是零，协议只从赢家的盈利里抽成。</li>
+      <li><strong>三个零</strong>：没有资金费率（上一节说过，价格直接读真实盘口，没有需要"拴价格"的问题）；没有点差（买价和卖价之间的差，传统市场"一买就先亏一点"的来源——这里按中间价结算，没有价差可付）；用户也不用付 gas（在区块链上执行操作的网络手续费），gas 由 relayer（中继器：替用户把交易打包提交上链的服务方）代付。</li>
+      <li><strong>协议从哪里赚钱</strong>：只在你<strong>盈利平仓</strong>时收，一共两笔——一笔"不对称影响折减"（折减：按比例从盈利里削掉一块；不对称：盈利越大削的比例越小，规则细节在「Wins and losses」页，左栏的链接可以直达）+ 一笔 2% 赢家费（盈利的 2%）。</li>
+      <li><strong>亏损不加收</strong>：你输了，付出的就是亏损本身，协议绝不在亏损之外再收任何费用。举例：一笔交易亏 $100，你最终损失就是 $100，一分不多；另一笔赚 $100，则要被扣一笔不对称折减，再加 $2（$100 的 2%）赢家费。</li>
+      <li><strong>为什么这么设计</strong>：所有成本都压在赢家身上、输家零附加费，交易成本因此变得完全可预测——开仓之前你就知道最坏赔多少（亏到保证金为止），赢了会被扣哪两笔。</li>
+    </ul>
   </div>
 
   <div class="note-card">
-    <h2>7 · 读完这页：一笔交易的一生已闭环</h2>
-    <p>本页加上已有的「Wins and losses」对照页，“一笔交易的一生”四个环节全部有了官方定义：<strong>开</strong>（按 HL mid 与 LP 对赌，一次成型）→ <strong>持</strong>（保证金锁死、每仓独立清算线）→ <strong>平</strong>（死区→折减→2% 三层收费，只作用于盈利）→ <strong>爆</strong>（触及 bust price 硬性没收）。</p>
-    <p>板块内下一步：Liquidations（清算）的对照阅读页已就位——bust price 怎么定、清算为什么是干净的 -100%（无附加费），在那页展开；之后是 LP 与赔付队列，补完“资金怎么在玩家之间流动”的最后一环。</p>
+    <h2><a href="#o-margin">Margin（保证金）</a><span class="jump">↩ 跳到左栏原文</span></h2>
+    <ul>
+      <li><strong>这两段在说什么</strong>：每个仓位自带一笔"从一而终"的保证金（开仓时押进去的本金），中途一分不能进、一分不能出，仓位与仓位之间也互不相通。</li>
+      <li><strong>两个"不能"</strong>：不能追加保证金去推迟清算（快爆仓时没法打钱进去"续命"）；也不能抽回保证金挪去别处用。</li>
+      <li><strong>三个"没有"</strong>：仓位之间没有交叉保证金（交叉保证金：多个仓位共用一个保证金池，一仓的盈利可以垫另一仓的亏损）；没有逐仓/全仓切换（这是传统交易所的两种保证金制度——逐仓是每仓风险各自隔离，全仓是全部资金共同兜底；papertrade 实际上天然就是隔离到底的逐仓）；开仓之后也没有机会再调杠杆。</li>
+      <li><strong>改变仓位的唯一两条路</strong>：一是主动平仓——时机你定，但只能一次全平，没有"平一半留一半"；二是被清算——时机协议定，当价格触及你的爆仓价（bust price：走到这个价，押进去的保证金就赔完了），协议直接强制结束仓位。</li>
+      <li><strong>想加仓或减仓怎么办</strong>：原文给了明确的替代动作——想同方向加码，就<strong>另开一个新仓位</strong>（新仓有自己独立的保证金和爆仓价，与旧仓互不相干）；想减一点风险，就把这仓全平，再开一个更小的仓。</li>
+      <li><strong>为什么这么设计</strong>：每仓保证金独立、互不垫付，风险被切成互不传染的格子——一仓爆掉不会拖垮其他仓。反过来，"跌了补仓摊平成本"这种常见操作在这里物理上不存在：旧仓的入场价和爆仓价永远不会被后来的新仓改变。</li>
+      <li><strong>举例</strong>：$1,000 保证金、100 倍杠杆开多 BTC，这 $1,000 从此钉死在这个仓位上。价格逼近爆仓价时你无法注资续命；如果你另开一仓，两仓各有一条独立的清算线，输的那仓以输光自己的 $1,000 为止，不牵连另一仓一分钱。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-cap">What's available, what's the cap（市场与上限）</a><span class="jump">↩ 跳到左栏原文</span></h2>
+    <ul>
+      <li><strong>这段在说一件事</strong>：现在能交易什么、单个仓位最多能开多大。</li>
+      <li><strong>市场与杠杆</strong>：目前只有 BTC 和 ETH 两个市场，都支持最高 1000 倍杠杆。1000 倍意味着 $1,000 的保证金就能撬动 $1,000,000 的仓位——利润和亏损都按放大后的仓位计算。</li>
+      <li><strong>单仓上限</strong>：一个仓位的名义价值（保证金 × 杠杆 = 你实际控制的仓位总大小）最高 $10M（一千万美元）。举例：$10,000 保证金 × 1000 倍 = $10M，正好顶格；超过这个数就开不出来了。</li>
+      <li><strong>市场谁来加、能加什么</strong>：新市场由合约所有者（部署并管理这份合约的一方）添加，而且只能加 Hyperliquid 盘口上已有的资产。</li>
+      <li><strong>为什么只能加 HL 盘口上有的资产</strong>：这是"价格从哪来"那节的原则贯彻到了选品环节——价格只从 Hyperliquid 的盘口读取，一个资产若不在那个盘口上，就没有中间价可读，自然开不了市场。可交易品种被"价格源头唯一"这条架构原则自动筛过一遍。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
+    <ul>
+      <li><strong>对手方只有一个</strong>：每笔交易都是你和 LP（流动性池）之间的对赌——没有订单簿、没有撮合引擎、没有其他交易者，输赢直接与 LP 余额结算，也因此没有滑点、没有资金费率。</li>
+      <li><strong>价格只有一个源头</strong>：Hyperliquid 的盘口中间价，由智能合约直接读取；没有独立价格源、没有预言机委员会、没有管理员签名者，能被动手脚的中间环节被整个删掉了。</li>
+      <li><strong>成本结构极简</strong>：无资金费率、无点差、gas 由 relayer 代付；协议只从盈利平仓收两笔钱（不对称影响折减 + 2% 赢家费），亏损一分钱都不多收。</li>
+      <li><strong>保证金一次锁死、仓位完全独立</strong>：不能追加、不能抽回、没有交叉保证金、没有逐仓/全仓切换、不能事后调杠杆；加减仓的唯一方式是另开新仓或全平再开，每仓自带独立的清算线。</li>
+      <li><strong>边界很清楚</strong>：BTC/ETH 两个市场、最高 1000 倍杠杆、单仓名义价值（保证金 × 杠杆）上限 $10M，市场由合约所有者添加、仅限 Hyperliquid 盘口已有的资产。</li>
+    </ul>
+    <p>下一页「Liquidations（清算）」接着回答这里留下的最后一个悬念：爆仓价怎么定、价格触及之后具体发生什么。</p>
   </div>
 
 </div>

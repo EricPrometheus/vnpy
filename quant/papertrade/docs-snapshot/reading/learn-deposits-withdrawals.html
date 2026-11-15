@@ -114,11 +114,7 @@
 <header class="top">
   <h1>对照阅读 ·「Deposits and withdrawals」（充值与提现）</h1>
   <div class="sub">papertrade 官方文档 · How it works · learn 板块第 7 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-deposits-withdrawals.md</div>
-  <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
-  </div>
+  <div class="legend">右栏是逐节完整讲解；讲解标题可点击跳到左栏对应原文位置</div>
 </header>
 
 <div class="wrap">
@@ -136,7 +132,7 @@
     <p>Click <em>Deposit</em>, pick where your funds are, and confirm in your wallet. You can deposit USDC from Hyperliquid, HyperEVM, Ethereum, Arbitrum or Solana, or USDG from Robinhood Chain. The app sends it to a deposit address that belongs only to you, and it's credited to your trading balance once it lands: within seconds from Hyperliquid, or once the bridge completes from another chain.</p>
     <p>【译】点 <em>Deposit</em>，选你的钱现在在哪条链上，然后在钱包里确认。你可以从 Hyperliquid、HyperEVM、Ethereum、Arbitrum 或 Solana 存入 USDC，也可以从 Robinhood Chain 存入 USDG。应用会把钱发到一个<strong>只属于你</strong>的存款地址，钱一到账就记入你的交易余额：从 Hyperliquid 存是几秒钟的事，从其他链存则要等跨链桥走完。</p>
     <p>At least 10 USDC has to arrive after fees. A first deposit also pays a one-time 1 USDC account activation fee, and deposits from other chains pay the bridge's fee, so the app shows the least each route needs to send.</p>
-    <p>【译】扣完各种费用后，实际到账至少要有 10 USDC。首次充值还要付一笔<strong>一次性的 1 USDC 账户激活费</strong>；从其他链充值则要付桥的费。所以应用会把每条路线“最少得发多少”直接算给你看。</p>
+    <p>【译】扣完各种费用后，实际到账至少要有 10 USDC。首次充值还要付一笔<strong>一次性的 1 USDC 账户激活费</strong>；从其他链充值则要付跨链桥费。所以应用会把每条路线“最少得发多少”直接算给你看。</p>
 
     <h2 id="o-withdrawing">Withdrawing</h2>
     <p>Withdraw any time, up to your available balance: anything not committed as margin to an open position. The minimum is 10 USDC. Sign with your wallet and the funds go to your wallet address on Hyperliquid, or on to HyperEVM, Ethereum, Arbitrum or Solana if you choose. The app shows any route fee before you sign.</p>
@@ -150,55 +146,60 @@
 
 <!-- ============ 右栏：讲解全文 ============ -->
 <div class="col right">
-  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+  <div class="colhead">🧭 讲解（按原文小节逐节完整讲解）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>这是 learn 板块<strong>最短的一页</strong>（正文约 1.1K 字符），也是离你的费率调研和策略反推<strong>最远</strong>的一页：它不谈价格、不谈收费模型，只回答一个朴素问题——钱怎么进来、怎么出去。你的 <code>papertrade-费率调研.md</code> 全程在算“交易中”的钱，这页补的是“交易外”的钱。</p>
-    <p>总览：约一半内容标 <span class="tag n">★ 新细节</span>（充提门槛、激活费、多链路线——调研完全没写过）；另一半是 <span class="tag k">✓ 已知</span> 的确认（可用余额的定义、HyperCore 账本、个人专属地址——合约地址页已打过照面）。看着平淡，但「Withdrawing」一节藏着全板块最重要的安全承诺：<strong>提现永远要真钱包签名</strong>。短页也要认真读。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-depositing">1 · Depositing（充值）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>流程一行看完：</p>
-    <div class="flow">点 Deposit → 选资金所在链 → 钱包确认
-   ↓
-钱进入「只属于你的存款地址」
-   ↓
-到账记入交易余额：
-   Hyperliquid → 几秒（同一条链内转账）
-   其他链     → 等桥走完（跨链搬运）</div>
-    <p><span class="tag n">★ 新细节 ①</span> <strong>入口比想象的宽</strong>：USDC 五条链（Hyperliquid、HyperEVM、Ethereum、Arbitrum、Solana）+ USDG 一条（Robinhood Chain）。为什么 Hyperliquid 秒到？因为 papertrade 的账本本来就架在 HyperCore（Hyperliquid 的账本层）上——从 HL 充值等于<strong>同一条链内部转账</strong>，不走桥；其他链则要经过“桥”（bridge：把资产在两条链之间搬运的中继服务），时间取决于桥的确认周期。</p>
-    <p><span class="tag n">★ 新细节 ②</span> <strong>三个费用角色要分开记</strong>：</p>
+    <h2>本页导读</h2>
+    <p>这页回答一个朴素的问题：<strong>钱怎么进入你的 Papertrade 余额，又怎么从余额里出去</strong>。它不谈行情、不谈收费模型，只讲资金进出的通道规则——好比银行 App 里"充值/提现"那两页说明书。全文很短，只有三节：</p>
     <ul>
-      <li><strong>账户激活费 1 USDC</strong>——只有首次充值收一次。这本质是防“女巫攻击”（批量注册垃圾账户薅羊毛）的门槛费：让开账户有成本，且与你此后交易多少无关。</li>
-      <li><strong>桥费</strong>——只有从其他链存才付，<strong>是桥收的，不是平台收的</strong>。</li>
-      <li><strong>最低到账 10 USDC</strong>——注意措辞是 “after fees”（扣完费之后）：不是你发起转账填 10 就行，而是<strong>扣掉激活费/桥费后实际落账 ≥ 10</strong>。所以应用才会直接告诉你每条路线“最少得发多少”。</li>
+      <li><strong>Depositing（充值）</strong>——钱从哪些链、用什么币、存到哪里，多久到账，有哪些门槛和费用。</li>
+      <li><strong>Withdrawing（提现）</strong>——钱怎么取出去：能取多少、最低多少、取到哪、要不要签名确认。</li>
+      <li><strong>Technical detail（技术细节）</strong>——就一个指路链接，告诉你"专属存款地址"这套东西底层是怎么实现的，想深挖再去看。</li>
     </ul>
-    <p><span class="tag n">★ 新细节 ③</span> <strong>USDG</strong>（Global Dollar，另一家联盟发行的美元稳定币）能从 Robinhood Chain（Robinhood 推的链）存进来。但存进来之后按什么汇率折算、能不能直接当保证金用，原文一个字没说——<strong>不猜</strong>，除非你真打算走这条路线，届时实测验证。</p>
-    <p><span class="tag k">✓ 已知</span> “只属于你的存款地址”——这就是合约地址页（<a href="dev-contract-addresses.html">dev-contract-addresses</a>）里见过的 CREATE2 代理地址：每个用户一个、用确定性算法提前算出来的合约地址。底层细节在 How it actually works 板块的 how-deposits 页展开，见下面第 4 张卡。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-withdrawing">2 · Withdrawing（提现）</a><span class="tag n">★ 本页重心</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>短短一段话，四件事每件都值得单独说。</p>
-    <p><span class="tag n">★ 新细节 ①</span> <strong>可提现金额 = available balance = 没被仓位占用的钱</strong>。结合你早就确认过的平台规则（仓位一次成型、不可加保证金、不可中途调仓），这个“占用”的语义非常硬：开仓那一瞬间，保证金在<strong>平仓之前完全锁死</strong>。没有“先抽一部分保证金”这个选项——想动那笔钱，唯一的路是平仓。对你的回测的实际影响：算资金曲线时要用 available 口径，持仓期间被占用的保证金是<strong>死钱</strong>，不参与复利。</p>
-    <p><span class="tag n">★ 新细节 ②</span> <strong>提现最低 10 USDC</strong>，与充值门槛对称。小额资金进出都被挡在 10 USDC 以下——对十个账户级别的玩家无所谓，对想反复搬运资金做测试的人是个约束。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>平台在提现上零抽成</strong>。原文提到的唯一费用是 route fee（跨链出金时桥的费），而且强调 <em>The app shows any route fee before you sign</em>——签名前明示。这与费率研究的结论严丝合缝：<strong>平台的钱全部来自交易内收费</strong>（赢家费、折减那套），资金进出这两个口子一分不拿。除了首充那 1 USDC 激活费，你和平台之间没有其他“过路费”。</p>
-    <p><span class="tag n">★ 新细节 ③</span> <strong>提现永远要真钱包签名</strong>——全页最重的一句话。你的余额记在链上合约账本里，把资金移出合约的<strong>唯一钥匙是你私钥的签名</strong>：合约里没有“平台动一下就冻结你余额”的后门。前端挂了、账户（网页层那个账号）出问题、甚至平台跑路，钱依然只认你的签名。这就是“自托管”的实际含义：托管风险不在平台的资产负债表上，而在你自己别丢私钥上。</p>
-    <p>出金方向与入金对称：默认回到你在 Hyperliquid 上的地址（最快），也可以继续桥到 HyperEVM、Ethereum、Arbitrum、Solana——进哪条链、出哪条链自己挑，两条方向都是多车道。</p>
-    <p>一条诚实边界：原文只说提现要“你的钱包”签名，<strong>没有明说 session key（会话密钥）能不能发起提现</strong>。权限的边界画在哪，下一页 session-keys 见分晓——不过按行业惯例，交易授权可以降级下放，资金出口一般不下放，这里先按下不表。</p>
+    <h2><a href="#o-depositing">Depositing（充值）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>操作一共三步</strong>：点 <em>Deposit</em> 按钮 → 选你的资金现在在哪条链上 → 在钱包里确认。钱包（wallet）是你自己掌管的加密账户工具，私钥——唯一能授权动用你资金的密钥——就存在里面，所以最后一步必须你亲自确认，平台替你点不了。</li>
+      <li><strong>能存什么、从哪存</strong>：两种美元稳定币（价格锚定 1 美元的链上代币，1 枚 ≈ 1 美元）。USDC 的来源链最全：Hyperliquid、HyperEVM（Hyperliquid 生态里的智能合约层）、Ethereum（以太坊）、Arbitrum、Solana 五条都可以；USDG 则只能从 Robinhood Chain 存。也就是说，你的钱不必先退回银行，任何一条支持路线上的稳定币都能直接入金。</li>
+      <li><strong>钱进的是一个"只属于你"的专属存款地址</strong>：不是全平台共用的一个大收款地址，而是每个账户各有各的地址。这样账本一眼就能分清哪笔进来的钱是谁的，多人同时充值也不会串账。</li>
+      <li><strong>到账时间由路线决定</strong>：从 Hyperliquid 存属于同一条链内部转账，几秒钟到账；从其他链存则要经过"跨链桥"（bridge：把资产在两条区块链之间搬运的中继服务），得等桥走完确认流程。原文强调钱"一落地"（once it lands）就记入你的交易余额——没有额外的等待期、审核期。</li>
+      <li><strong>到账门槛：扣完费之后至少 10 USDC</strong>。注意原文措辞是 <em>after fees</em>（扣完各种费用之后）——不是你发起转账时填 10 就行，而是真正落进你余额的部分 ≥ 10。</li>
+      <li><strong>两笔费用，收的人不同</strong>：① 账户激活费 1 USDC，只在首次充值时收一次，之后不再收，作用类似开户工本费——让创建账户有成本，防止有人批量注册大量垃圾账户；② 跨链桥费，只有从其他链充值才有，而且是桥收的、不是平台收的。</li>
+      <li><strong>应用把"最少得发多少"直接算给你看</strong>：每条路线的费用组合不同（首充多一笔激活费、跨链多一笔桥费），你不用自己心算——比如首次充值又走跨链时，要想到账 10 USDC，你可能得实际发出 12 USDC（10 到账 + 1 激活费 + 1 桥费），界面会把这个最低数直接显示出来。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-technical-detail">3 · Technical detail（技术细节）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>这节就一个链接：存款地址和 sweep（归集：平台把散落在千千万万个人代理地址里的钱定期“扫”进主金库的操作）的底层机制，见「Deposits: CREATE2 proxies」专页（How it actually works 板块，本地快照 <code>How-it-actually-works/how-deposits.md</code>）。</p>
-    <p><span class="tag k">✓ 已知</span> CREATE2 这个词你在合约地址页已经打过照面：它是以太坊的一种合约地址算法，能<strong>提前算出还没部署的合约的地址</strong>——所以“你的专属存款地址”可以在你第一次充值之前就存在，钱直接打进去也不丢。届时读 how-deposits 页时把“代理地址怎么部署、sweep 怎么不丢钱”这两问对上即可。</p>
+    <h2><a href="#o-withdrawing">Withdrawing（提现）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>提现一节原文只有一段话，但每个细节都有讲究，逐点拆开：</p>
+    <ol>
+      <li><strong>随时可提，上限是"可用余额"</strong>（available balance）：即账户里没有被占用为保证金（margin：开仓时抵押给合约的押金）的钱。举例：你账户里有 1,000 USDC，其中 200 正被一个持仓用作保证金，那么此刻可提的上限就是 800——那 200 在平仓之前一直锁着，哪怕持仓浮盈再多也动不了。所以"账户总余额"和"实际能动的钱"是两个数，提现前要看清。</li>
+      <li><strong>最低提现 10 USDC</strong>：和充值的 10 USDC 门槛对称，太小的金额两边都不受理。</li>
+      <li><strong>提现必须你的钱包签名</strong>：签名是用你的私钥对这笔转账指令做的加密确认，相当于亲笔签字。把钱移出你的账户，只认这个签名——平台代签不了，别人盗用也签不出来。这是"你的钱你做主"在技术上的落点。</li>
+      <li><strong>钱会到哪</strong>：默认送回你在 Hyperliquid 上的钱包地址（同链转账，最快）；也可以选择让资金继续经桥转往 HyperEVM、Ethereum、Arbitrum 或 Solana。和入金一样，出金也是多链多车道——进哪条、出哪条自己挑。</li>
+      <li><strong>费用在签名之前明示</strong>：跨链提现会产生路线费（桥收的），但原文强调应用会 <em>before you sign</em>——在你签字之前把费用显示出来，不存在"签完字才发现被扣一笔"的暗坑。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2>4 · 读完后：learn 板块最后一页预告</h2>
-    <p>learn 板块还剩最后一页：<strong>Session keys（会话密钥）</strong>，也是短页（约 1.4K 字符）。它正好接住本页埋的伏笔：既然提现要主钱包签名，那<strong>交易</strong>呢？每开一仓都要掏一次主私钥？答案是一种“降级密钥”——把日常下单的签名权临时交给一把会话密钥，主私钥尽量离线。对照着记这页的分工：<strong>交易签名可以下放，提现签名始终攥在主钱包手里</strong>（至少本页的措辞是这样，下页验证）。读完它，learn 板块收官，下一站 How it actually works 板块。</p>
+    <h2><a href="#o-technical-detail">Technical detail（技术细节）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ul>
+      <li>这一节就一句话加一个链接：想知道存款地址和 sweep（归集：平台定期把散落在千万个个人专属地址里的资金统一"扫"进主金库的操作）在底层怎么运作，去看「Deposits: CREATE2 proxies」专页（How it actually works 板块）。</li>
+      <li>CREATE2 是以太坊的一种合约地址算法，可以在合约还没部署之前就把地址预先算出来——所以你的专属存款地址在你第一次充值之前就已经"等着"了，钱直接打进去也不会丢。只想正常充提的话，读完本页就够用；想弄清"代理地址怎么部署、归集怎么不丢钱"这两问，再读那个专页。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li><strong>进钱的规则</strong>：USDC 从五条链进（Hyperliquid 几秒到账，其余走桥），USDG 从 Robinhood Chain 进；每个账户有专属存款地址，钱一落地就记入余额，没有等待期。</li>
+      <li><strong>进钱的门槛和费用</strong>：扣完费后实际到账至少 10 USDC；首次充值一次性付 1 USDC 激活费；跨链另付桥费（桥收，非平台收）——每条路线最少发多少，应用直接显示。</li>
+      <li><strong>出钱的规则</strong>：随时可提，上限是可用余额（没被持仓占用为保证金的钱），最低 10 USDC；必须你本人钱包签名，平台无法代签。</li>
+      <li><strong>出钱的目的地和费用</strong>：默认回 Hyperliquid 钱包，也可选继续桥到另外四条链；路线费在签名前明示。</li>
+      <li><strong>下一页预告</strong>：Session keys（会话密钥）将讲日常下单的签名权限如何与主钱包分开——正好接上本页反复出现的"钱包签名"。</li>
+    </ol>
   </div>
 </div>
 

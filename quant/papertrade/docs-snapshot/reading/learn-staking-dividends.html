@@ -115,9 +115,7 @@
   <h1>对照阅读 ·「Staking Dividends」（质押分红）</h1>
   <div class="sub">papertrade 官方文档 · How it works 第 6 页 · 带读第 3 轮 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-works/learn-staking-dividends.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    右栏是左栏原文的逐节完整讲解，面向零基础读者；讲解卡标题可点击跳到左栏对应原文位置
   </div>
 </header>
 
@@ -133,7 +131,7 @@
 
     <h2 id="o-staking">Staking PAPER</h2>
     <p>Stake any amount of PAPER, any time, with a wallet signature. Stake and unstake are both <strong>instant</strong>: there is no cooldown, no lockup, no vesting. Once your PAPER is staked, every distribution pays you a pro-rata share of the protocol's USDC dividends.</p>
-    <p>【译】任意数量、任意时间质押 PAPER，签一次钱包签名即可。质押与解除质押都是<strong>即时</strong>的：没有冷却期、没有锁定、没有线性释放（vesting，即“先承诺后按时间解锁”）。PAPER 一旦质押，每次派发你都按持有份额（pro-rata，占全部质押量的比例）分到协议 USDC 分红的一份。</p>
+    <p>【译】任意数量、任意时间质押 PAPER，签一次钱包签名即可。质押与解除质押都是<strong>即时</strong>的：没有冷却期、没有锁定、没有归属期（vesting，锁仓分批解锁）。PAPER 一旦质押，每次派发时你都按持有份额（pro-rata，占全部质押量的比例）分得协议 USDC 分红中的一份。</p>
 
     <h2 id="o-source">Where the dividends come from</h2>
     <p>Two sources, both paid to stakers in USDC.</p>
@@ -141,11 +139,11 @@
     <p>1. <strong>Half of every trading fee.</strong> Winning closes pay a 2% fee out of the trader's gain; losing closes and liquidations carry a 2% fee carved from the LP's gain, not added to the trader's loss (liquidations of positions opened from queued balance carry none). Half of each fee goes to stakers and half to the dev fee recipient. Fees are paid out only while the payout queue is empty and the LP can cover them; queued winners always come first.</p>
     <p>【译】① 每笔交易费的一半。盈利平仓从交易者的盈利中付 2%；亏损平仓和清算也带一笔 2% 的费，从 LP 的收益中切出，<strong>不</strong>加到交易者的亏损上（用排队余额开的仓位被清算时没有这笔费）。每笔费用一半给质押者、一半给 dev 收款地址（dev fee recipient，协议方的收钱地址）。费用只在赔付队列为空、且 LP 有钱支付时才实际派发；排队中的赢家永远优先。</p>
     <p>2. <strong>An LP excess sweep.</strong> Once tracked LP (the protocol's running tally of LP profit and loss) grows past its <strong>$5M cap</strong>, every dollar past that point is sweepable to stakers. Below $5M, only the fee share routes to stakers; above, the surplus routes too.</p>
-    <p>【译】② LP 超额扫出。当 tracked LP（协议对 LP 盈亏的滚动累计值）涨过它的 <strong>$5M 上限</strong>后，超过的那每一块美元都可以扫给质押者。低于 $5M 时，只有费用份额路由给质押者；超过后，溢出部分也一起路由。</p>
+    <p>【译】② LP 超额扫出。当 tracked LP（账面 LP 资金池，即协议对 LP 盈亏的滚动累计记账值）涨过它的 <strong>$5M 上限</strong>后，超出部分的每一美元都可以扫给质押者。低于 $5M 时，只有费用分成拨给质押者；超过后，溢出部分也一并拨付。</p>
 
     <h2 id="o-claiming">Claiming</h2>
     <p>Your accrued dividends sit in the staking contract until you claim. The frontend shows your accumulated balance live; you can claim at any time with a wallet signature and the USDC moves to your trading balance.</p>
-    <p>【译】你应计的分红留在质押合约里，直到你领取。前端实时显示你的累计余额；随时可以签一次钱包签名领取，USDC 会进入你的<strong>交易余额</strong>（站内账户余额，不是链上钱包）。</p>
+    <p>【译】你应计的分红留在质押合约里，直到你领取。前端实时显示你的累计余额；随时签一次钱包签名即可领取，USDC 会进入你的<strong>交易余额</strong>（站内账户余额，不是链上钱包）。</p>
     <p>For the on-chain mechanics see Staking &amp; claims.（链上机制见「Staking &amp; claims」页，即本快照 PAPER/paper-staking.md。）</p>
   </div>
 </div>
@@ -155,48 +153,69 @@
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>全 23 页里最短的一批（正文 1.4K 字符），但身份特殊：它就是 <code>papertrade-费率调研.md</code> <strong>第五节「费用的去向」的官方原文</strong>——调研那节的四条结论（50/50 分账、派发条件、$5M 扫出、无锁定随时领）就是照这类官方页记的，所以这页约九成内容是“对答案”。</p>
-    <p>全页 ✓/★ 总览：「Staking PAPER」节全 <span class="tag k">✓ 已知</span>；「Where the dividends come from」节主干 <span class="tag k">✓</span>，但藏着两个 <span class="tag n">★</span>（tracked LP 的官方括号定义——“输赢都算”的 staker 视角例外）；「Claiming」节一个 <span class="tag n">★</span>（claim 进的是站内交易余额，不是链上钱包）。</p>
-    <p>位置感：它和上一页 Paper Emissions 是一对——那页讲<strong>“输家怎么变成股东”</strong>（PAPER 只能靠亏损铸造，从哪来），这页讲<strong>“股东怎么分钱”</strong>（钱从哪来、到哪去）。读那页时攒下的 PAPER，到这页才开始生息。</p>
+    <h2>本页导读</h2>
+    <p>这页回答一个问题：<strong>拿到 PAPER（papertrade 发行的代币，怎么获得是另一页的事）之后，它能拿来干什么？</strong>答案是它唯一的用途：<strong>质押（stake，把 PAPER 锁进协议的质押合约）去换 USDC 分红</strong>。注意分给你的是 USDC（跟美元 1:1 锚定的稳定币），不是更多的 PAPER。</p>
+    <p>全页共三节，按“怎么押 → 钱从哪来 → 怎么领”的顺序展开：</p>
+    <ol>
+      <li><strong>Staking PAPER（质押）</strong>：怎么押——任何数量、任何时间、签一次钱包签名就完成，进出都即时，没有任何锁定条款。</li>
+      <li><strong>Where the dividends come from（分红从哪来）</strong>：钱从哪来——分红池全协议只有两个进水口：每笔交易费的一半，以及 LP（流动性池，坐在你对面和你对赌的一方）盈利账目超过 500 万美元后的全部溢出。</li>
+      <li><strong>Claiming（领取）</strong>：怎么领——分红自动累计在质押合约里，你随时签名领取，钱进入站内交易余额。</li>
+    </ol>
+    <p>可以带一个类比入场：LP 是这个市场的“庄家本钱”，质押 PAPER 相当于入股收租——这一页讲的就是“租子”的成色、来源和取法。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-staking">1 · Staking PAPER（质押）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 无冷却、无锁定、无 vesting 三连，与调研五逐字一致。值得多想一层的是<strong>为什么它敢零锁定</strong>：分红是记账式的——stake/unstake 只改“你占质押总量的比例”这一个数字，不挪动任何资金，协议不需要防你跑；再加上 PAPER 上线初不可转账、只能质押（调研六），质押不是你的选择而是 PAPER 的默认存在方式，锁定毫无意义。</p>
-    <p>pro-rata 的实操含义：你的分红 = 当期分红池 ×（你的质押量 ÷ 全网质押总量）。份额是<strong>相对数</strong>——别人多质押，你就被稀释。好在 PAPER 总量有上限（只能靠亏损铸造），全网质押盘不会无限膨胀。</p>
-    <p>对操作的推论：既然随时可进可出、按时间累积，“择时质押”没有任何收益空间——拿到 PAPER 立刻质押就是最优解，无需任何策略。</p>
+    <h2><a href="#o-staking">Staking PAPER（质押）</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <ol>
+      <li><strong>这节在说：质押的规则只有一句话。</strong>任意数量的 PAPER、任意时间，签一次钱包签名（wallet signature，用你加密钱包里的私钥对操作做确认，相当于“按指纹”授权）即可质押；解除质押（unstake，把押着的 PAPER 取回来）同样只签一次。</li>
+      <li><strong>“即时”展开是三个“没有”。</strong>没有冷却期（cooldown，解押后强制干等一段时间的规定）、没有锁定期（lockup，押进去必须满多少天才能取）、没有归属期（vesting，锁仓分批解锁，比如“分 12 个月每月解锁 1/12”）。举例：你上午质押 50 个 PAPER，下午改主意解押，立刻生效——不罚、不等、不扣。</li>
+      <li><strong>押了之后得到什么：按比例分红。</strong>一旦质押，之后的每次派发都按 pro-rata（按持有比例分）给你一份协议的 USDC 分红。算式：你分到的 = 当期分红总额 ×（你的质押量 ÷ 全网总质押量）。举例：全网共押 1,000 个 PAPER，你押 50 个（占 5%），某次分红池有 2,000 USDC，你拿 2,000 × 5% = 100 USDC。</li>
+      <li><strong>为什么敢零锁定？</strong>锁定的意义是“防你拿了好处就跑”，但这里的分红跟着质押状态实时走：押着就有份，解押那一刻起就退出分红——想持续拿钱，唯一的办法是持续押着，协议不需要用锁定期留人。对你来说，零锁定意味着随时能全身而退，没有“钱被冻结”的风险。</li>
+      <li><strong>一个容易忽略的点：份额是相对数。</strong>别人往池子里押得越多，你的占比就越被稀释——同样押 50 个 PAPER，全网押 1,000 个时你占 5%；全网押到 10,000 个时只占 0.5%，分红同步缩水。这是按比例分配的数学结果。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-source">2 · Where the dividends come from（分红双源）</a><span class="tag n">★ 本页核心</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><strong>源一：每笔交易费的一半。</strong>原文一句话覆盖了三类平仓，把“谁掏钱、质押者分多少”拆成一张表：</p>
-    <table>
-      <tr><th>平仓类型</th><th>2% 费谁掏</th><th>质押者的半份 =</th></tr>
-      <tr><td>盈利平仓</td><td>赢家自己（赢家里拿 2%，得 98%）</td><td>折减后盈利的 1%</td></tr>
-      <tr><td>亏损平仓</td><td><strong>LP</strong>（从亏损换来的收益里切，输家照亏全额、零附加）</td><td>亏损额的 1%</td></tr>
-      <tr><td>清算（可用余额开仓、队列空）</td><td>被没收的保证金</td><td>没收保证金的 1%</td></tr>
-      <tr><td>清算（<b>排队余额</b>开仓）</td><td>没有这笔费</td><td><b>0</b>——这笔清算不产生任何分红</td></tr>
-    </table>
-    <p><strong>“输赢都算”的两种说法，对一下口径</strong>：你简报里记的“已实现 PnL 的 1%（输赢都算）”和原文“每笔费用的一半”是同一件事——2% × 50% = 1%。关键在<strong>视角切换</strong>：交易者视角，只有赢家掏钱（输家“只赔 PnL 无附加”说的就是这一侧）；换成 staker 收入视角，每一笔已实现 PnL——<strong>赢的亏的都是流水</strong>——各产出 1% 分红，唯二例外是排队余额清算（根本没这笔费）和队列活跃期（有费但暂停派发）。所以质押者的真实身份是<strong>赌场股东</strong>：全场每张牌桌的流水都有你一份，自己不用上桌。你研究的四个高手每笔 -100% 的清算，从他们自己看是爆仓，从股东名册看也记了一笔“1% 保证金”的收入（若当时队列是空的）。</p>
-    <p><strong>50/50 分账</strong>：另一半给 dev fee recipient。提醒一句调研八记过的风险——这个地址是 owner 可设置的参数，不是合约写死的；“五五开”今天是事实，不是硬承诺。</p>
-    <p><strong>派发条件（队列空且 LP 有钱）</strong>：容易被读成“排队期分红就没了”，其实不是。费用在平仓那一刻就从赢家应得里扣掉了（排队债权按扣费后记账），只是分给 stakers 的那半暂存在协议里不发。<strong>延后，不是没收</strong>。但另一面也要看到：LP 长期贫困时，源一的实际现金流是停摆的，质押者陪跑——LP 的贫富直接决定这页两种收入的占比。</p>
-    <p><strong>源二：$5M cap 溢出扫出。</strong><span class="tag n">★ 新细节 ①</span> 原文用括号给了 tracked LP 的官方定义——“<em>the protocol's running tally of LP profit and loss</em>”（协议对 LP 盈亏的<strong>滚动累计</strong>）。之前调研直接使用了这个词但没有解释：它不是“LP 池子里现在的现金”，而是记账意义上的累计盈亏，两者的差正是赔付队列那些白条。</p>
-    <p>$5M cap 的经济含义：LP 从 $0 自举（Martingaler 机制，用户亏损充实 LP），$5M 是这条自举路的<strong>毕业线</strong>。之下，LP 处于“补库存模式”——利润全部留着垫底，股东只有源一那点费率分成；之上，切换到“分红模式”——溢出的每一块美元都可扫给 stakers。这给 PAPER 估值提供了一个清晰的分界：<strong>LP 越接近 $5M，持有的 PAPER 越接近一张纯分红权证</strong>。</p>
-    <p><span class="tag k">✓ 对照费率调研第五节</span>：50/50 分账、queue 空 + LP 覆盖才派发、$5M 后溢出全分、claim 无手续费——四条逐一对上，<strong>零冲突</strong>。这页没读出新矛盾，调研可以直接引用它。</p>
+    <h2><a href="#o-source">Where the dividends come from（分红从哪来）</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p><strong>这节是全页核心：分红池只有两个进水口，钱都以 USDC 支付给质押者（staker，质押 PAPER 换分红的人）。</strong></p>
+    <p><strong>进水口一：每笔交易费的一半。</strong></p>
+    <ol>
+      <li><strong>分成规则：五五开。</strong>每笔交易费的一半归质押者，另一半归 dev fee recipient（协议方指定的收款地址，相当于团队收入）。</li>
+      <li><strong>费向谁收？先看赢家。</strong>盈利平仓从交易者的盈利里扣 2%。举例：你一笔交易赚了 1,000 USDC，扣 20 USDC，实际到手 980。</li>
+      <li><strong>输家也“产生”费，但不掏钱。</strong>亏损平仓和清算同样带一笔 2%，却是从 LP（流动性池，和你对赌的对手方）的收益里切出来的，<strong>不</strong>加到交易者的亏损上。举例：你亏 1,000 USDC 就只亏 1,000，那 20 USDC 由 LP 侧承担。这么设计是为了守住对输家的底线：亏损只赔亏损本身（PnL，这笔交易的盈亏额），不再雪上加霜——手续费因此成为 LP 的经营成本。</li>
+      <li><strong>一个例外：排队余额开的仓位被清算时没有这笔费。</strong>排队余额（queued balance）指 LP 一时赔不起时给赢家打的“欠条”余额；用这种欠条开出的仓位若走到清算，不收 2%，也就不产生任何分红。</li>
+      <li><strong>有费不等于立刻发。</strong>费用只有在赔付队列（payout queue，排队等 LP 还钱的赢家名单）为空、且 LP 有钱支付时才实际派发；排队中的赢家永远优先。一句话：<strong>先还债，后分红</strong>——LP 还欠着赢家钱时，分红暂停。</li>
+    </ol>
+    <p><strong>进水口二：LP 盈利超过 500 万美元的部分。</strong></p>
+    <ol>
+      <li><strong>先认识 tracked LP（账面 LP 资金池）</strong>：协议给 LP 这一侧记的一本滚动账——LP 累计赚了多少、亏了多少，持续累加。注意它是<strong>记账值</strong>，不是“池子里此刻的现金”。</li>
+      <li><strong>$5M 上限（cap）。</strong>这本账一旦涨过 500 万美元，超出的每一美元都可以“扫”（sweep）给质押者。举例：tracked LP 涨到 550 万，多出的 50 万就是可扫走的溢出。</li>
+      <li><strong>上限上下，待遇不同。</strong>低于 $5M 时，质押者只能拿进水口一（费的一半）；超过 $5M 后，除了费的一半，全部溢出也拨给质押者。</li>
+      <li><strong>为什么设这条线？</strong>LP 是所有赢家的最终付款人，本钱必须先垫厚。$5M 可以理解为“安全垫目标线”：垫够之前，LP 赚的利润全部留着增强赔付能力；垫够之后，再多利润对安全没有增量意义，就分给“股东”（质押者）。对 PAPER 持有者，这条线也是价值的分水岭：线下你的 PAPER 只值“费率分账权”，线上升级为“费率 + 全部超额利润”。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-claiming">3 · Claiming（领取）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节</span> <strong>claim 的落点是 trading balance（站内交易余额），不是链上钱包</strong>。调研五只写了“随时 claim 无手续费”，没写钱到哪。想真正落袋，还要把这笔交易余额走一遍提现流程——恰好是下一页的主题。对研究的实际影响：以后把 staking 收益算进账户资金流时，注意它在站内余额里，<strong>只盯链上 USDC 变动会漏掉这一步</strong>。</p>
-    <p><span class="tag n">★ 新细节 ②</span>（小）“前端实时显示累计余额”暗示记账方式：应计分红<strong>存在质押合约里</strong>（<code>accrued dividends sit in the staking contract</code>），前端只是展示层——余额是链上状态，不是页面本地记的数。</p>
-    <p><span class="tag k">✓ 已知</span> 随时领、签一次钱包签名即可、无手续费（调研五）。结合源一“派发条件”理解：即使协议因队列活跃暂停派发，你<strong>已计入的应计余额不受影响</strong>，等条件恢复后照常可领。</p>
+    <h2><a href="#o-claiming">Claiming（领取）</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <ol>
+      <li><strong>这节在说：分红不会自动到你手里。</strong>你应计（accrued，已经记在你名下但还没取走）的分红一直待在质押合约（staking contract，负责质押与分红记账的合约）里，直到你主动领取。</li>
+      <li><strong>你能实时看到它。</strong>前端页面会实时显示你的累计分红余额——这个数字是合约里的真实记账，页面只是展示出来，不是页面自己另记的一本账。</li>
+      <li><strong>领取动作很轻。</strong>任何时间都可以领，签一次钱包签名即可。</li>
+      <li><strong>钱到哪去：站内交易余额，不是链上钱包。</strong>领取后 USDC 进入你的交易余额（trading balance，papertrade 站内账户里的余额）。想把它真正提到自己的链上钱包，还要再走一步提现流程——那是出入金（Deposits and withdrawals）页面的主题。</li>
+      <li><strong>想再深入一层</strong>：合约层面怎么记账、怎么派发，官方指向「Staking &amp; claims」页（对应本仓库快照 quant/papertrade/docs-snapshot/PAPER/paper-staking.md）。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2>4 · 读完这页：下一页预告</h2>
-    <p>下一页「Deposits and withdrawals」（1.1K，全 23 页最短）：出入金规则——claim 进来的交易余额怎么回到链上钱包、10 USDC 最低额和 1 USDC 激活费在那页。它也是“资金进出”这条线的收尾。</p>
-    <p>本板块（How it works）此后还剩「The LP and the payout queue」（8.8K，本板块最长）和「Session keys」。lp-queue 是这页“派发条件”的底层——为什么队列活跃时要冻结分红、<code>sideBucket</code> 怎么运转，都在那页展开。本页读得快是应该的：它是你调研里已经写过的一节，官方逐字确认而已。</p>
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li><strong>PAPER 的用途只有一个：质押换分红</strong>，而且规则零摩擦——任意数量、任意时间、一次钱包签名；质押与解押都即时，没有冷却期、锁定期、归属期。</li>
+      <li><strong>分红是按比例分的真钱</strong>：每次派发你拿“当期分红池 × 你的质押占比”，币种是 USDC；全网质押越多，你的份额越被稀释。</li>
+      <li><strong>分红池只有两个进水口</strong>：每笔 2% 交易费的一半（赢家从盈利里掏；输家和被清算的仓位不掏，费用由 LP 承担；排队余额开的仓被清算时连费都没有），以及 tracked LP（账面 LP 资金池）超过 500 万美元后的全部溢出。</li>
+      <li><strong>分红派发有先决条件</strong>：赔付队列必须为空、LP 必须付得起——排队中的赢家永远优先，LP 还债期间分红暂停。</li>
+      <li><strong>分红到手的路径是三步</strong>：先在质押合约里自动累计 → 你签名领取 → 进入站内交易余额。注意最后落点是站内账户，不是链上钱包。</li>
+    </ol>
+    <p>下一页「Deposits and withdrawals」讲钱怎么进出这个站内账户：充值怎么进来、交易余额怎么提回链上钱包。</p>
   </div>
 
 </div>

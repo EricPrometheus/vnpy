@@ -115,9 +115,7 @@
   <h1>对照阅读 ·「Quick start」（快速上手）</h1>
   <div class="sub">papertrade 官方文档 · Introduction 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/Introduction/intro-quick-start.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    右栏是对左栏原文的逐节完整讲解 · 正文卡标题与左栏小节一一对应，点击可跳到对应原文位置
   </div>
 </header>
 
@@ -145,7 +143,7 @@ HyperEVM, Ethereum, Arbitrum or Solana, or USDG on Robinhood Chain.</li>
 <a href="#/learn/session-keys" title="官方文档路径 #/learn/session-keys">session key</a>: a scoped keypair that
 signs your trades on your behalf for a window of time. After that single
 signature you won't see another wallet popup for normal trading.</p>
-    <p>【译】打开 papertrade.xyz 点 Connect。你的钱包会弹一次签名，用来注册一个「会话密钥」（session key）——一把限定权限的密钥对，在一段时间窗口内代替你给交易签名。过了这一次签名，正常交易你不会再看到任何钱包弹窗。</p>
+    <p>【译】打开 papertrade.xyz 点 Connect。你的钱包会弹出一次签名请求，用来注册一个「会话密钥」（session key）——一把范围受限的密钥对，在一段时间窗口内代替你为交易签名。过了这一次签名，正常交易你不会再看到任何钱包弹窗。</p>
 
     <h2 id="o-deposit">2. Deposit</h2>
     <p>Click <em>Deposit</em> and pick where your funds are. The app sends
@@ -159,7 +157,7 @@ least 10 USDC has to
 arrive after fees; the app shows the least each route needs to send. See
 <a href="#/learn/deposits-withdrawals" title="官方文档路径 #/learn/deposits-withdrawals">Deposits
 and withdrawals</a> for more.</p>
-    <p>【译】点 Deposit，选择你的资金现在在哪条链上。应用会把资金从你的钱包发到一个你专属的充值地址：只属于你、确定性生成，别人的 USDC 永远不会落到那里。从 Hyperliquid 转账，几秒内就计入你的 Papertrade 交易余额；从其它链充值，还要额外等跨链桥走完。扣除费用后，实际到账必须不少于 10 USDC；应用会显示每条路线最少需要发送多少。更多细节见 Deposits and withdrawals 一页。</p>
+    <p>【译】点 Deposit，选择你的资金现在在哪条链上。应用会把资金从你的钱包发到一个专属于你的充值地址：只属于你、确定性生成，别人的 USDC 永远不会落到那里。从 Hyperliquid 转账，几秒内就计入你的 Papertrade 交易余额；从其它链充值，还要额外等跨链桥走完。扣除费用后，实际到账必须不少于 10 USDC；应用会显示每条路线最少需要发送多少。更多细节见 Deposits and withdrawals 一页。</p>
 
     <h2 id="o-trade">3. Trade</h2>
     <p>Pick a market, a direction (long or short), how much margin to commit,
@@ -192,53 +190,81 @@ losses.</li>
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>全文档最短的一页，性质是<strong>「开户说明书」</strong>：连接钱包、充值、下单，三步走完。它本身没有新机制，但每一步都埋了一个指向后面专页的钩子（session keys、deposits-withdrawals、wins-losses、lp-queue、paper-emissions）——相当于全文档的「目录预告片」。</p>
-    <p>对你来说，这页<strong>七成是已知机制的复述</strong>（BBO mid 成交、1000× 杠杆、零 gas、和 LP 对赌），<strong>增量集中在两处</strong>：① 入金通道清单里冒出来的 <strong>USDG on Robinhood Chain</strong>（★ 调研里完全没出现过的通道）；② <strong>首次签名 = 注册会话密钥</strong>这个时机描述（★ 它顺带解开了你「影子盘」谜题的一半）。下面逐节对照，标 <span class="tag k">✓ 已知</span> 的快速滑过，标 <span class="tag n">★ 新细节</span> 的停下来。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-what-you-need">1 · What you need（你准备什么）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 钱包清单是纯常识列表：MetaMask、Rabby、Frame、Rainbow，或任何「会说 WalletConnect 的」钱包。WalletConnect 是钱包和网页之间的一条通用连接协议——钱包装在手机 App 里、网页在浏览器里，两者靠它对话。没什么可挖的。</p>
-    <p><span class="tag k">✓ 已知</span> <strong>10 USDC 门槛</strong>：你的费率调研记的是收费三层结构，没专门记入场门槛，但 10 USDC 这个数字和已知机制完全自洽——保证金 10 USDC 配上动辄百倍的杠杆，开出的名义仓位足以让协议的各种收费（死区、折减、2% 赢家费）都有意义。原文没解释为什么是 10，别替它编理由，记住「到账 ≥ 10」就行（下节有坑）。</p>
-    <p><span class="tag n">★ 新细节</span> <strong>入金通道清单</strong>才是这节的干货：USDC 可以从 <code>Hyperliquid</code>（主站账本）、<code>HyperEVM</code>、<code>Ethereum</code>、<code>Arbitrum</code>、<code>Solana</code> 五条路进来——前两条是你调研的主场，后三条是主流公链的常规跨链；真正扎眼的是最后一条：<strong>USDG on Robinhood Chain</strong>。USDG 是一种受监管的美元稳定币，Robinhood Chain 是传统券商 Robinhood 自建的链——两个名字都是 2025 年后金融科技圈的新面孔。你的调研（费率、账户反推、回测）里从没出现过这条通道，这是本次带读的实打实新信息。值得留意的信号：把「券商自建链 + 受监管稳定币」接进入金口，说明协议在刻意够 Robinhood 那批传统散户的获客面。等读到 how-deposits 页时，重点看这条通道的桥接方式和到账时间承诺。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-connect">2 · 1. Connect（连接 = 注册会话密钥）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 关键句</span> 这节一句话就够了：<strong>你的第一次签名不是「登录确认」，而是在注册会话密钥</strong>。session key 的定义原文给了：a scoped keypair（一把范围受限的密钥对），signs your trades on your behalf for a window of time（在一段时间窗口内代替你签交易）。拆开说：你授权协议一把「子钥匙」，它只能干「签交易」这一件事，且会过期；你的主钱包私钥从此不再碰日常交易。</p>
-    <p><strong>为什么必须这么设计</strong>：1000 倍杠杆 + 秒级开平的玩法，如果每笔都弹 MetaMask 确认（弹一次好几秒），体验直接报废。把「授权」和「执行」拆开——你签一次，中继器（relayer，代你把交易发上链并垫 gas 的服务方，下一节还会出现）拿着子钥匙连续代签——才撑得起后面 Trade 节那句「no popup per trade」。</p>
-    <p><span class="tag n">★ 对你研究的回照</span> 这就是你「影子盘」谜题的另一半答案：#9、#7、NBS 那种一秒多枪的入场，链上署名的不是用户钱包而是 relayer + session key 的组合，交易也不走 Hyperliquid 的成交账本（你的 txHash 在 909 万笔里零命中）。之前从回测侧推断「成交不在 HL 账本」，这页从产品机制侧给出了<strong>用户为什么会同意这么做</strong>——为了零弹窗，用户主动把签名权交了出去。session key 的作用域、时间窗、撤销方式在 <code>#/learn/session-keys</code> 专页，届时细读。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-deposit">3 · 2. Deposit（充值 = 确定性地址）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 本页最值得停的一句</span> <em>your unique deposit address: yours alone, deterministic, no one else's USDC will ever land there</em>——每个用户一个<strong>专属、确定性（deterministic，即由规则算出来、每次都一样）、别人永远撞不进来</strong>的充值地址。原文没说机制，但按你已知的合约架构（HyperEVM L1 合约 + HyperCore 账本），这类「每用户一地址」通常是确定性推导出来的（例如用 CREATE2——以太坊里一种「按规则预先算出合约地址」的部署方式——把你的钱包地址混进算式，不用你先发起任何链上交易就能「预生成」你的专属地址）。这是背景推断，不是原文文字，<strong>细节以 how-deposits 专页为准</strong>，届时对答案。</p>
-    <p><span class="tag k">✓ 已知</span> 到账时间分层：Hyperliquid 转账「within seconds」——因为 USDC 本来就在 HyperCore 账本体系里，等于内部划转；其它链「waits for its bridge」——跨链桥（bridge，把资产从一条链搬到另一条链的中转设施）要走完确认，天然慢一拍。和调研认知一致。</p>
-    <p><span class="tag n">★ 容易踩的坑</span> 原文特意写了 <strong>「At least 10 USDC has to arrive <em>after fees</em>」</strong>——门槛是<strong>到账 ≥ 10</strong>，不是<strong>发送 ≥ 10</strong>。从以太坊主网这类高 gas 链走桥，桥费加链上费可能吃掉 1~2 USDC，发 10 到账不足 10，充值就卡住。所以官方补了一句「the app shows the least each route needs to send」：界面会按你选的路线算出最少要发多少。<strong>实操结论：别按 10 发，按界面提示的数发。</strong></p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-trade">4 · 3. Trade（交易 = 快速对答案）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>这节整段都是你研究过的机制，原文用 5 行复述了一遍，快速核对：</p>
+    <h2>本页导读</h2>
+    <p>这页回答一个问题：<strong>一个从没接触过加密的新人，怎么在 papertrade 上开始第一笔交易？</strong>它是全文档的「开户说明书」，按时间顺序走完连接、充值、下单三步，外加一节进场前的准备清单和一节后续阅读指南。全文分五节：</p>
     <ul>
-      <li><span class="tag k">✓ 已知</span> 「enters you immediately at Hyperliquid's BBO mid」——BBO mid = 盘口最优买价与卖价的中间点，通过 HL 预编译按区块粒度读取。无点差、无滑点、无资金费，与你 pricing 调研逐条吻合。</li>
-      <li><span class="tag k">✓ 已知</span> 「a leverage up to 1000×」+ 点 Buy/Sell 即成交——仓位一次成型、不可加保证金不可调杠杆，加仓唯一方式是开新仓。原文没提这条限制，它埋在 Risk 页，别以为这页的流畅描述等于仓位能随便改。</li>
-      <li><span class="tag k">✓ 已知</span> 「settles your PnL against the LP」——平仓时协议读当前中间价、你和流动性池直接结算盈亏。没有对手交易者，只有池子，这就是「合成永续、对赌 LP」的本质，你的调研核心结论之一。</li>
-      <li><span class="tag k">✓ 已知</span> 「the relayer covers gas and the session key signs」——上一节 Connect 的机制在这里落地成一句话：gas 由中继器垫，签名由会话密钥出，所以用户零 gas、零弹窗。</li>
+      <li><strong>What you need</strong>：开单前要准备的两样东西——一个加密钱包，和一小笔锚定美元的稳定币本金（至少 10 USDC）。</li>
+      <li><strong>1. Connect</strong>：怎么把钱包和网站连起来。第一次签名其实是在注册一把「会话密钥」，之后正常交易不再弹出任何钱包确认窗。</li>
+      <li><strong>2. Deposit</strong>：怎么把钱充进交易账户。每个用户有一个专属充值地址；「到账不少于 10 USDC」和「发送不少于 10 USDC」是两回事，这节讲清这个容易踩的坑。</li>
+      <li><strong>3. Trade</strong>：怎么下一单——选市场、选方向、定保证金、设杠杆，点 Buy/Sell 立即成交；平仓时和 LP（流动性池）直接结算盈亏。</li>
+      <li><strong>Next</strong>：官方推荐的后续阅读路线——盈亏怎么结算、对手盘 LP 是什么、为什么亏损还发 PAPER 代币（PAPER 是 papertrade 平台自己发行的币，后面会讲到它的来龙去脉）。</li>
     </ul>
-    <p><span class="tag n">★ 值得留一笔的因果</span> 这套「零摩擦下单」不只是体验优化，它<strong>是高手数据能成立的前提</strong>：#9 每小时上百枪、#7 秒级追跌空，若每笔都要钱包弹窗确认，这种频率物理上打不出来。你回测里「机械版 19 枪/小时」之所以不违和，正是因为协议层面确实支持这种手速——限制你的从来不是协议，是「何时不出手」的判断。</p>
+    <p>照着这页读完，你就走完了从「什么都没有」到「第一笔仓位在手」的完整路径。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-next">5 · Next（下一站）与 Introduction 板块小结</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>原文给了三条岔路，对照你的带读进度：</p>
+    <h2><a href="#o-what-you-need">What you need（你要准备什么）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>这节列出进场前的两张「门票」，原文用两条清单各说一件：</p>
+    <ol>
+      <li><strong>第一个条件：一个 EVM 钱包。</strong>EVM 指以太坊虚拟机（Ethereum Virtual Machine，以太坊定下的一套链上程序运行标准），「EVM 钱包」就是能管理以太坊及所有兼容这条标准的链上资产的账户工具——可以理解成链上的「银行卡 + U 盾」合体：既存你的钱，也负责替你盖章签名。原文点名四款：MetaMask、Rabby、Frame、Rainbow，然后补一句「或任何会说 WalletConnect 的钱包」。WalletConnect 是一条通用连接协议，专门解决「钱包在手机 App 里、网站在电脑浏览器里」的沟通问题——扫个二维码两边就能对话，网站借此借用钱包签名。所以不必恰好装那四款，钱包支持 WalletConnect 就算合格。</li>
+      <li><strong>第二个条件：至少 10 USDC 的本金。</strong>USDC 是美元稳定币——锚定 1 美元、价格基本不波动、由储备资产背书的代币，在这里充当记账与结算用的「链上美元」。10 USDC 就是给交易账户充值的最低金额。</li>
+      <li><strong>这笔钱可以来自六条路。</strong>前五条路都是持有 USDC：Hyperliquid（Hyperliquid 主站所在链）、HyperEVM（Hyperliquid 生态里的智能合约层）、以太坊（Ethereum 主网）、Arbitrum、Solana——前两条属于 Hyperliquid 体系，后三条是各自独立运行的主流公链。第六条路最特别：<strong>Robinhood Chain 上的 USDG</strong>。USDG 是另一种受监管的美元稳定币（与 USDC 同类，同样锚定美元），Robinhood Chain 则是美国券商 Robinhood 自建的区块链。换句话说，就算你手上没有 USDC，也能用券商链上的另一种美元稳定币进场。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-connect">1. Connect（第一步：连接）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>操作本身一句话</strong>：打开 papertrade.xyz（这个协议的官方网站），点 Connect（连接）按钮。真正值得弄懂的是接下来发生的事。</li>
+      <li><strong>你的钱包会弹出一次签名请求。</strong>「签名」是用钱包私钥对一段数据盖章，向对方证明「这确实是我本人同意的」——它不转账、不花钱，只是授权性质的确认。这一次签名的用途很具体：注册一个<strong>会话密钥（session key）</strong>。</li>
+      <li><strong>会话密钥是什么</strong>：原文给的定义是「一把范围受限的密钥对（scoped keypair），在一段时间窗口内代替你为交易签名」。拆成白话：密钥对就是一对配套的数字钥匙（私钥盖章、公钥验章）；「范围受限」意味着这把子钥匙只能干「签交易」这一件事，动不了你钱包里的余额；「一段时间窗口」意味着它会过期，不是永久授权。打个比方：主钱包是你的车，会话密钥就是你递给代驾的那把「只能点火、限时使用」的临时钥匙，而不是把家门钥匙交出去。</li>
+      <li><strong>为什么要这样设计</strong>：如果每开一单、每平一单都要弹出钱包、等人点确认，交易节奏会被彻底拖垮。把「授权」和「执行」拆开——你签一次，子钥匙在此后一段时间里连续代签——正常交易就再也看不到钱包弹窗。这正是第 3 节「每笔交易零弹窗」体验的机制前提。</li>
+      <li><strong>想深入了解会话密钥</strong>：原文在「session key」处挂了链接，指向官方 Session keys 专页——那里会讲它的时间窗口多长、权限边界在哪等细节。上手阶段，记住上面「只能签交易、限时有效」这两条就够了。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-deposit">2. Deposit（第二步：充值）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>操作</strong>：点 Deposit（充值），先选择你的资金现在在哪条链上——就是上一节列的那六种来源。选好之后，应用会把钱从你的钱包发到一个<strong>专属充值地址</strong>。</li>
+      <li><strong>这个地址有三个特性</strong>，原文用三个短语形容：yours alone（只属于你一个人）；deterministic（确定性——由固定规则从你的身份推导出来，每次算出来的都是同一个地址，不是随机生成的临时账户）；no one else's USDC will ever land there（别人的 USDC 永远不会落到这里）。把它理解成「按你的钱包地址推导出的专属收款账户」即可：只有你的钱能进，也不会和任何人的账户混在一起。</li>
+      <li><strong>到账速度分两档</strong>：从 Hyperliquid 转账，几秒内就计入你的 Papertrade 交易余额——钱本来就在 Hyperliquid 体系里，相当于内部划个账；从其它链充值，则还要额外等<strong>跨链桥（bridge）</strong>走完——跨链桥是把资产从一条区块链安全搬到另一条链的中转设施，需要时间做确认，所以天然慢一拍。</li>
+      <li><strong>金额上有个坑</strong>：原文特意写成「扣除费用后，实际到账必须不少于 10 USDC」——门槛是<strong>到账 ≥ 10</strong>，不是<strong>你发出 ≥ 10</strong>。跨链路上，桥费和链上手续费会中途扣掉一部分。举例：你从以太坊主网发 10 USDC，路上被扣掉 1.5，到账只剩 8.5，充值就不达标、卡在门槛外。所以官方补了一句：应用会显示每条路线<strong>最少需要发送多少</strong>。实操结论：别自己拍脑袋发 10，按界面算出的数发。</li>
+      <li><strong>想看更多细节</strong>：各条链的路线、到账时间、手续费差异，官方放在 Deposits and withdrawals（充值与提现）专页展开，本页只给上手必需的结论。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-trade">3. Trade（第三步：交易）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>下一单只需要做四个选择</strong>：① 选市场；② 选方向——long（做多，赌价格上涨）或 short（做空，赌价格下跌）；③ 决定投入多少<strong>保证金（margin）</strong>——你押进去当本钱的钱，亏到不够维持仓位就会被强制平掉；④ 设<strong>杠杆（leverage）</strong>——本钱的放大倍数，最高 1000×。然后点 Buy 或 Sell，单子就成交了。</li>
+      <li><strong>用数字感受一下 1000×</strong>：假设你投 10 USDC 保证金、开满 1000 倍杠杆，你控制的名义仓位就是 10,000 USDC——价格朝你的方向走 1%，你赚约 100 USDC（本金的 10 倍）；朝反方向走 0.1%，10 USDC 本金就全没了。放大利润的同一根杠杆也在同倍放大亏损，这是本页所有「丝滑体验」里最需要心存敬畏的数字。</li>
+      <li><strong>成交价怎么定</strong>：点下按钮，协议立刻按 Hyperliquid 的 <strong>BBO mid</strong> 给你成交。BBO 是 Best Bid and Offer（盘口上最优买价与最优卖价），mid 是两者的正中间值——也就是当前那一刻买卖双方报价的中点。没有讨价还价、没有排队等待，你拿到的就是这个中间价。</li>
+      <li><strong>平仓怎么结算</strong>：任何时刻都可以平仓。平仓时协议再读一次当前中间价，用开仓价与平仓价的差算出你的<strong>PnL（Profit and Loss，盈亏）</strong>，然后直接和 <strong>LP</strong> 结算。LP（Liquidity Provider）是流动性池，这个交易所里所有交易者的统一对手盘：你赚的是池子的钱，你亏的钱归池子——中间不存在「另一个交易者接你的单」这回事。</li>
+      <li><strong>费用与弹窗</strong>：用户侧没有 gas 费——gas 是区块链执行操作的「燃料费」，在以太坊上一次操作动辄几美元；每笔交易也不弹确认窗。谁来兜底？两个角色分工：<strong>relayer（中继器）</strong>垫付 gas——它是替你把交易发上链的服务方；<strong>会话密钥</strong>负责签名——就是第 1 节注册的那把子钥匙。所以用起来才能像普通交易软件一样连续下单。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-next">Next（接下来读什么）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>原文在页尾给出三条后续阅读路线，各配一句话预告：</p>
     <ul>
-      <li><strong>Wins and losses</strong>——<span class="tag k">✓ 已带读</span>（第 3 轮，收费三层结构的总纲，右边这套讲解的前提）。</li>
-      <li><strong>The LP and the payout queue</strong>——<span class="tag n">未带读</span>，8.8K 字的大页：赌场的「破产与还债」机制，白条队列（FIFO）、sideBucket 的完整定义都在那页，是 wins-losses 里排队概念的正主。</li>
-      <li><strong>Paper Emissions</strong>——<span class="tag n">未带读</span>：为什么亏损反而发 PAPER 代币，LP 越穷铸得越快的那条曲线在那页展开。</li>
+      <li><strong>Wins and losses（盈与亏）</strong>：你能留下什么、协议拿走什么——在这个平台上，收费只发生在盈利平仓的时候，具体怎么收在那页展开。</li>
+      <li><strong>The LP and the payout queue（LP 与赔付队列）</strong>：你到底在和谁交易——那个每一单都和你结算盈亏的池子怎么运作、赔不起的时候怎么办。</li>
+      <li><strong>Paper Emissions（PAPER 排放）</strong>：为什么你亏损了反而会收到 PAPER 代币——这个平台把「亏损」设计成了获取它代币的途径。</li>
     </ul>
-    <p>到这里 <strong>Introduction 板块（overview → faq → quick-start）收官</strong>：平台是什么、怎么问问题、怎么进场，三页闭环。往后全是机制深潜——下一站建议 <strong>lp-queue</strong>：它是全文档信息密度最高的一页之一，读完它，「钱在玩家之间怎么流动」就彻底闭环，剩下的 emissions/staking 页都能快读。</p>
+    <p>读完本页你已经知道「怎么进场」，这三条链接回答的正是接下来的自然疑问：「赢了拿多少、输了付多少」「对手盘是什么」「亏了为什么还发币」。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li>进场只要两样东西：一个支持 WalletConnect 的 EVM 钱包，加至少 10 USDC 本金；钱可以从 Hyperliquid、HyperEVM、以太坊、Arbitrum、Solana 五条链上的 USDC 进来，也可以用 Robinhood Chain 上的 USDG。</li>
+      <li>第一次连接时的签名不是普通确认，而是注册「会话密钥」——一把只能签交易、限时有效的子钥匙；此后交易零弹窗，靠的是它连续代签。</li>
+      <li>充值走你的专属确定性地址：从 Hyperliquid 转账秒到，从其它链要等跨链桥；门槛是「到账 ≥ 10 USDC」而非「发出 ≥ 10」，按界面提示的最少数额发。</li>
+      <li>下单四要素：市场、方向（long/short）、保证金、杠杆（最高 1000×）；按 Hyperliquid 盘口中间价（BBO mid）即时成交，平仓时按新中间价与 LP 直接结算 PnL；gas 由 relayer 垫付、签名由会话密钥完成，用户零 gas 费、零弹窗。</li>
+      <li>下一站读 <strong>Wins and losses</strong>：会进场之后，最自然的问题是「赢了能留下多少、协议拿走多少」——那是这个平台收费机制的总纲。</li>
+    </ol>
   </div>
 
 </div>

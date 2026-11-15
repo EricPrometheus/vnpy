@@ -12,10 +12,6 @@
     --paper: #fffdf9;
     --note-bg: #f4f8f5;
     --note-line: #b9cfbf;
-    --known: #2d5f3a;
-    --known-bg: #eaf3ec;
-    --new: #8b5a14;
-    --new-bg: #fdf3e0;
     --accent: #8b2020;
   }
   * { box-sizing: border-box; }
@@ -32,12 +28,6 @@
   header.top h1 { margin: 0; font-size: 20px; }
   header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
   header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
-  .badge {
-    display: inline-block; padding: 1px 8px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
-  }
-  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
-  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
 
   /* ====== 主体：两大列，各自独立滚动流 ====== */
   .wrap {
@@ -104,9 +94,6 @@
     padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
     margin: 8px 0 12px; white-space: pre; overflow-x: auto;
   }
-  .tag { font-weight: 700; }
-  .tag.k { color: var(--known); }
-  .tag.n { color: var(--new); }
 </style>
 </head>
 <body>
@@ -115,8 +102,7 @@
   <h1>对照阅读 ·「Deposits: CREATE2 proxies」（充值：CREATE2 代理地址）</h1>
   <div class="sub">papertrade 官方文档 · How it actually works 第 6 页（共 8）· 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-deposits.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/quick-start 带读一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
+    左栏 = 官方原文全文 + 【译】文；右栏 = 逐节完整讲解（本页导读 → 与左栏小节一一对应的讲解卡 → 要点收束）
     右栏讲解标题可点击跳到左栏对应原文位置
   </div>
 </header>
@@ -137,22 +123,20 @@
 
 src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNjAwIDUwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkRlcG9zaXQgZmxvdzogd2FsbGV0IHRvIFBhcGVydHJhZGUgYmFsYW5jZSIgc3R5bGU9IndpZHRoOjEwMCU7aGVpZ2h0OmF1dG87ZGlzcGxheTpibG9jaztiYWNrZ3JvdW5kOiNGQUY2RUQ7Ym9yZGVyOjFweCBzb2xpZCAjRDRDQkJBO2JvcmRlci1yYWRpdXM6NnB4Ij4KICAgICAgICAgIDxkZWZzPjxtYXJrZXIgaWQ9ImFyRFAiIHZpZXdib3g9IjAgMCAxMCAxMCIgcmVmeD0iOSIgcmVmeT0iNSIgbWFya2Vyd2lkdGg9IjYiIG1hcmtlcmhlaWdodD0iNiIgb3JpZW50PSJhdXRvIj48cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM1RjU2NEIiIC8+PC9tYXJrZXI+PC9kZWZzPgogICAgICAgICAgPHJlY3QgeD0iODAiIHk9IjIwIiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjYwIiByeD0iNiIgZmlsbD0iI0ZBRjZFRCIgc3Ryb2tlPSIjRDRDQkJBIiBzdHJva2Utd2lkdGg9IjEuNSIgLz4KICAgICAgICAgIDx0ZXh0IHg9IjIyMCIgeT0iNDYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMkEyNTIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Vc2VyIHdhbGxldDwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjIyMCIgeT0iNjQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPk1ldGFNYXNrLCBSYWJieSwgRnJhbWUsIFJhaW5ib3figKY8L3RleHQ+CiAgICAgICAgICA8bGluZSB4MT0iMjIwIiB5MT0iODAiIHgyPSIyMjAiIHkyPSIxMTUiIHN0cm9rZT0iIzVGNTY0QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJEUCkiPjwvbGluZT4KICAgICAgICAgIDx0ZXh0IHg9IjM3OCIgeT0iMTAyIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9InN0YXJ0Ij5Db3JlIHNwb3QvcGVycCBVU0RDPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iODAiIHk9IjEyMCIgd2lkdGg9IjI4MCIgaGVpZ2h0PSI2MCIgcng9IjYiIGZpbGw9InJnYmEoNDUsOTUsNTgsMC4wNikiIHN0cm9rZT0iIzJENUYzQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICAgICAgICA8dGV4dCB4PSIyMjAiIHk9IjE0NiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyRDVGM0EiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNSRUFURTIgcHJveHk8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSIyMjAiIHk9IjE2NCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM1RjU2NEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc3R5bGU9Iml0YWxpYyI+eW91ciB1bmlxdWUgZGV0ZXJtaW5pc3RpYyBhZGRyZXNzPC90ZXh0PgogICAgICAgICAgPGxpbmUgeDE9IjIyMCIgeTE9IjE4MCIgeDI9IjIyMCIgeTI9IjIxNSIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNhckRQKSI+PC9saW5lPgogICAgICAgICAgPHRleHQgeD0iMzc4IiB5PSIyMDIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPnN3ZWVwZXIgZGV0ZWN0cyBiYWxhbmNlPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iODAiIHk9IjIyMCIgd2lkdGg9IjI4MCIgaGVpZ2h0PSI2MCIgcng9IjYiIGZpbGw9InJnYmEoNDUsOTUsNTgsMC4wNikiIHN0cm9rZT0iIzJENUYzQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+CiAgICAgICAgICA8dGV4dCB4PSIyMjAiIHk9IjI0NiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMyRDVGM0EiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNvcmVXcml0ZXIgcHJlY29tcGlsZTwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjIyMCIgeT0iMjY0IiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLE1lbmxvLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+c3dlZXBBbGxUb0V4Y2hhbmdlPC90ZXh0PgogICAgICAgICAgPGxpbmUgeDE9IjIyMCIgeTE9IjI4MCIgeDI9IjIyMCIgeTI9IjMxNSIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNhckRQKSI+PC9saW5lPgogICAgICAgICAgPHRleHQgeD0iMzc4IiB5PSIyOTQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPm1vdmVzIENvcmUgVVNEQzwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjM3OCIgeT0iMzA4IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9InN0YXJ0Ij7ihpIgRXhjaGFuZ2U8L3RleHQ+CiAgICAgICAgICA8cmVjdCB4PSI4MCIgeT0iMzIwIiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjYwIiByeD0iNiIgZmlsbD0icmdiYSg0NSw5NSw1OCwwLjA2KSIgc3Ryb2tlPSIjMkQ1RjNBIiBzdHJva2Utd2lkdGg9IjEuNSIgLz4KICAgICAgICAgIDx0ZXh0IHg9IjIyMCIgeT0iMzQ2IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJENUYzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SHlwZXJDb3JlIHNwb3Q8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSIyMjAiIHk9IjM2NCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM1RjU2NEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc3R5bGU9Iml0YWxpYyI+VVNEQyBsYW5kcyBoZXJlLCBzd2VwdCB0byBFeGNoYW5nZTwvdGV4dD4KICAgICAgICAgIDxsaW5lIHgxPSIyMjAiIHkxPSIzODAiIHgyPSIyMjAiIHkyPSI0MTUiIHN0cm9rZT0iIzVGNTY0QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJEUCkiPjwvbGluZT4KICAgICAgICAgIDx0ZXh0IHg9IjM3OCIgeT0iNDAyIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzVGNTY0QiIgdGV4dC1hbmNob3I9InN0YXJ0Ij5jcmVkaXQgdXNlciBhY2NvdW50PC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iODAiIHk9IjQyMCIgd2lkdGg9IjI4MCIgaGVpZ2h0PSI2MCIgcng9IjYiIGZpbGw9InJnYmEoMTM5LDMyLDMyLDAuMDYpIiBzdHJva2U9IiM4QjIwMjAiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogICAgICAgICAgPHRleHQgeD0iMjIwIiB5PSI0NDYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOEIyMDIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QYXBlcnRyYWRlIGJhbGFuY2U8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSIyMjAiIHk9IjQ2NCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM1RjU2NEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc3R5bGU9Iml0YWxpYyI+dHJhZGUtcmVhZHk6IH4x4oCTMyBITCBibG9ja3MgdG90YWw8L3RleHQ+CiAgICAgICAgPC9zdmc+" />
 
-<figcaption>官方原图：充值四步流水线——用户钱包 → 你的专属 CREATE2 代理地址（确定性、唯一）→ 代理经 CoreWriter 预编译执行 sweepAllToExchange → 钱落到 HyperCore spot → 记入 Papertrade 交易余额（到手可交易，全程约 1~3 个 HL 区块）</figcaption><figcaption>官方原图：充值四步流水线——用户钱包 → 你的专属 CREATE2 代理地址（确定性、唯一）→ 代理经 CoreWriter 预编译执行 sweepAllToExchange → 钱落到 HyperCore spot → 记入 Papertrade 交易余额（到手可交易，全程约 1~3 个 HL 区块）</figcaption></figure>
+<figcaption>官方原图：充值四步流水线——用户钱包 → 你的专属 CREATE2 代理地址（确定性、唯一）→ 代理经 CoreWriter 预编译执行 sweepAllToExchange → 钱落到 HyperCore spot → 记入 Papertrade 交易余额（到手可交易，全程约 1~3 个 HL 区块）</figcaption></figure>
     <h2 id="o-address">Your own deposit address</h2>
     <p>Every user has a unique deposit address, computed deterministically from their wallet address using CREATE2. The address can be predicted before deployment, so it can receive funds first: the relayer deploys the proxy contract once at least 10 USDC has arrived there.</p>
     <p>【译】每个用户都有一个独一无二的充值地址，由你的钱包地址通过 CREATE2（以太坊的一种合约部署方式：合约地址在部署前就能由「工厂地址 + 盐值 + 合约代码哈希」算出来）确定性算出。地址可以先于合约存在，所以能先收钱：中继方 relayer（官方运营、替用户干链上杂活的服务）等地址里攒够至少 10 USDC 后，才部署代理合约。</p>
     <p>The app registers this address with the relayer before it sends a deposit. Hyperliquid transfers, Circle CCTP bridge routes and Across fills from Robinhood Chain all land on the HyperCore side of that address. The guided HL EVM route first moves canonical native USDC through CoreDepositWallet; a raw ERC-20 transfer to the proxy is not monitored.</p>
-    <p>【译】App 在你发转账之前，会先把这个地址注册给 relayer。Hyperliquid 站内转账、Circle CCTP 跨链桥路线、以及从 Robinhood Chain 经 Across 桥的补付，都会落到这个地址的 HyperCore 一侧。引导式的 HL EVM 路线会先经 CoreDepositWallet 把标准原生 USDC 搬过去；直接对代理合约做裸 ERC-20 转账，是不会被监控的。</p>
+    <p>【译】App 在你发转账之前，会先把这个地址注册给 relayer。Hyperliquid 站内转账、Circle CCTP 跨链桥通道（CCTP 是 USDC 发行方 Circle 官方的跨链转账协议）、以及从 Robinhood Chain 经 Across 桥代付到账的转账，都会落到这个地址的 HyperCore 一侧。引导式的 HL EVM 通道会先经 CoreDepositWallet 把官方原生的 USDC 搬过去；直接对代理合约做裸 ERC-20 转账，是不会被监控的。</p>
     <h2 id="o-sweeper">The sweeper picks it up</h2>
     <p>The relayer's deposit process (the "sweeper") reacts to evidence that funds have arrived: indexed CCTP and HyperEVM deposits, HyperCore transfers into registered addresses, and address checks from the app. When a proxy holds at least 10 USDC across spot and withdrawable perp balances, it drives the Exchange sweep flow:</p>
-    <p>【译】relayer 的充值流程（「sweeper」，扫币器）对「钱到了」的证据做出反应：索引到的 CCTP 与 HyperEVM 充值、进入已注册地址的 HyperCore 转账、以及 App 发来的地址核对。当一个代理名下 spot 与可提取 perp 余额合计达到 10 USDC，它就驱动 Exchange 的扫币流程：</p>
+    <p>【译】relayer 的充值流程（「sweeper」，扫币器）一发现资金到账的证据就行动：索引到的 CCTP 与 HyperEVM 充值、进入已注册地址的 HyperCore 转账、以及 App 发来的地址核对。当一个代理名下 spot（现货）与可提取 perp（永续）余额合计达到 10 USDC，它就驱动 Exchange 的扫币流程：</p>
     <ul>
-<li><p><code>requestSweep(user)</code>: records the proxy's Core balances and calls the</p>
-<p>proxy to move spot/perp USDC into the Exchange's Core account.</p></li>
-<li><p><code>finalizeSweep(user)</code>: after the Core transfer clears, credits the</p>
-<p>user's internal Exchange balance.</p></li>
+<li><p><code>requestSweep(user)</code>: records the proxy's Core balances and calls the proxy to move spot/perp USDC into the Exchange's Core account.</p></li>
+<li><p><code>finalizeSweep(user)</code>: after the Core transfer clears, credits the user's internal Exchange balance.</p></li>
 </ul>
-    <p>【译】requestSweep(user)：记下代理当前的 Core 余额，并调代理把 spot/perp 的 USDC 搬进 Exchange 的 Core 账户。finalizeSweep(user)：Core 转账清算完成后，把这笔钱记入你在 Exchange 的内部余额。</p>
+    <p>【译】requestSweep(user)：记下代理当前的 Core 余额，并调代理把 spot/perp 的 USDC 搬进 Exchange 的 Core 账户。finalizeSweep(user)：Core 转账确认到账后，把这笔钱记入你在 Exchange 的内部余额。</p>
     <p>The proxy calls HL's <code>CoreWriter</code> precompile under the hood. Funds usually land in your Papertrade balance within a few HL blocks of arriving at your address; a first deposit also waits for its proxy to be deployed.</p>
     <p>【译】代理底层调用的是 HL 的 CoreWriter 预编译（链内置的底层功能接口，不是普通合约）。钱到你的地址后，通常几个 HL 区块内就会进你的 Papertrade 余额；首次充值还要多等一步：等代理合约被部署。</p>
     <p>A sweep moves at least 10 USDC; a smaller balance waits at your address until more arrives.</p>
@@ -168,7 +152,7 @@ src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNjAwIDUwMCIgeG1sbnM9Imh0d
     <p>【译】第二是按用户隔离：每个用户的代理是独立地址。别人的余额不可能和你的撞上，sweeper 可以逐用户独立处理，不需要全局对账。就算 sweeper 对某个用户出了错，其他人完全不受影响。</p>
     <h2 id="o-trust">What you're trusting</h2>
     <p>The proxy contracts are deployed from a single <code>DepositProxyFactory</code> using CREATE2 with a fixed bytecode. Anyone can derive the expected proxy address for any wallet off-chain and verify the on-chain proxy matches: the factory, the salt, and the init code hash are all public. If the bytecode ever changes, the derived address changes; your old deposit address would become an empty slot and would not silently map to different code.</p>
-    <p>【译】代理合约全部从同一个 DepositProxyFactory（代理工厂合约）用 CREATE2 部署，字节码固定。任何人都能在链下推导出任意钱包对应的预期代理地址，并与链上实际代理核对：工厂地址、salt（盐值，部署地址配方里的随机原料）、init code hash（初始化代码哈希）全部公开。如果字节码变了，推导出的地址也会跟着变；你的旧充值地址会变成一个空槽位，不会悄悄映射到另一份不同的代码。</p>
+    <p>【译】代理合约全部从同一个 DepositProxyFactory（代理工厂合约）用 CREATE2 部署，字节码固定。任何人都能在链下推导出任意钱包对应的预期代理地址，并与链上实际代理核对：工厂地址、salt（盐值，让不同用户算出不同地址的区分原料）、init code hash（初始化代码哈希）全部公开。如果字节码变了，推导出的地址也会跟着变；你的旧充值地址会变成一个空槽位，不会悄悄映射到另一份不同的代码。</p>
     <p>The proxy's sweep function, <code>sweepAllToExchange</code>, can only be called by the Exchange contract, so nothing else can trigger Core transfers out of the proxy. ERC-20 tokens accidentally sent to the HyperEVM proxy can be recovered by the proxy owner with <code>withdrawStuckToken</code>; they are not counted as Papertrade deposits.</p>
     <p>【译】代理的扫币函数 sweepAllToExchange 只允许 Exchange 合约调用，所以其他任何东西都无法触发从代理转出的 Core 转账。误转到 HyperEVM 代理上的 ERC-20 代币，可以由代理 owner 用 withdrawStuckToken 取回；它们不会被算作 Papertrade 充值。</p>
   </div>
@@ -177,149 +161,87 @@ src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNjAwIDUwMCIgeG1sbnM9Imh0d
 <!-- ============ 右栏：讲解全文 ============ -->
 
   <div class="col right">
-  <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
+  <div class="colhead">🧭 讲解（逐节讲透左栏原文；标题可点击跳回原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>它是 quick-start 第 2 步「Deposit」的机制说明书。你在那页读到的承诺——<em>yours alone,
-    deterministic, no one else's USDC will ever land there</em>、至少 10 USDC、Hyperliquid
-    转账秒到——这页逐条兑现给你看：地址是怎么"只属于你"的，钱是怎么从链上搬进账本的。</p>
-    <p>跟你 10-14 的研究有个漂亮的对照：成交是<strong>影子</strong>（txHash 在 HL 主网 909
-    万笔里零命中，成交不在 HL 账本上），但充值是整个系统里少数必须<strong>真实落在链上</strong>的动作——
-    真 USDC、真转账、真记在 HyperCore 账本上。一句话：<strong>钱的进出口是真账本，仓位的进出是影子账本</strong>。
-    这页讲的是真账本的那一半。</p>
-    <p>总览（你的费率调研不涉及进钱管道，这页几乎全程 ★）：</p>
-    <table>
-      <tr><th><span class="tag k">✓ 已知</span></th>
-      <td>HyperCore USDC 账本（平台机制调研）；免 approve、≥10 USDC 门槛、专属确定性地址、HL 秒到（quick-start 已读）</td></tr>
-      <tr><th><span class="tag n">★ 新细节</span></th>
-      <td>CREATE2「先收钱后部署」；三条合法进口 + 裸 ERC-20 的坑；sweeper 两步对账与串行充值的原因；部署权收归 relayer；可自验证的信任模型；误发代币找回</td></tr>
-    </table>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-figure">1 · 开头那张流程图</a><span class="jump">↑ 图在导语下方</span></h2>
-    <p>把图从上往下读，就是整页的目录：</p>
-    <div class="flow">你的钱包（MetaMask / Rabby / Frame …）
-   ↓ 普通 USDC 转账，零 approve、零 gas
-CREATE2 代理 —— 你的专属地址（合约可能还没部署！）
-   ↓ 攒够 ≥10 USDC
-CoreWriter 预编译 · sweepAllToExchange（只有 Exchange 能调）
-   ↓ 搬 Core USDC
-HyperCore spot / 可提取 perp —— sweeper 盯这里的余额变化
-   ↓ finalizeSweep 核对记账
-Papertrade 交易余额 —— 到手可交易，全程约 1~3 个 HL 区块</div>
-    <p>图右三条小注（Core spot/perp USDC、sweeper detects balance、credit user account）
-    正好对应正文三个环节：钱在 HL 的两种形态、扫币器的触发、最终记账。图上最值得记住的一点：
-    <strong>你转账那一刻，"你的充值合约"在链上可能还不存在</strong>——这正是下一张卡片的 CREATE2 妙处。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-address">2 · Your own deposit address（你的专属充值地址）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>CREATE2 大白话：以太坊上普通部署合约，是"盖完房才分门牌"；CREATE2 是
-    <strong>"先按配方算出门牌，再决定要不要盖房"</strong>。配方三样：工厂合约地址 + salt
-    （盐值，防止不同用户算出同一个地址的原料）+ 合约初始化代码的哈希。三样定了，地址就定了，
-    跟部署没部署无关。</p>
-    <p><span class="tag n">★ 新细节 ①</span> <strong>先收钱，后盖房</strong>。因为地址先于合约存在，
-    充值体验能做成 CEX 手感：你转账时链上还没有你的合约，钱就躺在"预定地址"里；relayer
-    看到攒够 ≥10 USDC，才替你部署代理、把整笔扫走。好处两头：你这边零 gas、零部署等待；
-    relayer 那边把部署成本摊到整笔扫币上，不随用户数线性膨胀。</p>
-    <p><span class="tag k">✓ 已知</span> quick-start 的承诺现在有了机制解释：
-    <em>deterministic / yours alone</em>——地址由你的钱包地址唯一推导，别人的钱包推不出你的地址；
-    而且它不依赖任何中心注册表：没有谁先给你"开户"，地址是数学算出来的。</p>
-    <p><span class="tag n">★ 新细节 ②</span> <strong>三条合法进口 + 一个大坑</strong>。
-    Hyperliquid 站内转账、Circle CCTP 跨链桥、Robinhood Chain 经 Across 的补付——三条路都把
-    USDC 送到地址的 HyperCore 一侧，sweeper 全认。坑：<strong>裸 ERC-20 转账到代理不被监控</strong>。
-    大白话：这个地址是个只认"HyperCore 原生 USDC"的信箱；引导路线（HL EVM →
-    CoreDepositWallet）搬的是正规军，而你从钱包直接对代理合约 transfer 的任何代币，
-    没有索引器看这条链路。钱不会消失（最后有 <code>withdrawStuckToken</code> 兜底），
-    但不会自动变余额。实操守则：<strong>永远走 App 的 Deposit 按钮，别从钱包手动 transfer</strong>。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-sweeper">3 · The sweeper picks it up（扫币器收货）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>sweeper 的完整流水线：</p>
-    <div class="flow">到账证据（三源：CCTP/HyperEVM 索引、HyperCore 转账、App 核对）
-   ↓
-代理合计 ≥10 USDC？（spot + 可提取 perp）
-   ↓ 是
-requestSweep：拍余额快照 + 调代理把钱搬进 Exchange 的 Core 账户
-   ↓ Core 转账清算
-finalizeSweep：核对"代理余额真的降了"→ 记入你的内部余额
-   ↓
-Papertrade 余额可交易（通常几个 HL 区块）</div>
-    <p><span class="tag n">★ 新细节 ③</span> <strong>证据主义对账</strong>。finalize
-    不信"我说转了"，只信"代理余额确实降了"。两种失败都照顾到了：转账失败（余额没降，丢弃快照）；
-    同一窗口又来一笔新充值把差异盖住（也没降，丢弃旧快照、重扫现有余额）。丢弃后已到达 Exchange
-    的钱由合约 owner 用 <code>reconcileSweepCredit</code> 人工补账。设计哲学一句话：
-    <strong>宁可慢、宁可人工，也不错记你的钱</strong>。</p>
-    <p>明白了这条，就明白了 App 为什么<strong>一次只让你发一笔充值</strong>、到账后才放行下一笔：
-    并发充值会互相"藏住"，逼 sweeper 走丢弃-重扫-人工补的慢路。串行不是产品洁癖，是对账简单性的代价。</p>
-    <p><span class="tag k">✓ 已知</span> + 半个新细节：≥10 USDC 门槛 quick-start 已知；这里补上另一半——
-    门槛其实是"一次扫币的<strong>最小搬运单位</strong>"，小于 10 的余额不是丢了，是躺在地址里等凑单。
-    <span class="tag n">★ 新细节 ④</span> 首充比续充慢一步：首次充值要多等"代理合约被部署"这个动作。</p>
-    <p><span class="tag n">★ 新细节 ⑤</span> <strong>部署权收死</strong>：sweep/finalize
-    两个 Exchange 调用是公开维护路径（谁都能调），但部署代理只有 relayer 能做。为什么？
-    防"公共 gas griefing"（griefing = 恶意让别人破费）：部署要花钱，若人人可部署，
-    恶徒能免费触发 relayer 付费部署——批量给一万个垃圾地址"充值"，逼它部署一万个代理。
-    协议团队自营 sweeper，就是为了保证正常延迟。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-why">4 · Why proxies, not direct deposits（为什么用代理，不直接充）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新视角</span> 你的调研没覆盖充值设计，这节是纯增量。两个理由都值得展开：</p>
-    <table>
-      <tr><th></th><th>直接充值（没有代理）</th><th>代理充值（实际方案）</th></tr>
-      <tr><td>你要签的字</td><td>approve + deposit，<b>两笔</b></td><td>普通转账，<b>零笔额外签名</b></td></tr>
-      <tr><td>用户 gas</td><td>每笔都付</td><td>零（搬运成本全在 relayer 侧）</td></tr>
-      <tr><td>资金来源</td><td>每条链、每类代币流程都不同</td><td>HL / CCTP / Across 一律"转到同一地址"</td></tr>
-    </table>
-    <p>这就是为什么你从没在 papertrade 见过 approve 弹窗——充值手感是 CEX 的，不是 DeFi 的。
-    第二个理由（隔离）跟你的复算习惯共鸣：逐用户独立地址 = sweeper 的对账单元天然是
-    "单个用户的余额快照"，不需要全局账本锁；上面那套"丢弃重扫 + 人工补账"再麻烦，也只麻烦一个人，
-    不传染。</p>
-    <p>回照你的影子盘结论：这套分层设计正是"进出口走真账本、内部流通走影子账本"——钱从链上进来那一刻
-    是真的（HyperCore 账本可见），进了 Papertrade 内部余额之后，开仓/平仓/清算全是 Exchange
-    内部记账，主网查不到。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-trust">5 · What you're trusting（你在信任什么）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节 ⑥</span> <strong>信任模型三件套</strong>：</p>
-    <ul>
-      <li><strong>可自验证</strong>：工厂地址、salt、init code hash 三样全公开，任何人可离线推导
-      任意钱包的预期代理地址、与链上字节码核对。你不必相信官网显示的地址——可以自己算。
-      "don't trust, verify" 的标准姿势。</li>
-      <li><strong>代码换不了戏法</strong>：CREATE2 地址绑死 init code hash，字节码一变，推导地址就变。
-      旧充值地址变成空槽，不会"同一个地址悄悄换逻辑"。有人想骗你往"新地址"打钱？
-      新地址一算便知不是你的。</li>
-      <li><strong>搬运权限收死</strong>：<code>sweepAllToExchange</code> 只有 Exchange
-      合约能调。即使有人拿到代理的控制权，也从里面搬不走钱——钱只有一条出路：
-      沿 sweep 流程流进 Exchange，最后记到你的余额上。</li>
-    </ul>
-    <p><span class="tag n">★ 新细节 ⑦</span> <strong>误发代币：可救，但不计充值</strong>。
-    误转到 HyperEVM 代理的 ERC-20 由代理 owner 用 <code>withdrawStuckToken</code> 取回——
-    能救回来，但不会被算成你的 Papertrade 充值。教训与卡片 2 相同：充值地址只收它该收的东西。</p>
-    <p>一句公道话 + 一句边界：这套信任设计在"迷你 CeFi"里算讲究的；但 sweeper、部署、补账、
-    延迟全握在协议团队手里。<strong>你信的不是"没人能动系统"，而是"钱只能沿规定路径流"</strong>——
-    对一个收你真金白银的平台，这是合理的最小信任。</p>
-  </div>
-
-  <div class="note-card">
-    <h2>6 · 读完这页：板块位置与下一页</h2>
-    <p>How it actually works 板块地图：architecture ✓ → pricing-bbo ✓ → asymmetric-impact ✓ →
-    solvency-queue（待带读）→ mint-curve（待带读）→ <strong>deposits（本页）</strong> →
-    builder-codes ✓ → risk（待带读）。</p>
-    <p>下一页按阅读顺序是「Builder codes」（<code>how-builder-codes.html</code>，已带读）——
-    与本页同属"外围管道"：这页是<strong>钱的进口</strong>，那页是第三方前端从 LP 收入分 1% 的
-    代付管道。若按文件顺序补齐缺口，下一站是 solvency-queue（13.6K，本板块最长，
-    赔付队列与 sideBucket 的完整机制）。</p>
-    <p>本页三句速记：</p>
+    <h2>本页导读</h2>
+    <p>这页回答一个很实际的问题：<strong>你的 USDC（美元稳定币，锚定美元的链上代币，1 枚约等于 1 美元）是怎么从你的钱包，变成 papertrade 账户里可以开仓交易的余额的？</strong>结论先给你：充值就是把 USDC 转到一个<strong>只属于你的专属地址</strong>，到账即记在你名下——不需要调用平台的充值函数，也不需要 approve 授权。用起来跟 CEX（中心化交易所，如币安）的充值地址一个手感，但底层整套都是链上机制搭的。</p>
+    <p>全页正文分 <strong>4 节</strong>，右栏一节一卡逐节讲透：</p>
     <ol>
-      <li>钱先进你的 CREATE2 预定地址——转账那一刻，你的合约可能还不存在。</li>
-      <li>攒满 ≥10 USDC 后 sweeper 两步（request → finalize）搬进账本；App 串行充值是对账简单性的代价。</li>
-      <li>永远走 App 引导路线充值；裸 ERC-20 转账不被监控（可救回、不计充值）。</li>
+      <li><strong>Your own deposit address</strong>：你的专属充值地址是怎么来的——由钱包地址用 CREATE2 数学算出，可以"先收钱、后部署合约"；哪些充值渠道会被认，哪条路是坑。</li>
+      <li><strong>The sweeper picks it up</strong>：官方"扫币器"怎么把地址里的钱搬进你的交易余额——三路证据触发、两步核对记账、一次最少搬 10 USDC、出错怎么兜底。</li>
+      <li><strong>Why proxies, not direct deposits</strong>：为什么设计成"向一个地址普通转账"，而不是区块链应用常见的"先授权再充值"两步——为了体验，也为了按用户隔离。</li>
+      <li><strong>What you're trusting</strong>：信任清单——地址与代码可以自己验证，钱的出口被权限锁死，但运营节奏握在团队手里。</li>
     </ol>
+    <p>开读前先扫一眼左栏导语下方的<strong>官方流程图</strong>，它把整条流水线画成四步：你的钱包 →（一次普通 USDC 转账，零授权零 gas）→ 你的专属 CREATE2 代理地址 →（攒够 ≥10 USDC 触发扫币）→ 代理经 CoreWriter 预编译把钱搬进 HyperCore → 记入 Papertrade 交易余额，全程约 1~3 个 HL 区块。前两节讲的正是这条流水线的前半段和后半段。</p>
+  </div>
+
+  <!-- 原流程图解卡已并入上方导读 -->
+
+  <div class="note-card">
+    <h2><a href="#o-address">Your own deposit address（你的专属充值地址）</a><span class="jump">↑ 跳到原文</span></h2>
+    <ol>
+      <li><strong>这段在说什么：</strong>每个用户都有一个独一无二的充值地址，它不是随机分配的，而是用 CREATE2 从你的钱包地址<strong>确定性算出来</strong>的——同一个钱包永远算出同一个地址，换个钱包就算不出你的地址。CREATE2 是以太坊的一种合约部署方式：普通部署是"先把合约盖上去，才拿到门牌号"（盖完房才分门牌）；CREATE2 是"先按配方算出门牌号，再决定要不要盖房"。配方三样：工厂合约地址 + salt（盐值，让不同用户算出不同地址的区分原料）+ 合约初始代码的哈希。三样定了，地址就定了，跟"部署没部署"无关。</li>
+      <li><strong>"先收钱，后盖房"：</strong>正因为地址可以先于合约存在，你转账的那一刻，链上甚至还没有属于你的合约，钱就先躺在那个"预定门牌"里；等地址里攒够至少 10 USDC，relayer（中继方，官方运营、替用户干链上杂活的服务）才把这个地址上的代理合约（替你收钱管钱的小合约）真正部署上去，再把钱整笔扫走。这样设计两头受益：你这边体验像 CEX，零 gas、零部署等待；relayer 那边把部署成本摊到整笔扫币上，不用每来一个新用户就立刻花一笔部署费。举例：你先转 6 USDC，不到 10，relayer 按兵不动；再转 5，合计 11，这才触发部署和搬运。</li>
+      <li><strong>转账前有一步"报备"：</strong>App 会在你发出转账之前，先把你的充值地址注册给 relayer。这样扫到钱时，relayer 才知道这个地址对应哪个用户、该记到谁头上。</li>
+      <li><strong>三条合法充值渠道：</strong>① Hyperliquid 站内转账（人已经在 HL 生态里，直接转）；② Circle CCTP 跨链桥路线（CCTP 是 USDC 发行方 Circle 官方的跨链转账协议，让 USDC 在多条链之间"官方搬家"，不经过第三方资金池）；③ 从 Robinhood Chain（券商 Robinhood 的链）经 Across 跨链桥代付到账。三条路的终点一样：钱都落到你这个地址的 <strong>HyperCore 一侧</strong>——HyperCore 是 Hyperliquid 的核心记账层，现货和合约账户都在这里（另一半 HyperEVM 则是跑智能合约的执行层）。</li>
+      <li><strong>引导式 HL EVM 路线：</strong>如果你走的是官方引导的 HL EVM 通道，系统会先经 CoreDepositWallet（官方指定的一层中转金库合约）把"官方原生的 USDC"搬到位，再进入后续流程。重点是：无论哪条合法路线，到达时都是 HyperCore 侧的 USDC，扫币器全认。</li>
+      <li><strong>一个大坑——裸 ERC-20 转账不被监控：</strong>ERC-20 是最常见的代币格式标准。如果你绕过 App，直接从钱包对代理合约做一笔普通 ERC-20 转账，没有任何索引器盯着这条链路，钱不会自动变成你的余额。实操守则一句话：<strong>永远走 App 的 Deposit 按钮充值，不要手动 transfer。</strong>（这种误转的钱能不能找回，第 4 节有交代。）</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-sweeper">The sweeper picks it up（扫币器收货）</a><span class="jump">↑ 跳到原文</span></h2>
+    <ol>
+      <li><strong>这段在说什么：</strong>钱进了你的地址后，由 relayer 的充值处理程序——文档叫它 sweeper（扫币器）——负责把钱搬进你的交易余额。它的工作风格是"证据主义"：不盯着转账本身，而是等钱到账的<strong>证据</strong>出现再动手。三种证据来源：① 被索引（登记造册）的 CCTP 与 HyperEVM 充值记录；② 进入已注册地址的 HyperCore 转账；③ App 发来的地址核对请求。</li>
+      <li><strong>触发门槛：</strong>当一个代理名下 spot（现货账户）与可提取 perp（永续合约账户）的余额<strong>合计达到 10 USDC</strong>，sweeper 就启动 Exchange 的扫币流程。（为什么钱会有两种形态？因为 HyperCore 上现货账户和合约账户是分开记账的，你的 USDC 可能散在两处，扫币时一起清点。Exchange 指平台的核心合约，管所有账户余额。）</li>
+      <li><strong>两步搬运——先 request 后 finalize：</strong>
+        <ul>
+          <li><code>requestSweep(user)</code>：先给代理当前的 Core 余额拍一张"快照"（此刻的余额记录），然后调用代理，把 spot/perp 里的 USDC 搬进 Exchange 的 Core 账户。</li>
+          <li><code>finalizeSweep(user)</code>：等这笔 Core 转账确认到账后，才把钱正式记入你在 Exchange 的内部余额——从这一刻起，这笔钱才可以在 papertrade 里交易。</li>
+        </ul>
+        分两步的意义：链上转账和账本记账是分开的，万一转账失败，就不会把没到账的钱错记给你。</li>
+      <li><strong>底层靠什么搬钱：</strong>代理调用的是 HL 的 <code>CoreWriter</code> 预编译合约。预编译（precompile）是链内置的特殊功能接口——由链本身原生提供，不是普通开发者写的合约，权限高、路径短。</li>
+      <li><strong>到账速度：</strong>钱到你的地址后，通常几个 HL 区块内就进入你的 Papertrade 余额（左栏流程图标注全程约 1~3 个区块）。唯一例外是首次充值：要多等一步"relayer 部署你的代理合约"（呼应上一节"先收钱、后盖房"）。</li>
+      <li><strong>10 USDC 是"最小搬运单位"：</strong>一次扫币最少搬 10 USDC；不足 10 的余额不会被丢掉，而是安静躺在地址里等凑单。举例：先转 4，躺着；再转 7，合计 11 ≥ 10，一次扫走 11。</li>
+      <li><strong>finalize 的记账铁律——"代理余额确实下降了"才记账：</strong>如果余额没降，finalize 丢弃旧快照（不记账），并对现有余额重新发起一次扫币。余额没降有两种可能：转账失败；或同一时间窗口又来了一笔新充值，把"减少"的差额盖住了。被丢弃那笔扫币里已经到达 Exchange 的钱，由合约 owner（管理员）通过 <code>reconcileSweepCredit</code> 手工补账。设计哲学一句话：<strong>宁可慢、宁可人工补，也不错记你的钱。</strong></li>
+      <li><strong>为什么 App 一次只让你充一笔：</strong>上面的核对依赖"快照 → 余额下降"的干净对比，并发充值会互相干扰（后一笔把前一笔的差异盖住），逼 sweeper 走"丢弃-重扫-人工补账"的慢路。所以 App 强制串行：一笔到账之后才放行下一笔。用一点便利，换对账的绝对可靠。</li>
+      <li><strong>权限边界——谁能触发哪些动作：</strong>sweep/finalize 这两个 Exchange 调用是公开的维护路径（理论上谁都能调），但<strong>部署代理合约只有 relayer 能做</strong>。为什么收死？防"公共 gas griefing"（griefing＝恶意让别人破费的攻击）：部署要花 gas（链上手续费），若人人都能触发部署，坏人可以批量给一万个垃圾地址打钱，逼 relayer 付费部署一万个没人要的代理。另外，sweeper 由协议团队自己运营——为的是保证正常到账速度，而不是靠社区志愿者碰运气。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-why">Why proxies, not direct deposits（为什么用代理，而不直接充值）</a><span class="jump">↑ 跳到原文</span></h2>
+    <ol>
+      <li><strong>这段在说什么：</strong>解释整套设计的动机——为什么不走区块链应用里最标准的充值方式（approve 授权 + deposit 存入，两笔交易），非要绕道"个人专属地址"。答案两条：体验更好、风险更隔离。</li>
+      <li><strong>理由一：体验（UX）。</strong>直接充值意味着你要签两笔交易：先 approve（授权合约能动你的代币），再 deposit（真正存入），每笔都要付 gas、等确认。代理方案把充值变成"向一个地址做一次普通转账"——不用签任何额外的东西。而且不管钱来自 Hyperliquid、Circle 桥还是 Across，动作完全一样，不用为每条链学一套新流程。这就是为什么你在 papertrade 从没见过 approve 弹窗：充值手感是 CEX 的，底子是纯链上的。</li>
+      <li><strong>理由二：按用户隔离。</strong>每个用户的代理是独立地址，于是：① 别人的余额不可能和你的撞上——每个地址是独立的保险箱；② sweeper 对账时可以一个用户一个用户地独立处理，不需要维护一本全局总账；③ 出错不传染——就算 sweeper 对某个用户的处理出了岔子，其他用户完全不受影响。对比一下：如果所有人的钱混在一个公共地址、记一本全局账，任何一处对账出错都会波及所有人。</li>
+      <li><strong>两句话总结这节：</strong>一次普通转账搞定充值（省掉授权、省掉手续费），一人一户独立地址（错误隔离、对账简单）。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-trust">What you're trusting（你在信任什么）</a><span class="jump">↑ 跳到原文</span></h2>
+    <ol>
+      <li><strong>这段在说什么：</strong>前几节讲钱怎么流，这节回答更根本的问题——这条流水线里，哪些环节你可以<strong>自己验证</strong>、哪些被<strong>代码权限锁死</strong>、哪些仍然<strong>握在团队手里</strong>。</li>
+      <li><strong>地址可以自己验证：</strong>所有用户的代理合约都从同一个 <code>DepositProxyFactory</code>（工厂合约：像模具一样批量、标准化地生产同款小合约）用 CREATE2 部署，字节码固定不变。CREATE2 配方的三样原料——工厂地址、salt、init code hash（初始代码哈希）——全部公开。任何人都能在链下推导出任意钱包对应的预期代理地址，再到链上核对实际部署的合约是否一致。换句话说：<strong>官网展示的充值地址，你可以自己算一遍来核实，不必无条件相信。</strong></li>
+      <li><strong>合约代码换不了戏法：</strong>CREATE2 的地址绑死了代码哈希——字节码一变，推导出的地址就跟着变。就算有人想改代理逻辑，新代码部署出来也是一个不同的地址；你的旧充值地址只会变成一个空槽位，绝不会"同一个地址、悄悄换了逻辑"。有人想骗你往"新地址"打钱？你自己一算就知道那不是你的地址。</li>
+      <li><strong>钱只有一条出路：</strong>代理的扫币函数 <code>sweepAllToExchange</code> 只允许 Exchange 合约调用——其他任何账户都无法触发从代理往外转钱。进了代理的钱只有一条路径：沿 sweep 流程流进 Exchange，最终记到你的余额上。</li>
+      <li><strong>误发的代币：能救回，但不计入充值：</strong>误转到 HyperEVM 侧代理上的其他 ERC-20 代币，代理 owner 可以用 <code>withdrawStuckToken</code> 取回——救得回来，但不会被算作你的 Papertrade 充值。呼应第 1 节的坑：充值地址只认它该认的东西。</li>
+      <li><strong>信任的边界在哪：</strong>地址可自验证、搬运出口锁死，这些由代码保证；但 sweeper 的运营、代理的部署、异常补账、到账延迟，都握在协议团队手里。所以准确的说法是：你信任的不是"没人能碰这个系统"，而是"<strong>钱只能沿着规定好的路径流动</strong>"——对一个收你真金白银的平台，这是相当克制的最小信任。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li><strong>充值 = 向你的专属地址做一次普通转账。</strong>地址由钱包地址经 CREATE2 确定性算出，可以"先收钱、后部署合约"；全程零 approve、零 gas，攒够 ≥10 USDC 才会被搬运。</li>
+      <li><strong>只有官方渠道的钱会被自动入账。</strong>Hyperliquid 转账、Circle CCTP、Across（Robinhood Chain）三条路都认；绕过 App 的裸 ERC-20 转账不被监控——救得回，但不计充值。实操就一条：走 App 的 Deposit 按钮。</li>
+      <li><strong>搬钱靠两步核对：</strong><code>requestSweep</code> 拍快照并搬钱，<code>finalizeSweep</code> 验证"代理余额确实下降"才记账；异常时丢弃旧快照重扫，已到的钱由 owner 用 <code>reconcileSweepCredit</code> 人工补账——这正是 App 一次只让充一笔的原因。</li>
+      <li><strong>设计动机两条：</strong>体验像 CEX（一次转账搞定，无授权无手续费）；一人一户隔离（错误不传染，对账按用户独立进行）。</li>
+      <li><strong>信任边界清晰：</strong>地址与字节码可自行验证，钱的出口只认 Exchange；但扫币节奏、部署权、补账在协议团队手里。</li>
+    </ol>
+    <p>下一页预告：「Builder codes」讲的是钱进来之后的另一条外围管道——第三方前端如何用 builder code 标识自己并参与分成。</p>
   </div>
 
 </div>

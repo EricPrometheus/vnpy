@@ -12,11 +12,6 @@
     --paper: #fffdf9;
     --note-bg: #f4f8f5;
     --note-line: #b9cfbf;
-    --known: #2d5f3a;
-    --known-bg: #eaf3ec;
-    --new: #8b5a14;
-    --new-bg: #fdf3e0;
-    --accent: #8b2020;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -32,13 +27,6 @@
   header.top h1 { margin: 0; font-size: 20px; }
   header.top .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
   header.top .legend { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
-  .badge {
-    display: inline-block; padding: 1px 8px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; margin-right: 8px; vertical-align: 1px;
-  }
-  .badge.known { background: var(--known-bg); color: var(--known); border: 1px solid #c4dcc9; }
-  .badge.new   { background: var(--new-bg);   color: var(--new);   border: 1px solid #ecd3a8; }
-
   /* ====== 主体：两大列，各自独立滚动流 ====== */
   .wrap {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -104,9 +92,6 @@
     padding: 10px 14px; font: 13.5px/1.9 "IBM Plex Mono", Consolas, monospace;
     margin: 8px 0 12px; white-space: pre; overflow-x: auto;
   }
-  .tag { font-weight: 700; }
-  .tag.k { color: var(--known); }
-  .tag.n { color: var(--new); }
 </style>
 </head>
 <body>
@@ -115,9 +100,7 @@
   <h1>对照阅读 ·「Wins and losses」（盈与亏的结算）</h1>
   <div class="sub">papertrade 官方文档 · How it works 第 2 页 · 带读第 3 轮 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    左栏 = 官方原文 + 译文，右栏 = 逐节完整讲解；右栏讲解卡标题可点击跳到左栏对应原文位置
   </div>
 </header>
 
@@ -134,9 +117,9 @@
 
     <h2 id="o-winning">Winning closes</h2>
     <p>Your raw gain is the price move multiplied by your position notional. Before the protocol credits the gain to your account, it applies an <strong>asymmetric impact</strong>: a smooth haircut that scales with how far price moved between entry and exit. Bigger moves keep more of the raw gain. Tiny moves are scaled the most. A <strong>2% win fee</strong> then comes off the gain that remains.</p>
-    <p>【译】你的原始盈利 = 价格变动 × 仓位名义价值。在协议把盈利记入你的账户之前，会先施加一次<strong>不对称影响折减</strong>：一个随入场→出场价格变动幅度平滑变化的“剪发”。变动越大，保留的原始盈利越多；微小的变动被砍得最狠。剩下的盈利再收一笔 <strong>2% 赢家费</strong>。</p>
+    <p>【译】你的原始盈利 = 价格变动 × 仓位名义价值。在协议把盈利记入你的账户之前，会先施加一次<strong>不对称影响折减</strong>：一笔随入场→出场价格变动幅度平滑缩放的折减（haircut，英文直译是“剪发”，指从盈利中剪掉一部分）。变动越大，保留的原始盈利越多；微小变动被折减得最狠。剩下的盈利再收一笔 <strong>2% 赢家费</strong>。</p>
     <p>That is everything the protocol takes from your trade. Neither is a percentage fee on notional or a spread on the price you see: both scale the realised gain, and they only ever apply to gains.</p>
-    <p>【译】这就是协议从你的交易中拿走的全部。这两项都<strong>不是</strong>按名义价值收的百分比费，也不是成交价上的点差：它们都只对<strong>已实现的盈利</strong>按比例作用，且只对盈利生效。</p>
+    <p>【译】这就是协议从你的交易中拿走的全部。这两项都<strong>不是</strong>按名义价值收的百分比费，也不是“你看到的价格”上的点差：两者都只按比例作用于<strong>已实现的盈利</strong>，并且只对盈利生效。</p>
 
     <figure>
       <img alt="Wins vs losses 对比图" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNzYwIDI4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IldpbnMgYW5kIGxvc3NlcyBjb21wYXJpc29uIiBzdHlsZT0id2lkdGg6MTAwJTtoZWlnaHQ6YXV0bztkaXNwbGF5OmJsb2NrO2JhY2tncm91bmQ6I0ZBRjZFRDtib3JkZXI6MXB4IHNvbGlkICNENENCQkE7Ym9yZGVyLXJhZGl1czo2cHgiPgogICAgICAgICAgPHJlY3QgeD0iMjAiIHk9IjIwIiB3aWR0aD0iMzUwIiBoZWlnaHQ9IjI0MCIgcng9IjgiIGZpbGw9InJnYmEoNDUsOTUsNTgsMC4wNCkiIHN0cm9rZT0iIzJENUYzQSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI0IDMiIC8+CiAgICAgICAgICA8dGV4dCB4PSIxOTUiIHk9IjUwIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzJENUYzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9Ii4wNWVtIiBmb250LXNpemU9IjEyIj5XSU5OSU5HIENMT1NFPC90ZXh0PgoKICAgICAgICAgIDx0ZXh0IHg9IjQwIiB5PSI5MCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3QTcwNjAiPlJhdyBnYWluPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iNDAiIHk9Ijk2IiB3aWR0aD0iMzEwIiBoZWlnaHQ9IjI4IiBmaWxsPSJyZ2JhKDQ1LDk1LDU4LDAuMjUpIiBzdHJva2U9IiMyRDVGM0EiIHN0cm9rZS13aWR0aD0iMS4yIiAvPgoKICAgICAgICAgIDx0ZXh0IHg9IjQwIiB5PSIxNTIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIj5Zb3UgcmVjZWl2ZTwvdGV4dD4KICAgICAgICAgIDxyZWN0IHg9IjQwIiB5PSIxNTgiIHdpZHRoPSIyODAiIGhlaWdodD0iMjgiIGZpbGw9InJnYmEoNDUsOTUsNTgsMC4yNSkiIHN0cm9rZT0iIzJENUYzQSIgc3Ryb2tlLXdpZHRoPSIxLjIiIC8+CiAgICAgICAgICA8cmVjdCB4PSIzMjAiIHk9IjE1OCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjI4IiBmaWxsPSJyZ2JhKDEyMiw5OCw1MywwLjQ1KSIgc3Ryb2tlPSIjN0E2MjM1IiBzdHJva2Utd2lkdGg9IjEuMiIgLz4KCiAgICAgICAgICA8cGF0aCBkPSJNIDMyMCAxOTIgTCAzMjAgMTk4IEwgMzUwIDE5OCBMIDM1MCAxOTIiIHN0cm9rZT0iIzdBNjIzNSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiAvPgogICAgICAgICAgPHRleHQgeD0iMzM1IiB5PSIyMTQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E2MjM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPmltcGFjdCArIGZlZTwvdGV4dD4KCiAgICAgICAgICA8dGV4dCB4PSIxOTUiIHk9IjI0NCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1RjU2NEIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJpZ2dlciBwcmljZSBtb3ZlcyBrZWVwIG1vcmUgb2YgdGhlIGdhaW4uPC90ZXh0PgoKICAgICAgICAgIDxyZWN0IHg9IjM5MCIgeT0iMjAiIHdpZHRoPSIzNTAiIGhlaWdodD0iMjQwIiByeD0iOCIgZmlsbD0icmdiYSgxMzksMzIsMzIsMC4wNCkiIHN0cm9rZT0iIzhCMjAyMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI0IDMiIC8+CiAgICAgICAgICA8dGV4dCB4PSI1NjUiIHk9IjUwIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzhCMjAyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgbGV0dGVyLXNwYWNpbmc9Ii4wNWVtIiBmb250LXNpemU9IjEyIj5MT1NJTkcgQ0xPU0U8L3RleHQ+CgogICAgICAgICAgPHRleHQgeD0iNDEwIiB5PSI5MCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3QTcwNjAiPlJhdyBsb3NzPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iNDEwIiB5PSI5NiIgd2lkdGg9IjMxMCIgaGVpZ2h0PSIyOCIgZmlsbD0icmdiYSgxMzksMzIsMzIsMC4yNSkiIHN0cm9rZT0iIzhCMjAyMCIgc3Ryb2tlLXdpZHRoPSIxLjIiIC8+CgogICAgICAgICAgPHRleHQgeD0iNDEwIiB5PSIxNTIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN0E3MDYwIj5QYWlkIHRvIExQPC90ZXh0PgogICAgICAgICAgPHJlY3QgeD0iNDEwIiB5PSIxNTgiIHdpZHRoPSIzMTAiIGhlaWdodD0iMjgiIGZpbGw9InJnYmEoMTM5LDMyLDMyLDAuMjUpIiBzdHJva2U9IiM4QjIwMjAiIHN0cm9rZS13aWR0aD0iMS4yIiAvPgoKICAgICAgICAgIDx0ZXh0IHg9IjU2NSIgeT0iMjE0IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzJENUYzQSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KyB5b3UgcmVjZWl2ZSBQQVBFUiBmb3IgdGhlIGxvc3M8L3RleHQ+CgogICAgICAgICAgPHRleHQgeD0iNTY1IiB5PSIyNDQiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNUY1NjRCIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5ObyBoYWlyY3V0LCBubyBleHRyYSBmZWUuPC90ZXh0PgogICAgICAgIDwvc3ZnPg==">
@@ -145,13 +128,13 @@
 
     <h2 id="o-losing">Losing closes</h2>
     <p>Your raw loss is the price move multiplied by your position notional. Nothing extra is taken from you on top of that loss. For a position opened from your available balance, when the payout queue is empty a 2% LP-side fee is carved from the LP's gain on the loss; when the queue is active, the fee is waived and the lost margin is held in <code>sideBucket</code> for queued payouts. For a position opened from your queued balance, the lost part of that queued balance is cancelled, and the 2% LP-side fee is paid from free LP cash only when the queue is empty and that cash covers both what you're owed back and the fee.</p>
-    <p>【译】你的原始亏损 = 价格变动 × 名义仓位。亏损之外<strong>不会</strong>再多收你任何东西。对于用<strong>可用余额</strong>开的仓：赔付队列为空时，2% 的 LP 侧费从 LP 因这笔亏损获得的收益中切出；队列活跃时该费被豁免，亏损的保证金进入 <code>sideBucket</code> 用于排队赔付。对于用<strong>排队余额</strong>开的仓：排队债权中亏损掉的部分被<strong>注销</strong>，且 2% LP 侧费只在队列空、且 LP 的自由现金能同时覆盖“欠你的赔付 + 这笔费”时才收。</p>
+    <p>【译】你的原始亏损 = 价格变动 × 仓位名义价值。亏损之外<strong>不会</strong>再多收你任何东西。对于用<strong>可用余额</strong>开的仓：赔付队列为空时，2% 的 LP 侧费从 LP 因这笔亏损获得的收益中切出；队列活跃时这笔费用被豁免，亏损的保证金被存入侧袋（<code>sideBucket</code>，即亏损保证金的暂存区），用于给排队者赔付。对于用<strong>排队余额</strong>开的仓：排队余额中亏掉的部分被<strong>注销</strong>，且 2% 的 LP 侧费从 LP 的自由现金中支付，仅在队列空、这笔现金足以同时覆盖“欠你的赔付 + 这笔费”时才收取。</p>
     <p>You also receive PAPER tokens for the realised loss. The amount depends on where tracked LP is on its emissions curve: the lower the LP, the more PAPER you mint per dollar of eligible loss basis. Every loss counts toward tracked LP when it settles, including while the queue is active.</p>
-    <p>【译】你还会因这笔已实现亏损收到 PAPER 代币。数量取决于 tracked LP 在排放曲线上的位置：LP 越低，每 1 美元合格亏损基数铸出的 PAPER 越多。每一笔亏损在结算时都计入 tracked LP——<strong>包括队列活跃期间</strong>。</p>
+    <p>【译】你还会因这笔已实现亏损收到 PAPER 代币。数量取决于账面 LP 资金池（tracked LP）在排放曲线（即代币按时间产出的节奏）上的位置：账面 LP 越低，每 1 美元合格亏损基数能铸出的 PAPER 越多。每一笔亏损在结算时都计入账面 LP——<strong>包括队列活跃期间</strong>。</p>
 
     <h2 id="o-why">Why it's called asymmetric</h2>
     <p>Wins are scaled (a haircut). Losses pay the full PnL but face no scaling on top. The cost of trading lives entirely on the win side, scaled by how much you actually won.</p>
-    <p>【译】赢家的盈利被折减（剪发）；输家按全额 PnL 支付但面上不再叠加折减。交易的成本<strong>完全住在赢的那一边</strong>，按你实际赢了多少按比例收。</p>
+    <p>【译】赢家的盈利被折减；输家赔付全额 PnL，但不会在其上再叠加折减。交易的全部成本<strong>都落在赢的那一边</strong>，并按你实际赢到的金额等比例收取。</p>
     <p>For the exact mechanics see Asymmetric impact PnL.（确切机制见 Asymmetric impact PnL 一页。）</p>
   </div>
 </div>
@@ -161,65 +144,70 @@
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>它是你 <code>papertrade-费率调研.md</code> 的官方总纲：把散在 FAQ、Risk 等页的收费规则合成一张完整流程图。<strong>约九成内容与你的调研一致</strong>——三层收费（死区→折减→2%）已被四个账户的逐笔成交独立复算验证过（残差中位 &lt;2%），所以这页主要是“对答案”。</p>
-    <p>真正的增量在「Losing closes」一节：按开仓资金的来源（可用余额 vs 排队余额）分成两种处理，你的调研只写了前一半。下面逐节对照，标 <span class="tag k">✓ 已知</span> 的快速滑过，标 <span class="tag n">★ 新细节</span> 的停下来。</p>
+    <h2>本页导读</h2>
+    <p>这页回答一个问题：<strong>一笔仓位平仓（close，即把仓位结束、盈亏落袋的动作）的那一刻，钱是怎么分的</strong>——原文导语说的三件事：你能留下什么、协议拿走什么、以及亏损时你反而会额外得到什么。</p>
+    <p>全文共 3 节，每节一句话预告：</p>
+    <ol>
+      <li><strong>Winning closes（盈利平仓）</strong>——协议从你的盈利里拿两样东西：一笔随价格移动幅度缩放的折减，加一笔 2% 赢家费；并特别强调"只有这两样、只对盈利生效"。</li>
+      <li><strong>Losing closes（亏损平仓）</strong>——亏损本身之外一分不多收；但结算细节按"你开仓的钱从哪来"（可用余额还是排队余额）分成两种处理；而且每笔亏损还会按排放曲线给你铸 PAPER 代币。</li>
+      <li><strong>Why it's called asymmetric（为什么叫"不对称"）</strong>——一句话点题：全部交易成本都压在赢家一边，输家零附加。</li>
+    </ol>
+    <p>阅读方式：左栏是英文原文加【译】文，右栏逐节讲透。只读右栏也能拿到该节的全部信息；每张卡标题可点回左栏对应位置对照。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-winning">1 · Winning closes（盈利平仓）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 结算流水线（与你 Excel 的公式、四账户逐笔复算完全一致，feeUsd = 2% × 折减后盈利）：</p>
-    <div class="flow">原始盈利 = 价差 × 名义仓位
-   ↓
-① 不对称影响折减 scale（≤0.9）
-   涨得越大 → 保留越多；涨得越小 → 砍得越狠
-   （你的调研测算：0.1% 的小波动约砍 26%，保留 74%；
-    1% 的大波动约砍 12%，保留 88%）
-   ↓
-② 对剩余盈利收 2% 赢家费
-   ↓
-= 到手金额</div>
-    <p>第二段值得逐字记的定性话：<strong>“不是按仓位大小收的费、不是点差、只作用于赚到的钱”</strong>。三个排除法把它的性质说死了——既不随仓位规模走（$100 和 $100K 费率相同），也不藏在价格里（你看到的中间价就是成交价），只在“你赚了”这个事件上分一杯。这就是它敢打“零手续费”营销牌的底气：费用结构是<strong>“你赢的里面有我一份”</strong>（战利品分成），不是“你玩就得交钱”（服务费）。</p>
-    <p>对四个高手行为的回照：#7 那种“浮盈一倍保证金就跑”的出场纪律，本质是在折减最狠的微利区尽量少停留——反正小赢拿不到多少，不如快速重开寻找下一波大的。</p>
+    <h2><a href="#o-winning">Winning closes（盈利平仓）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>先算"原始盈利"。</strong>原文第一句给出公式：原始盈利 = 价格变动 × 仓位名义价值。名义价值（notional）是你这笔仓位代表的总金额，等于保证金 × 杠杆倍数。举例：$1,000 保证金、100 倍杠杆，名义价值 $100,000；价格朝你方向走 1%，原始盈利 = $100,000 × 1% = $1,000，正好是保证金翻倍。</li>
+      <li><strong>第一道扣除：不对称影响折减。</strong>协议把盈利记入你的账户之前，先施加一次 asymmetric impact（不对称影响）——一笔"平滑的折减"（haircut，直译"剪发"，即按比例从盈利里剪掉一部分），大小随入场→出场之间价格移动了多远而变化。规律两条：价格走得越远，保留的原始盈利越多；微小变动被折减得最狠。为什么这么设计：毫厘级的微小"盈利"多半来自行情噪音而非真实判断，折减曲线把它几乎剪光，等于告诉交易者——平台奖励抓真实的大行情，不鼓励在随机抖动里薅小钱、反复消耗 LP 资金池（liquidity provider pool，这个平台里所有玩家共同的对赌对手兼"钱箱子"，第 2 节还会细讲）。</li>
+      <li><strong>第二道扣除：2% 赢家费。</strong>折减后剩下的盈利，再收 2%。顺序不能反：是先折减、后收费，这个 2% 按"折减后剩下的钱"算，而不是按原始盈利算。</li>
+      <li><strong>完整流水线举例（数字示意）。</strong>仍是 $1,000 保证金、100 倍杠杆、价格走 1%：原始盈利 $1,000 → 假设这次折减保留 88%（移动越大保留越多，88% 只是示意数），剩 $880 → 收 2% 赢家费 $17.60 → 最终到手 $862.40。注意保留比例不是固定数，它随移动幅度平滑变化——确切公式在「Asymmetric impact PnL」专页（第 3 节末尾的链接可点）。</li>
+      <li><strong>就这两项，没有了。</strong>原文特别强调：这就是协议从你的交易中拿走的全部。没有入场费、没有其他名目。</li>
+      <li><strong>两个"不是"。</strong>其一，它不是按名义价值收的百分比费——不随仓位大小走，$100 的小仓和 $100,000 的大仓适用同一套规则；其二，它不是点差（spread，白话：买入价与卖出标价之间的差额，传统交易所常从这里变相收钱）——你看到的价格就是结算依据，价格里没有暗藏的加价。</li>
+      <li><strong>只对盈利生效。</strong>这两项都只按比例作用于已实现的盈利；只要这笔交易是亏的，它们一分钱都不收。这与传统"每笔都收手续费"的模式本质不同：成本只发生在"你赚了"这个事件上。</li>
+      <li><strong>中间那张对比图怎么读。</strong>左框（WINNING CLOSE）：上面长条是"原始盈利"，下面"你收到的"条明显短一截，缺口标注 impact + fee（折减+费），框底注脚是"价格走得越远，保留越多"。右框（LOSING CLOSE）：原始亏损整条标注"付给 LP"，注脚是"亏损你会收到 PAPER；无折减、无额外费"。这张图把全页结论画在了一起：赢家被削，输家全额赔但拿代币。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-winning">2 · 中间那张对比图</a><span class="jump">↑ 图在 Winning closes 节末尾</span></h2>
-    <p>左框（WINNING CLOSE）：绿色条是“原始盈利”，下面“你实际收到的”条明显被削短——缺口就是“折减 + 费”。框底注脚：<em>Bigger price moves keep more of the gain</em>（价格走得越远，保留越多）。</p>
-    <p>右框（LOSING CLOSE）：红色条是“原始亏损”，整条标注 <em>Paid to LP</em>（全额付给池子），框底注脚：<em>+ you receive PAPER for the loss / No haircut, no extra fee</em>（亏损另获 PAPER；无折减、无额外费）。</p>
-    <p>这张图一图道尽协议的脾气：<strong>赢的人被削，亏的人全额赔但拿代币补偿</strong>。它是理解后面“为什么有人愿意在 LP 破产期继续交易”的钥匙——亏损除了赔钱还产出 PAPER，LP 越穷 PAPER 铸得越快，等于亏损在“打折”。</p>
+    <h2><a href="#o-losing">Losing closes（亏损平仓）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>总原则：亏多少赔多少，一分不多收。</strong>原始亏损 = 价格变动 × 仓位名义价值，除这笔亏损本身，不会从你身上再多拿任何东西。举例：$1,000 保证金全亏光，你的总损失就是 $1,000——没有手续费、没有折减；而且（见第 7 点）你还能收到 PAPER 代币作补偿。</li>
+      <li><strong>结算方式的分叉点：开仓的钱从哪来。</strong>原文按资金来源把亏家分成两种身份，处理完全不同：
+        <ul>
+          <li><strong>可用余额</strong>——你账户里现在就能动用的钱（正常情况）。</li>
+          <li><strong>排队余额</strong>——你之前赢过、但 LP 资金池（liquidity provider pool，所有玩家共同的对赌对手和"钱箱子"）当时没钱赔，这笔赢利作为债权在赔付队列（payout queue，池子欠钱时赢家排队等赔的名单）里排着的钱。</li>
+        </ul>
+        背景逻辑：这个平台没有撮合对手盘，你赢的钱全部由 LP 资金池支付；池子一时不够赔时，你的赢利不会消失，而是排进队列，等池子有钱再按序赔付。</li>
+      <li><strong>情形一（可用余额开仓）· 队列为空时：</strong>收 2% 的"LP 侧费"。注意收费方向——这笔费不是你交的，是从 LP 因你这笔亏损赚到的收益中切出 2%；你的损失一分不变。</li>
+      <li><strong>情形一 · 队列活跃时：</strong>这笔 LP 侧费直接豁免；同时你亏掉的保证金不并入池子的自由资金，而是存入 <code>sideBucket</code>（侧袋，亏损保证金的暂存区），专门用于给队列里排队的人赔付。为什么这么设计：池子正欠着别人钱时，新进来的亏损优先拿去还债，而不是先变成可自由动用的钱。</li>
+      <li><strong>情形二（排队余额开仓）：亏掉的部分直接注销。</strong>你拿队列里的债权去开仓再亏掉，那部分不是"转为新亏损"，而是直接注销（蒸发）。举例：队列里有 $500 债权，拿去开仓亏了 $300，这 $300 债权直接消失，队列里只剩 $200。效果：排队债务因此自然减少——这是穷池子的"自愈"渠道之一。</li>
+      <li><strong>情形二的 LP 侧费：</strong>这笔 2% 费从 LP 的自由现金中支付，且只在两个条件同时满足时才收：队列是空的，<em>并且</em>这笔现金足以同时覆盖"欠你的赔付"和"这笔费"。宁可先保证赔付，收费靠边站。</li>
+      <li><strong>亏损还会给你发代币：PAPER。</strong>每一笔已实现亏损，你都会收到 PAPER 代币（本平台代币，只能通过亏损铸造——在这个体系里，"亏"是唯一的"挖矿"方式）。</li>
+      <li><strong>PAPER 铸多少由什么决定。</strong>取决于 tracked LP（账面 LP 资金池，用于计算代币产出的账面池子数字）在排放曲线（emissions curve，代币按节奏逐步产出的曲线）上的位置：账面 LP 越低，每 1 美元合格亏损基数（eligible loss basis，允许用来计算铸币量的那部分亏损）能铸出的 PAPER 越多。直觉：池子越穷，平台越需要吸引人来做亏（亏损会充实池子），就用更高的代币回报补贴亏家。</li>
+      <li><strong>读漏高发句：队列活跃期的亏损也计入 LP。</strong>原文最后一句：每一笔亏损在结算时都计入 tracked LP——<strong>包括队列活跃期间</strong>。也就是说哪怕池子正在破产打白条（欠着赔不出），每笔亏损照样充实池子账面。这是"赔付队列最终能被填满"的保证：池子的进账只取决于有没有人亏，不取决于池子现状。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-losing">3 · Losing closes（亏损平仓）</a><span class="tag n">★ 本页增量所在</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>总原则一句话：<strong>亏多少赔多少，一分不多收</strong>。但原文按“开仓的钱从哪来”把亏家分成了两种身份，结算处理完全不同——这是你的调研没展开的部分：</p>
-    <table>
-      <tr><th></th><th>用「可用余额」开仓<br>（正常情况）</th><th>用「排队余额」开仓<br>（拿还没赔到的钱开仓）</th></tr>
-      <tr><td>亏损时</td><td>保证金付给 LP</td><td>排队债权中亏掉的部分<b>直接注销</b>（= 钱没了，不是转为新亏损）</td></tr>
-      <tr><td>LP 侧 2% 费</td><td>队列空时从 LP 收益里扣；队列活跃时豁免</td><td>仅当队列空<b>且</b>LP 自由现金够同时覆盖“欠你的赔付+这笔费”时才收</td></tr>
-      <tr><td>亏损的保证金去向</td><td>队列活跃时进 <code>sideBucket</code>，用于给排队者赔付</td><td>已注销，无去向</td></tr>
-      <tr><td>PAPER 铸造</td><td>✅ 照铸（按排放曲线）</td><td>✅ 照铸（按排放曲线）</td></tr>
-    </table>
-    <p><span class="tag n">★ 新细节 ①</span> <strong>排队债权注销</strong>：排队者（之前赢过但 LP 没钱赔、债权在队列里的人）如果把钱拿去开仓再亏掉，那笔债权不是“转为新亏损”，而是直接蒸发。排队债务因此自然减少——这是 LP 的自愈机制之一：越穷的时候越多人拿排队余额去赌，赌输了债也消了。</p>
-    <p><span class="tag n">★ 新细节 ②</span> <strong>排队期亏损也计入 LP</strong>：最后一句极易读漏——“每一笔亏损在结算时都计入 tracked LP，<b>包括队列活跃期间</b>”。哪怕 LP 正在破产打白条，每笔亏损照样充实池子。<strong>亏损永远进池子，排队期也不例外</strong>。这就是“赔付队列最终必然被填满”的数学保证：池子的增量与池子的状态无关，只与亏家的行为有关。</p>
-    <p><span class="tag k">✓ 已知</span> PAPER 铸造量随 LP 水位变化（LP &lt; $2M 时平坦区 100 PAPER/$1，之后渐近衰减）——你的调研已覆盖，排放曲线专页还会再展开。</p>
-    <p>对你的研究的实际影响：分析四个账户时不用区分这两种身份（他们的仓都开在可用余额上），但如果以后分析“排队期进场的账户”，上表右列会改变亏损笔的 PnL 建模方式。</p>
+    <h2><a href="#o-why">Why it's called asymmetric（为什么叫"不对称"）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>原文的总结句：</strong>赢家的盈利被折减（haircut）；输家赔付全额 PnL（PnL = Profit and Loss，一笔交易的盈亏额），但在亏损之上不再叠加任何折减或费用。</li>
+      <li><strong>展开说：</strong>交易的全部成本都落在赢的那一边，并且按你实际赢到的金额等比例收取——赢越多交越多，没赢一分不交。第 1 节说的"只对盈利生效"和第 2 节说的"亏损之外不多收"，在这里合成一句点题的话——这就是"不对称"三个字的含义。</li>
+      <li><strong>为什么这样设计：</strong>输家端完全干净（亏多少赔多少，无隐藏费），亏损成本完全可预测；赢家端像"赚了才分的提成"，而不是"进场就收的门票"。盈利越大、贡献越多，与折减"大移动多留"的规律叠加后，系统整体在激励大行情、抑制微利噪音交易。</li>
+      <li><strong>往哪深读：</strong>本页只说"折减存在、大移动多留小移动多剪"，确切机制（保留比例如何随价格移动幅度变化的公式）在「Asymmetric impact PnL」专页展开，左栏末行的链接可点。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-why">4 · Why it's called asymmetric（为什么叫“不对称”）</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 一句话定位：<strong>这不是手续费，是战利品分成</strong>。交易的全部成本住在赢的那一边，按实际赢利按比例收；输家赔全部 PnL 但零附加。三个推论：</p>
+    <h2>读完本页你该明白</h2>
     <ul>
-      <li><strong>亏损不打折也不加价</strong>——高杠杆爆仓的真实成本 = 全部保证金，没有隐藏费。#9 的 7 次清算、合成策略回测的 46 次清算，每次都是干净的 -100%。</li>
-      <li><strong>微利被系统性惩罚</strong>——死区（0.2bps 以下盈利归零）+ 折减在 0.1% 波动时能砍掉约 26%。这正是 #7 在 10-14 波动衰减后“从薄利变纯送钱”的机制根源：行情给不出大位移，折减就把薄利吃穿。</li>
-      <li><strong>利润越大越接近“免税”</strong>——大波动保留约 88~90%。NBS 那种 876 倍赌大行情、单笔 +23 倍保证金的打法，是唯一能几乎全额落袋的风格。这也是回测里“NBS 动量腿 3.27 倍”能活下来的费率侧原因。</li>
+      <li>平仓时只有赢家交钱：折减（随价格移动幅度平滑缩放，大移动多留、小移动剪最狠）+ 2% 赢家费，仅此两项；不是按名义价值收费、没有点差、只作用于已实现的盈利。</li>
+      <li>输家全额赔付 PnL、零附加费，而且每笔已实现亏损还会按排放曲线铸 PAPER 代币给你——账面 LP 越穷，每 1 美元合格亏损铸得越多。</li>
+      <li>亏损结算看开仓资金来源：可用余额开的仓——队列空时从 LP 收益切 2% 侧费，队列活跃时侧费豁免、亏损保证金进 <code>sideBucket</code> 还债；排队余额开的仓——亏掉的部分直接注销，侧费只在"队列空且现金够同时覆盖赔付与费"时才收。</li>
+      <li>每笔亏损结算时都计入 tracked LP，队列活跃期间也不例外——池子的进账与"有没有人亏"挂钩、与池子现状无关，这是赔付队列终能填满的保证。</li>
+      <li>下一页预告：「Asymmetric impact PnL」专页给出折减的精确公式，可拿本页第 1 节的流水线例子对照着读。</li>
     </ul>
-    <p>原文最后指向「Asymmetric impact PnL」专页（How it actually works 板块，带完整 scale 公式）——那是你 Excel 已经建模过的部分，届时快速对答案即可。</p>
-  </div>
-
-  <div class="note-card">
-    <h2>5 · 读完这页，带读路线预告</h2>
-    <p>下一轮：「Liquidations」（清算，短）+「The LP and the payout queue」（8.8K，本板块最长——赌场的“破产与还债”机制，<code>sideBucket</code> 和排队债权在那页有完整定义）。读完这两页，“资金怎么在玩家之间流动”就闭环了，剩下的排放/质押页可以快读。</p>
   </div>
 
 </div>

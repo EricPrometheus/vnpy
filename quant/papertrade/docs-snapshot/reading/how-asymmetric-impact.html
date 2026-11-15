@@ -115,9 +115,7 @@
   <h1>对照阅读 ·「Asymmetric impact PnL」（不对称影响折减）</h1>
   <div class="sub">papertrade 官方文档 · How it actually works 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-asymmetric-impact.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    左栏 = 官方原文 + 译文，右栏 = 逐节完整讲解；右栏讲解卡标题可点击跳到左栏对应原文位置
   </div>
 </header>
 
@@ -133,7 +131,7 @@
     （Papertrade 如何结算平仓盈亏，以及协议从一笔交易里拿走属于它的那一份。）</p>
 
     <p id="o-opening">Trades enter at <a href="https://docs.papertrade.xyz/#/how/pricing-bbo">BBO mid</a>, and a later close uses the BBO mid at the block in which that close executes. There is no spread, no slippage, no notional trading fee, no funding, and no gas charged to the user. Losses are not charged above the loss itself; in solvent cases the LP-side loss fee is carved from the LP's gain, and in insolvent cases it is waived.</p>
-    <p>【译】成交按 BBO 中间价进出场（平仓用平仓执行所在区块的中间价）。没有点差、滑点、资金费、名义手续费，用户也不付 gas。亏损不会在亏损本身之外再加收：LP 有偿付能力时，LP 侧的亏损费从 LP 的收益里切出；资不抵债时直接豁免。</p>
+    <p>【译】成交按 BBO（买一卖一最优报价）中间价进出场（平仓用平仓执行所在区块的中间价）。没有点差、滑点、资金费、名义手续费，用户也不付 gas。亏损不会在亏损本身之外再加收：LP 有偿付能力时，LP 侧的亏损费从 LP 的收益里切出；资不抵债时直接豁免。</p>
 
     <p>On <strong>profitable closes</strong>, the protocol applies an <em>asymmetric-impact haircut</em> to the resulting PnL. It is not a percentage fee on notional or a spread on the execution price: it multiplies the raw gain by a scale factor determined by the entry-to-exit move. The haircut can consume most of a very small gain and becomes less severe as the move grows.</p>
     <p>【译】对<strong>盈利平仓</strong>，协议对所得 PnL 施加一次「不对称影响折减」。它既不是按名义价值收的百分比费，也不是成交价上的点差：它是用一个由「入场→出场波动幅度」决定的缩放系数去乘原始盈利。微利能被吃掉大部分，波动越大砍得越轻。</p>
@@ -144,7 +142,7 @@
       <li><strong>Impact.</strong> The remaining gain is scaled by the formula below.</li>
       <li><strong>Win fee.</strong> 2% of the scaled gain comes off. The trader receives the other 98%.</li>
     </ol>
-    <p>【译】一笔盈利平仓依次过三道：① <strong>死区</strong>——盈利按「出场价差 0.2bps（<code>entryPrice / 50000</code>）」折算，比这更小的盈利直接归零；② <strong>折减</strong>——剩下的盈利乘下面的公式；③ <strong>赢家费</strong>——折减后的盈利收走 2%，交易者拿另外 98%。</p>
+    <p>【译】一笔盈利平仓依次过三道：① <strong>死区</strong>——盈利按「出场价视为不利 0.2bps（<code>entryPrice / 50000</code>）」计算，比这更小的盈利直接归零；② <strong>折减</strong>——剩下的盈利按下面的公式缩放；③ <strong>赢家费</strong>——折减后的盈利收走 2%，交易者拿另外 98%。</p>
 
     <h2 id="o-properties">Properties</h2>
     <ul>
@@ -152,7 +150,7 @@
       <li><strong>Move-sized, not position-sized.</strong> The haircut percentage doesn't depend on whether you're closing $100 or $100K of notional. A reference notional set per market controls the steepness; the size of your trade does not.</li>
       <li><strong>Bigger moves keep more of the gain.</strong> The haircut shrinks smoothly as the move grows. Tiny moves are scaled the most aggressively; larger moves keep most of the raw gain.</li>
     </ul>
-    <p>【译】① <strong>不对称</strong>——只有盈利平仓被缩放，亏损平仓一分不多付。② <strong>按「波动」收、不按「仓位」收</strong>——折减百分比不因你平 $100 还是 $100K 名义而不同；陡峭度由每市场一个「参考名义」常数控制，与你的交易大小无关。③ <strong>波动越大留得越多</strong>——折减随波动平滑缩小，微波动被砍得最狠，大波动几乎全额保留。</p>
+    <p>【译】① <strong>不对称</strong>——只有盈利平仓被缩放，亏损平仓一分不多付。② <strong>按「波动」收、不按「仓位」收</strong>——折减百分比不因你平的是 $100 还是 $100K 名义而不同；陡峭度由每个市场设定的「参考名义」常数控制，与你的交易大小无关。③ <strong>波动越大留得越多</strong>——折减随波动平滑缩小，微小波动被砍得最狠，大波动几乎全额保留。</p>
 
     <h2 id="o-formula">The formula</h2>
     <p>For a winning close, the protocol applies a scale factor to the raw PnL:</p>
@@ -162,23 +160,23 @@ term1       = 1 / (move × rateMultiplier)
 term2       = referenceNotional / (10⁶ × move × positionMultiplier)
 move        = |exitPrice − entryPrice| / entryPrice</code></pre>
     <p><code>baseRate</code>, <code>rateMultiplier</code>, <code>positionMultiplier</code>, and <code>referenceNotional</code> are per-instrument parameters set by the contract owner. As <code>move</code> grows, both <code>term1</code> and <code>term2</code> shrink, the denominator approaches 1, and the trader keeps a larger share of <code>rawPnl</code>, up to <code>1 − baseRate</code>. As <code>move</code> approaches zero, the terms blow up and the scaled gain collapses toward zero. The exact implementation lives in <code>QueueLib.applyMarketImpact</code>; <code>move</code> there uses the exit price after the deadband.</p>
-    <p>【译】四个参数都是合约 owner 按币种设置的。波动越大，<code>term1</code>、<code>term2</code> 都越小，分母趋近 1，交易者保留的份额越大，上限是 <code>1 − baseRate</code>；波动趋近 0 时两项爆炸，缩放后的盈利坍缩到零。精确实现在 <code>QueueLib.applyMarketImpact</code>，那里的 <code>move</code> 用的是死区处理后的出场价。</p>
+    <p>【译】四个参数都由合约所有者按品种设置。波动越大，<code>term1</code>、<code>term2</code> 都越小，分母趋近 1，交易者保留的份额越大，上限是 <code>1 − baseRate</code>；波动趋近 0 时两项急剧变大，缩放后的盈利坍缩到零。精确实现在 <code>QueueLib.applyMarketImpact</code> 中，那里的 <code>move</code> 用的是死区处理后的出场价。</p>
     <p>At launch both BTC and ETH use <code>baseRate = 10%</code>, <code>rateMultiplier = 15,000</code> and <code>referenceNotional = $100,000</code>, with <code>positionMultiplier</code> of 814.598 for BTC and 483.979 for ETH. So a winning close never keeps more than 90% of its raw gain before the win fee. On BTC, counting the deadband, a 1% move keeps about 88% of the raw gain and a 0.1% move about 74%.</p>
-    <p>【译】上线时 BTC 与 ETH 同用 <code>baseRate = 10%</code>、<code>rateMultiplier = 15,000</code>、<code>referenceNotional = $100,000</code>，<code>positionMultiplier</code> BTC 为 814.598、ETH 为 483.979。所以在赢家费之前，盈利平仓最多保留原始盈利的 90%。BTC 上算上死区：1% 波动约保留 88%，0.1% 波动约保留 74%。</p>
+    <p>【译】上线时 BTC 与 ETH 同用 <code>baseRate = 10%</code>、<code>rateMultiplier = 15,000</code>、<code>referenceNotional = $100,000</code>，<code>positionMultiplier</code> BTC 为 814.598、ETH 为 483.979。所以在赢家费之前，盈利平仓最多保留原始盈利的 90%。BTC 上把死区也算进去：1% 波动约保留 88%，0.1% 波动约保留 74%。</p>
 
     <h2 id="o-term2">Why <code>term2</code> is fixed</h2>
     <p>In Rollbit's original formulation, <code>term2</code> scales with the actual position notional, so the haircut percentage grows with trade size. We can't carry that property at 1000× leverage: it would push traders toward many small positions (more trades, more state, more gas) without making the per-trade economics any better for anyone. Papertrade substitutes a per-instrument <code>referenceNotional</code> constant for the position size in <code>term2</code>. The curve is otherwise sound; the haircut percentage is now identical for a $100 close and a $100K close.</p>
-    <p>【译】Rollbit 原版里 <code>term2</code> 随你这笔仓位的实际名义缩放，折减百分比随交易规模变大。1000 倍杠杆下不能保留这个性质：它会把交易者推向「拆成很多小仓」（更多交易、更多链上状态、更多 gas），而每笔交易的经济账对谁都没变好。Papertrade 把 <code>term2</code> 里的仓位大小换成每币种一个 <code>referenceNotional</code> 常数；曲线其余部分照旧——现在 $100 的平仓和 $100K 的平仓折减率完全一样。</p>
+    <p>【译】Rollbit 原版里 <code>term2</code> 随你这笔仓位的实际名义缩放，折减百分比随交易规模变大。1000 倍杠杆下不能保留这个性质：它会把交易者推向「拆成很多小仓」（更多交易、更多链上状态、更多 gas），而每笔交易的经济账对谁都没变好。Papertrade 把 <code>term2</code> 里的仓位大小换成每个品种一个 <code>referenceNotional</code> 常数；曲线其余部分照旧——现在 $100 的平仓和 $100K 的平仓折减率完全一样。</p>
 
     <h2 id="o-why">Why this design</h2>
     <p>At 1000× leverage, no fee on notional and no spread on price could plausibly sustain the LP: each one would either be invisible to the protocol or impossible for the user to bear. The asymmetric impact moves the cost into the only place that scales with realised outcome: the user's gain on a successful trade. Losses never pay extra.</p>
-    <p>【译】1000 倍杠杆下，名义费和点差都养不活 LP：一个对协议不可见，一个用户扛不住。不对称影响把成本挪进唯一随「已实现结果」伸缩的地方——成功交易者的盈利。亏损永不多付。</p>
+    <p>【译】1000 倍杠杆下，名义费和点差都养不活 LP：每一项要么对协议不可见，要么让用户扛不住。不对称影响把成本挪进唯一随「已实现结果」伸缩的地方——成功交易者的盈利。亏损永不多付。</p>
     <p>The curve also adds economic friction to small gains, including gains that may come from briefly distorting BBO. It is not a deviation check, however, and does not guarantee that a manipulation strategy is unprofitable. Papertrade accepts that residual risk when it reads BBO without a breaker; see <a href="https://docs.papertrade.xyz/#/how/pricing-bbo">No deviation breaker</a>.</p>
-    <p>【译】这条曲线也顺带给微利加了经济摩擦，包括可能来自「短暂扭曲 BBO」的微利。但它不是偏离检查，也不保证操纵策略必亏。协议自己认领了「无熔断读 BBO」的残余风险；见 No deviation breaker 一节。</p>
+    <p>【译】这条曲线也顺带给微利加了经济摩擦，包括可能来自「短暂扭曲 BBO」的微利。但它不是偏离检查（对成交价是否被操纵的事后审查），也不保证操纵策略必亏。协议自己认领了「无熔断读 BBO」的残余风险；见 No deviation breaker 一节。</p>
 
     <h2 id="o-inspiration">Inspiration</h2>
     <p>The mechanism is adapted from Rollbit's market-impact model, which uses a similar PnL-side haircut to fund their LP without a traditional spread. Papertrade's variant fixes the position-size factor to a per-market reference notional, so the haircut percentage doesn't depend on how big a position you take.</p>
-    <p>【译】机制改编自 Rollbit 的市场影响模型（同样用盈利侧折减替代传统点差来养 LP）。Papertrade 的变体把「仓位大小因子」固定成每市场一个参考名义，折减百分比因此与你的仓位大小无关。</p>
+    <p>【译】机制改编自 Rollbit 的市场影响模型（同样用盈利侧折减替代传统点差来养 LP）。Papertrade 的变体把「仓位大小因子」固定成每个市场设定的参考名义值，折减百分比因此与你的仓位大小无关。</p>
   </div>
 </div>
 
@@ -187,87 +185,122 @@ move        = |exitPrice − entryPrice| / entryPrice</code></pre>
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>这是「Wins and losses」里那句 asymmetric impact 的官方公式专页，也就是你 <code>papertrade-不对称影响折减计算示例.xlsx</code> 的<strong>出题原文</strong>：公式五行、上线参数（10% / 15000 / $100K / BTC 814.598 / ETH 483.979）逐项能对上你的参数表。这套公式已被四个账户的逐笔成交独立复算验证（<strong>残差中位 &lt;2%，acc9 拟合 &lt;1%</strong>），Excel 与官方是同一套账，所以本页约九成是「对答案」：<span class="tag k">✓ 已知</span>。</p>
-    <p>本次读出的增量有三处，标 <span class="tag n">★ 新细节</span>：① <code>term2</code> 为什么要固定成常数——调研只记了结论，这页给了理由（1000 倍下防拆仓）；② 官方自己举的两个示例数字<strong>口径不一致</strong>（一个含费一个不含费），复算时容易踩坑；③ 顺手对出你 Excel 样例表的一处<strong>标签笔误</strong>。公式本身零改动。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-opening">1 · 开场三段：结算流水线</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 亏损侧的三连否定（无点差/滑点/资金费/名义费/gas、亏损不加价、LP 资不抵债时连 LP 侧费都豁免）与你的调研 4.1/4.3 节逐条一致，不重复。盈利侧的三步流水线，就是你 Excel「逐步手算演示」表的 12 行压缩版：</p>
-    <div class="flow">原始盈利 rawPnl = 价差 × 名义仓位
-   ↓ ① 死区 deadband：出场价先压低 entry/50000（= 0.2bps）
-      波动 ≤ 0.002% → 盈利直接归零（拿回本金，不亏不赚）
-   ↓ ② 折减：adjustedPnl = 扣死区后盈利 × scale
-      scale = 0.9 / (1 + term1 + term2)，封顶 0.9
-   ↓ ③ 2% 赢家费收在「折减后」的盈利上（50/50 分给质押者与 dev）
-= 到手 adjustedPnl × 98%</div>
-    <p>顺带一个实现层线索：原文说精确实现在 <code>QueueLib.applyMarketImpact</code>——「队列库」里的「市场影响」函数。<strong>折减和赔付队列是同一套账本代码</strong>，后面读 solvency-queue 页时可以回看这一点。还有一句容易读漏：<code>move</code> 用的是「死区处理后的出场价」——合约的做法是把出场价压低 <code>entryPrice/50000</code> 再算 move，你 Excel 是直接从 move 里减 0.2bps，两种写法<strong>数学上完全等价</strong>（entry/50000 ÷ entry = 0.00002 = 0.2bps）。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-properties">2 · Properties：三条性质</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 三条性质每条都能指到你 Excel 的具体位置：</p>
+    <h2>本页导读</h2>
+    <p>这页回答一个问题：<strong>协议从一笔交易里怎么"抽成"</strong>——平仓盈亏（PnL，Profit and Loss 的缩写，指一笔交易赚了或亏了多少金额）怎么结算、协议的那一份从哪里拿。</p>
+    <p>进正文前先给总纲（对应左栏开头三段）：</p>
     <ul>
-      <li><strong>不对称</strong> → 亏损根本不进这套公式（参数表 A21「亏损侧：不经过以上任何公式」）。</li>
-      <li><strong>按波动不按仓位</strong> → <code>referenceNotional</code> 固定 $100K（参数表 B4），这是下面第 4 张卡的重点。</li>
-      <li><strong>波动越大留得越多</strong> → scale 随 move 单调上升，极限 0.9，永远到不了 1。</li>
+      <li><strong>成交与计价。</strong>开仓、平仓都按 BBO 中间价计价（BBO = Best Bid and Offer，盘口"买一"与"卖一"的最优报价；中间价 = 买一价与卖一价的平均）。平仓用的中间价，取平仓执行所在区块（block，区块链上打包一批交易的时间单元）那一刻的值。整个交易过程没有点差（买卖价差）、没有滑点（预期价与实际成交价的偏差）、没有名义手续费（按仓位规模抽的百分比佣金）、没有资金费（持仓期间多空双方定期互付的费用），用户也不付 gas（链上操作的手续费）。</li>
+      <li><strong>亏损端零附加。</strong>亏多少赔多少，绝不在亏损之外加收。LP 资金池（liquidity provider pool，所有玩家共同的对赌对手与"钱箱子"）赔得起时，一笔 LP 侧亏损费从 LP 自己因这笔亏损赚到的收益里扣；池子资不抵债时这笔费直接豁免。</li>
+      <li><strong>那协议靠什么吃饭？</strong>只从<strong>赢家的盈利</strong>里抽——用的工具就是本页主角："不对称影响折减"。</li>
     </ul>
-    <p><span class="tag n">★ 对照发现</span> <strong>你 Excel 样例表有一处标签笔误</strong>：BTC样例/ETH样例 第 3 行标着「0.01%（低于死区→盈利归零）」，但 0.01% = 1bp，<strong>高于</strong> 0.2bps（0.002%）死区——表里的公式自己算出的就是保留 26.7%（BTC）/ 20.4%（ETH），并不是零。真正低于死区的是 ≤0.002% 的波动（$100K 名义上盈利不足 $2）。公式全对，参数表 A20 的归零条件也写对了，只是这一行的文字标签错了，改标签即可。</p>
+    <p>全文共 5 节，每节一句话预告：</p>
+    <ol>
+      <li><strong>Properties（三条性质）</strong>——折减"是什么、不是什么"，加三条铁律：只砍盈利、只看波动不看仓位、波动越大砍越轻。</li>
+      <li><strong>The formula（折减公式）</strong>——盈利平仓的三步流水线（死区 → 折减 → 赢家费）、五行公式逐行拆解、上线参数与真实数字示例。</li>
+      <li><strong>Why <code>term2</code> is fixed（为什么 term2 固定成常数）</strong>——公式里唯一一处偏离原型 Rollbit 的改动：把"你的仓位大小"换成固定常数，以及为什么必须改。</li>
+      <li><strong>Why this design（为什么这样设计）</strong>——1000 倍杠杆下传统收费为什么全走不通，成本为什么只能住在赢家的盈利里。</li>
+      <li><strong>Inspiration（机制出处）</strong>——这套机制改编自谁、改了哪里。</li>
+    </ol>
+    <p>阅读方式：左栏是英文原文加【译】文，右栏逐节讲透；每张正文卡标题可点回左栏对应位置对照。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-formula">3 · The formula：逐项对照你的 Excel</a><span class="tag n">★ 本页核心</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>公式五行，逐行对应（单元格号按你 Excel 的「逐步手算演示」表）：</p>
+    <h2><a href="#o-properties">Properties（三条性质）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>先定性：折减是什么、不是什么。</strong>盈利平仓（赚钱离场）时，协议对这笔盈利施加一次"不对称影响折减"（haircut，从盈利里按比例剪掉一部分）。它<em>不是</em>按仓位规模收的百分比手续费，也<em>不是</em>成交价上的点差；它是一个<strong>缩放系数</strong>——由"入场价到出场价移动了多大幅度"决定一个小于 1 的比例，直接乘在你的原始盈利上。微利能被吃掉大部分，波动越大砍得越轻。</li>
+      <li><strong>性质一 · 不对称。</strong>只有盈利平仓走这套缩放，亏损平仓在亏损本身之外一分不多付。保护的是亏损端：亏多少赔多少、完全可预测，不会被隐性费用放大。</li>
+      <li><strong>性质二 · 按"波动"收，不按"仓位"收。</strong>折减的百分比只取决于价格移动了百分之几，跟你平 $100 还是 $10 万名义（notional，仓位规模 = 数量 × 价格）毫无关系。控制曲线陡峭程度的是每个市场预设的一个"参考名义"常数（下一节公式里的 <code>referenceNotional</code>），而不是你的交易大小。</li>
+      <li><strong>性质三 · 波动越大，留得越多。</strong>折减随波动<strong>平滑</strong>缩小、没有突变台阶：微小波动被砍得最狠（0.02% 的波动只能留下约 44%），大波动几乎全额保留（1% 以上从 88% 起步、封顶 90%）。具体刻度见下一张卡的表格。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-formula">The formula（折减公式）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>本节是全页核心。原文先用三句话给出赢家离场的完整流程，再给出公式与上线参数。</p>
+    <ol>
+      <li><strong>三步流水线。</strong>一笔盈利平仓依次过三道：① <strong>死区（deadband）</strong>——盈利不是按真实出场价算，而是按"出场价不利 0.2bps"算（0.2bps 就是入场价的 1/50000，即 <code>entryPrice / 50000</code>；1bps = 0.01%，0.2bps = 0.002%）。按压低后的出场价算出来比这更小的盈利，直接归零：拿回本金、不亏不赚。② <strong>折减（impact）</strong>——扣完死区剩下的盈利，乘上下面的缩放系数。③ <strong>赢家费（win fee）</strong>——折减后的盈利再收走 2%，交易者拿另外 98%。这是协议从赢家身上拿的最后一笔。</li>
+      <li><strong>死区这一刀有多大？</strong>$100 万名义的仓位，0.2bps 对应 $200——盈利不足 $200 的单子全部归零。这不是舍入误差，而是把芝麻大的盈利单整个抹掉：想靠高频小赚薅平台，先过死区这一关。</li>
+      <li><strong>三步走一遍账（$1,000 保证金、1000 倍杠杆）。</strong>
+        <div class="flow">$1,000 保证金 × 1000 倍杠杆 = $1,000,000 名义 BTC 多头（约 10 BTC）
+入场 $100,000 → 涨 1% 至 $101,000 平仓
+原始盈利 = $10,000
+   ↓ ① 死区：出场价压低 entry/50000 = $2，10 BTC 共扣 $20 → 盈利 $9,980
+        （波动 ≤ 0.2bps 的单子在这一步直接归零）
+   ↓ ② 折减：盈利 × scale（本例 88.3%）→ $8,815
+   ↓ ③ 赢家费：折减后盈利收 2% ≈ $176
+= 到手 ≈ $8,638，即原始盈利的 86.4%</div></li>
+      <li><strong>五行公式逐行看。</strong>
+        <div class="flow">adjustedPnl = rawPnl × scale
+              ← 折减后盈利 = 原始盈利 × 保留比例
+
+scale       = (1 − baseRate) / (1 + term1 + term2)
+              ← 保留比例，封顶 1 − baseRate（上线时 = 90%）
+
+term1       = 1 / (move × rateMultiplier)
+              ← 纯波动惩罚：波动越小，它越大
+
+term2       = referenceNotional / (10⁶ × move × positionMultiplier)
+              ← "标准仓"惩罚：分子是固定常数，与你的仓位无关
+
+move        = |exitPrice − entryPrice| / entryPrice
+              ← 相对波动幅度：价格移动了百分之几</div>
+        四个参数 <code>baseRate</code>、<code>rateMultiplier</code>、<code>positionMultiplier</code>、<code>referenceNotional</code> 都由合约所有者（contract owner，管理这份合约、有权改参数的角色）按品种设定——BTC 和 ETH 各一套。</li>
+      <li><strong>曲线两端的形状。</strong>波动 <code>move</code> 越大，<code>term1</code>、<code>term2</code> 都越小，分母越接近 1，交易者保留的份额越大——上限是 <code>1 − baseRate</code>，永远到不了 100%。波动趋近 0 时，两项惩罚急剧膨胀（<code>move</code> 站在分母上），缩放后的盈利坍缩到零。所以这条曲线本质是个"微利过滤器"：越小的赢砍越狠，越大的赢越接近封顶。</li>
+      <li><strong>实现位置与一个易漏细节。</strong>精确实现在合约库的 <code>QueueLib.applyMarketImpact</code> 函数里——注意它住在"队列库"（QueueLib，赔付队列的账本代码）中，说明折减和排队赔付是同一套账本。易漏细节：那里的 <code>move</code> 用的是<strong>死区处理后的出场价</strong>——代入公式的波动是扣掉 0.2bps 之后的"有效波动"，不是名义波动。举例：名义涨 1%，代入公式的是 0.998%。</li>
+      <li><strong>上线参数与两个直接推论。</strong>BTC 与 ETH 同用 <code>baseRate = 10%</code>、<code>rateMultiplier = 15,000</code>、<code>referenceNotional = $100,000</code>；<code>positionMultiplier</code> BTC 为 814.598、ETH 为 483.979。推论一：保留比例封顶 = 1 − 10% = 90%，即赢家费之前最多保留原始盈利的九成。推论二：ETH 的 <code>positionMultiplier</code> 比 BTC 小四成多，<code>term2</code> 就更大——同幅度波动，ETH 砍得更重。</li>
+      <li><strong>真实刻度表（按上线参数算，已计入死区）。</strong></li>
+    </ol>
     <table>
-      <tr><th>公式量</th><th>官方原文</th><th>你 Excel 的对应</th><th>人话</th></tr>
-      <tr><td><code>move</code></td><td>|exit − entry| / entry</td><td>演示!B7（公式里实际用 effMove = move − 0.2bps，F18）</td><td>相对波动幅度</td></tr>
-      <tr><td><code>term1</code></td><td>1 / (move × rateMultiplier)</td><td>演示!F20</td><td>纯波动惩罚：波动越小它越大</td></tr>
-      <tr><td><code>term2</code></td><td>refNotional / (10⁶ × move × positionMultiplier)</td><td>演示!F21</td><td>「标准仓」惩罚：与你实际仓位无关</td></tr>
-      <tr><td><code>scale</code></td><td>(1 − baseRate) / (1 + term1 + term2)</td><td>演示!F22</td><td>保留比例，封顶 0.9（baseRate = 10%）</td></tr>
-      <tr><td><code>adjustedPnl</code></td><td>rawPnl × scale</td><td>演示!F23</td><td>折减后盈利（≤ 原始盈利的 90%）</td></tr>
-    </table>
-    <p>用你 Excel 的手算演示跑一遍（$100 保证金 × 1000 倍，BTC，涨 0.5%）：<code>rawPnl $500 → effMove 0.498% → effPnl $498 → term1 0.0134 → term2 0.0247 → scale 0.8670 → $431.78 → 费 $8.64 → 到手 $423.14</code>，总扣减 15.4%。与演示表 D 列的代入完全一致。</p>
-    <p>上线参数 <span class="tag k">✓ 已知</span>：baseRate 10%、rateMultiplier 15000、referenceNotional $100K，positionMultiplier BTC 814.598 / ETH 483.979——参数表 B2/B3/B4/B11/B12 逐格相同。全套波动刻度（用 Excel 公式复算，与 BTC样例/ETH样例 两张表一致）：</p>
-    <table>
-      <tr><th>波动 move</th><th>BTC scale</th><th>BTC 扣 2% 费后</th><th>ETH scale</th><th>ETH 扣费后</th></tr>
-      <tr><td>0.01%（1bp）</td><td>26.7%</td><td>26.2%</td><td>20.4%</td><td>20.0%</td></tr>
+      <tr><th>名义波动幅度</th><th>BTC 折减后保留</th><th>BTC 扣 2% 费后</th><th>ETH 折减后保留</th><th>ETH 扣 2% 费后</th></tr>
+      <tr><td>≤ 0.002%（0.2bps）</td><td>盈利归零</td><td>—</td><td>盈利归零</td><td>—</td></tr>
       <tr><td>0.02%</td><td>43.9%</td><td>43.0%</td><td>35.7%</td><td>35.0%</td></tr>
       <tr><td>0.05%</td><td>64.5%</td><td>63.2%</td><td>57.3%</td><td>56.2%</td></tr>
-      <tr><td><strong>0.1%</strong></td><td><strong>75.4%</strong></td><td><strong>73.9%</strong></td><td>70.4%</td><td>69.0%</td></tr>
+      <tr><td>0.1%</td><td>75.4%</td><td>73.9%</td><td>70.4%</td><td>69.0%</td></tr>
       <tr><td>0.5%</td><td>86.7%</td><td>85.0%</td><td>85.3%</td><td>83.6%</td></tr>
-      <tr><td><strong>1%</strong></td><td><strong>88.3%</strong></td><td>86.6%</td><td>87.6%</td><td>85.9%</td></tr>
+      <tr><td>1%</td><td>88.3%</td><td>86.6%</td><td>87.6%</td><td>85.8%</td></tr>
       <tr><td>5%</td><td>89.7%</td><td>87.9%</td><td>89.5%</td><td>87.7%</td></tr>
     </table>
-    <p><span class="tag n">★ 新细节：官方示例数字口径不一致</span> 原文说 BTC「1% 波动约保留 88%、0.1% 波动约保留 74%」。复算：1% 的 scale = <strong>88.3%</strong>（这是<strong>没扣费</strong>的数）；0.1% 的 scale = 75.4%，再乘 98% = <strong>73.9%</strong>（这是<strong>扣完 2% 费</strong>的数）。同一句话里一个含费一个不含费——以后拿官方数字对答案，别拿 74% 去对 scale，也别拿 88% 去对到手金额。顺带：你样例表底部注记写的「0.1% 时 BTC 只保留约 76%」精确值是 75.4%，四舍五入偏松了。</p>
-    <p>另一个从表里直接可见的事实：ETH 的 positionMultiplier（483.979）比 BTC（814.598）小四成多，term2 就更大，<strong>同幅度波动 ETH 砍得更狠</strong>——0.1% 时 BTC 保 75.4% / ETH 只保 70.4%，波动越小差距越大。这两个校准值怎么定的官方没说，不猜。</p>
+    <p>原文自己举的两个官方数字照此对号入座：BTC "1% 波动约保留 88%" 给的是折减后、<strong>未扣</strong>赢家费的比例（精确值 88.3%）；"0.1% 波动约保留 74%" 给的是<strong>扣完</strong> 2% 赢家费的比例（精确值 73.9%）——一个费前、一个费后，引用时别混用。另外从表里能直接看出推论二：波动越小，ETH 与 BTC 的差距越大（0.1% 时 BTC 留 75.4%、ETH 只留 70.4%）。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-term2">4 · Why term2 is fixed：为什么必须改 Rollbit 原版</a><span class="tag n">★ 本页最大增量</span><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>你的调研只记了结论（「折减比例与仓位大小无关，源自 Rollbit 模型」），这页把<strong>为什么必须改</strong>讲透了：</p>
+    <h2><a href="#o-term2">Why <code>term2</code> is fixed（为什么 term2 固定成常数）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>先回顾 term2 是什么，再看原型怎么写。</strong><code>term2</code> 是公式里的第二项惩罚。在这套公式的原型——Rollbit 的原始版本——里，<code>term2</code> 的分子放的是<strong>你这笔仓位的实际名义</strong>：仓越大、<code>term2</code> 越大、折减越狠。这本是"市场影响"模型的本意：现实市场里大单对价格冲击大，大单就该多付代价。</li>
+      <li><strong>但 1000 倍杠杆下，这个性质会反噬。</strong>既然折减随仓位变大，把同样的敞口拆成很多笔小仓，就能绕开陡峭段。交易者会被逼着"多开小仓"——原文原话：more trades, more state, more gas（更多交易、更多链上账本状态、更多 gas）。而每笔交易的经济账对谁都没变好：协议白白多扛状态，玩家多付摩擦，没有任何一方受益。</li>
+      <li><strong>Papertrade 的修法：一个常数替换。</strong>把 <code>term2</code> 里的"你的仓位大小"换成每个品种一个固定常数 <code>referenceNotional</code>（$100K）。曲线其余部分原封不动——原文的评价是"曲线本身是稳妥的"（otherwise sound）。效果是折减百分比从公式里彻底拔掉了"仓位"这个维度：$100 的平仓和 $100K 的平仓，折减率完全一样。</li>
+      <li><strong>白话总结。</strong><code>term2</code> 相当于"把你这笔仓当作一笔 $100K 的标准仓来计算市场冲击"——唯一决定折减轻重的变量，只剩波动幅度这一个。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-why">Why this design（为什么这样设计）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>问题：1000 倍杠杆下，常规收费全都养不活 LP。</strong>名义手续费（按仓位规模抽百分比）：杠杆把仓位放大 1000 倍之后，费率要么低到协议几乎看不见，要么高到用户扛不住，没有中间档。点差（买卖价差）：与"零点差成交"这个产品卖点直接冲突，加了点差等于自毁招牌。</li>
+      <li><strong>出路：把成本挪进唯一随"已实现结果"伸缩的地方——赢家的盈利。</strong>没赚不收、赚越多交越多，收多少永远以赢家实际到手为基数，承受得起。同时亏损端立下铁律：亏损永不多付一分。</li>
+      <li><strong>顺带的副产品：给微利加经济摩擦。</strong>有些微利可能来自"短暂扭曲 BBO"——瞬间推拉盘口，让中间价偏一下再成交。死区 + 陡峭折减组合起来，让这类微利基本被吃光，操纵的性价比大幅下降。</li>
+      <li><strong>但原文主动划清界限。</strong>这条曲线<strong>不是</strong>偏离检查（deviation check，对成交价是否被操纵做事后审查的机制），也<strong>不保证</strong>操纵策略必亏。Papertrade 选择不装熔断、直接读 BBO，这份残余风险由协议自己认领。展开细节见本板块「Pricing &amp; BBO」页的 No deviation breaker 一节（带读：<a href="how-pricing-bbo.html">how-pricing-bbo.html</a>）。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-inspiration">Inspiration（机制出处）</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <ol>
+      <li><strong>出处。</strong>机制改编自 Rollbit 的市场影响模型。Rollbit 也是同样的思路：不靠传统点差赚钱，而是用一笔"盈利侧折减"来养自己的 LP（liquidity provider，流动性提供方，这里指平台的资金池）。</li>
+      <li><strong>Papertrade 的唯一实质改动。</strong>把模型里的"仓位大小因子"固定成每个市场的参考名义值——也就是上一张卡讲的 <code>term2</code> 替换。折减百分比因此与你开的仓位大小无关。</li>
+      <li><strong>一句话定位这一页。</strong>机制照搬成熟原型，加一处针对 1000 倍杠杆环境的适配修改；公式与参数全部公开，可逐笔复算验证。</li>
+    </ol>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
     <ul>
-      <li><strong>Rollbit 原版</strong>：term2 里放的是<strong>你这笔仓位的实际名义</strong> → 仓越大 term2 越大 → 折越狠。这是市场影响模型的本意：大单对市场的冲击大，就该多付代价。</li>
-      <li><strong>1000 倍杠杆下这个性质会反噬</strong>：同样敞口拆成 N 个小仓就能绕开陡峭段 → 交易者被逼着「多开小仓」→ 每笔都要记账（原文原话：more trades, more state, more gas），而每笔交易的经济账对谁都没变好。协议白白多扛状态，玩家多付摩擦，没人受益。</li>
-      <li><strong>Papertrade 的修法</strong>：把「你的仓位名义」换成每币种常数 referenceNotional（$100K）。曲线形状原封不动，只是<strong>把「仓位维度」从公式里拔掉了</strong>——$100 和 $100K 的平仓费率从此完全一样。</li>
+      <li>协议的钱全部来自赢家，一共三道：死区（波动 ≤ 0.2bps 的盈利直接归零）→ 不对称折减（按波动幅度缩放，封顶保留 90%）→ 2% 赢家费。最好情况下你到手原始盈利的 90% × 98% ≈ 88.2%；亏损端零附加、绝不倒贴费用。</li>
+      <li>折减只由"价格移动了百分之几"决定，与仓位大小无关——<code>term2</code> 用固定参考名义 $100K 替代了你的实际仓位；同幅度波动 ETH 比 BTC 砍得略重（<code>positionMultiplier</code> 更小）。</li>
+      <li>这条曲线是"微利过滤器"：0.02% 的波动只留约 44%，0.1% 留约 75%，1% 留约 88%，5% 留约 90%——越小砍越狠，越大越接近封顶。</li>
+      <li><code>term2</code> 固定的原因：按仓位收折减在 1000 倍杠杆下会逼人拆小仓（更多交易、更多链上状态、更多 gas），对谁都没好处；换成每品种常数后，$100 与 $100K 的平仓费率完全一致。</li>
+      <li>下一页预告：折减函数住在"队列库"<code>QueueLib</code> 里——「Solvency queue（赔付队列）」页讲的正是 LP 赔不起时打白条的机制，与本页是同一套账本逻辑的两面。</li>
     </ul>
-    <p><span class="tag n">★ 换个读法</span> term2 可以理解成「把你这笔仓当作一笔 $100K 的标准仓来算冲击」：决定折减的只有波动幅度这一个变量。对你的研究的实际意义：回测里算折减<strong>只需要 move，不用查仓位</strong>——你的逐笔复算一直是这么做的，这页从设计动机层面证实了这么做是对的。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-why">5 · Why this design：成本为什么只能住在这</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 第一段是调研 4.2 节的官方复述：1000 倍下「名义费」要么被杠杆稀释到看不见、要么重到没人扛得住，点差又与「零点差成交」的卖点冲突——所以成本只能放进唯一随<strong>已实现结果</strong>伸缩的地方：赢家的盈利。亏损永远只赔 PnL 本身。</p>
-    <p>第二段值得留意的一个让步：折减曲线确实给「微利」加了经济摩擦，<strong>包括可能来自短暂扭曲 BBO 的微利</strong>——但原文自己承认这不是偏离检查（deviation check，即事后审查成交价是否被操纵），不保证操纵策略必亏。「无熔断读 BBO」的残余风险协议认领了。<span class="tag k">✓</span> 与你调研的风险点 4 一致，展开在 pricing-bbo 页（带读已有）。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-inspiration">6 · Inspiration：出处</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 改编自 Rollbit 的市场影响模型（同样用盈利侧折减替代传统点差养 LP），唯一实质修改就是上一张卡讲的 term2 固定。这页是全部快照里少见的「公式 + 参数全给」的页，可以直接复算——也正因如此，它是被你四账户逐笔验证钉得最死的一页：公式、参数、死区行为（acc9 有 4 笔 0~0.2bps 的交易净利恰好 $0，实证了死区归零）全部对上。</p>
-  </div>
-
-  <div class="note-card">
-    <h2>7 · 读完这页</h2>
-    <p>本页仅有的两处外链都指向「Pricing &amp; BBO」（成交价从哪来 + No deviation breaker），该页带读已完成（<code>reading/how-pricing-bbo.html</code>）。How it actually works 板块还剩 architecture / risk / solvency-queue / mint-curve / deposits。与这页关系最近的是 <strong>solvency-queue</strong>：折减函数住在「队列库」<code>QueueLib</code> 里，读完赔付队列页，就能明白折减和排队赔付为什么是同一套账本逻辑的两面。</p>
   </div>
 
 </div>

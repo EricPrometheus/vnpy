@@ -116,11 +116,7 @@
 <header class="top">
   <h1>对照阅读 ·「Architecture overview」（架构总览：钱和价各放在哪）</h1>
   <div class="sub">papertrade 官方文档 · How it actually works 板块 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/How-it-actually-works/how-architecture.md</div>
-  <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
-  </div>
+  <div class="legend">左栏为官方原文（含【译】文）；右栏为逐节讲解，讲解标题可点击跳到左栏对应原文位置</div>
 </header>
 
 <div class="wrap">
@@ -130,7 +126,7 @@
   <div class="original">
     <div class="colhead">📄 官方原文（全文，连续）</div>
 <h1 id="o-top">Architecture overview</h1>
-<p class="doc-lead">The protocol is a set of contracts on the HyperEVM L1 that uses Hyperliquid's HyperCore precompiles for pricing and bridging. This page maps the contracts and how they fit together.（协议是一组部署在 HyperEVM L1 上的合约，用 Hyperliquid 的 HyperCore 预编译来取价和搬钱。本页画出这些合约，以及它们怎么拼在一起。）</p>
+<p class="doc-lead">The protocol is a set of contracts on the HyperEVM L1 that uses Hyperliquid's HyperCore precompiles for pricing and bridging. This page maps the contracts and how they fit together.（协议是一组部署在 HyperEVM L1 上的合约，用 Hyperliquid 的 HyperCore 预编译来取价和搬钱。本页画出这些合约，讲清它们怎么拼在一起。）</p>
 <figure style="margin:22px 0">
 <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgNzIwIDM4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlBhcGVydHJhZGUgb24tY2hhaW4gYXJjaGl0ZWN0dXJlIiBzdHlsZT0id2lkdGg6MTAwJTtoZWlnaHQ6YXV0bztkaXNwbGF5OmJsb2NrO2JhY2tncm91bmQ6I0ZBRjZFRDtib3JkZXI6MXB4IHNvbGlkICNENENCQkE7Ym9yZGVyLXJhZGl1czo2cHgiPgogICAgICAgICAgPGRlZnM+CiAgICAgICAgICAgIDxtYXJrZXIgaWQ9ImFyQVJ3IiB2aWV3Ym94PSIwIDAgMTAgMTAiIHJlZng9IjkiIHJlZnk9IjUiIG1hcmtlcndpZHRoPSI2IiBtYXJrZXJoZWlnaHQ9IjYiIG9yaWVudD0iYXV0byI+PHBhdGggZD0iTSAwIDAgTCAxMCA1IEwgMCAxMCB6IiBmaWxsPSIjNUY1NjRCIiAvPjwvbWFya2VyPgogICAgICAgICAgPC9kZWZzPgoKICAgICAgICAgIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyMjAiIHJ4PSI2IiBmaWxsPSJyZ2JhKDEzOSwzMiwzMiwwLjA0KSIgc3Ryb2tlPSIjOEIyMDIwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjQgMyIgLz4KICAgICAgICAgIDx0ZXh0IHg9IjMyIiB5PSIzOCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM4QjIwMjAiIGxldHRlci1zcGFjaW5nPSIuMDVlbSI+SFlQRVJFVk0gKG9uLWNoYWluIGNvbnRyYWN0cyk8L3RleHQ+CgogICAgICAgICAgPHJlY3QgeD0iNDAiIHk9IjU2IiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjQ4IiByeD0iNCIgZmlsbD0iI0ZBRjZFRCIgc3Ryb2tlPSIjOEIyMDIwIiBzdHJva2Utd2lkdGg9IjEiIC8+CiAgICAgICAgICA8dGV4dCB4PSIxMTAiIHk9Ijc2IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzJBMjUyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QmF0Y2hFeGVjdXRvcjwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjExMCIgeT0iOTIiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc3R5bGU9Iml0YWxpYyI+dW5wYWNrIOKGkiBwZXItaW50ZW50PC90ZXh0PgoKICAgICAgICAgIDxsaW5lIHgxPSIxODAiIHkxPSI4MCIgeDI9IjIwMCIgeTI9IjgwIiBzdHJva2U9IiM1RjU2NEIiIHN0cm9rZS13aWR0aD0iMS4yIiBtYXJrZXItZW5kPSJ1cmwoI2FyQVJ3KSI+PC9saW5lPgoKICAgICAgICAgIDxyZWN0IHg9IjIwMCIgeT0iNTYiIHdpZHRoPSIxNjAiIGhlaWdodD0iNDgiIHJ4PSI0IiBmaWxsPSIjRkFGNkVEIiBzdHJva2U9IiM4QjIwMjAiIHN0cm9rZS13aWR0aD0iMS41IiAvPgogICAgICAgICAgPHRleHQgeD0iMjgwIiB5PSI3NiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM4QjIwMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkV4Y2hhbmdlPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMjgwIiB5PSI5MiIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zdHlsZT0iaXRhbGljIj5iYWxhbmNlcyDCtyBxdWV1ZSDCtyBMUDwvdGV4dD4KCiAgICAgICAgICA8bGluZSB4MT0iMzYwIiB5MT0iODAiIHgyPSIzODAiIHkyPSI4MCIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuMiIgbWFya2VyLWVuZD0idXJsKCNhckFSdykiPjwvbGluZT4KCiAgICAgICAgICA8cmVjdCB4PSIzODAiIHk9IjU2IiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjQ4IiByeD0iNCIgZmlsbD0iI0ZBRjZFRCIgc3Ryb2tlPSIjOEIyMDIwIiBzdHJva2Utd2lkdGg9IjEiIC8+CiAgICAgICAgICA8dGV4dCB4PSI0NTAiIHk9Ijc2IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzJBMjUyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UHJpY2VPcmFjbGU8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSI0NTAiIHk9IjkyIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5IiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPnByZWNvbXBpbGUgd3JhcHBlcjwvdGV4dD4KCiAgICAgICAgICA8cmVjdCB4PSI1NDAiIHk9IjU2IiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjQ4IiByeD0iNCIgZmlsbD0iI0ZBRjZFRCIgc3Ryb2tlPSIjOEIyMDIwIiBzdHJva2Utd2lkdGg9IjEiIC8+CiAgICAgICAgICA8dGV4dCB4PSI2MTAiIHk9Ijc2IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzJBMjUyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U2Vzc2lvbktleU1hbmFnZXI8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSI2MTAiIHk9IjkyIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5IiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPmtleSByZWdpc3RyeTwvdGV4dD4KCiAgICAgICAgICA8bGluZSB4MT0iNTQwIiB5MT0iODAiIHgyPSI1MjAiIHkyPSI4MCIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuMiIgbWFya2VyLWVuZD0idXJsKCNhckFSdykiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMiI+PC9saW5lPgoKICAgICAgICAgIDxyZWN0IHg9IjQwIiB5PSIxMzgiIHdpZHRoPSIxMjAiIGhlaWdodD0iNDgiIHJ4PSI0IiBmaWxsPSIjRkFGNkVEIiBzdHJva2U9IiM4QjIwMjAiIHN0cm9rZS13aWR0aD0iMSIgLz4KICAgICAgICAgIDx0ZXh0IHg9IjEwMCIgeT0iMTU4IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzJBMjUyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UGFwZXJUb2tlbjwvdGV4dD4KICAgICAgICAgIDx0ZXh0IHg9IjEwMCIgeT0iMTc0IiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5IiBmaWxsPSIjN0E3MDYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiPkVSQy0yMDwvdGV4dD4KCiAgICAgICAgICA8cmVjdCB4PSIxODAiIHk9IjEzOCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI0OCIgcng9IjQiIGZpbGw9IiNGQUY2RUQiIHN0cm9rZT0iIzhCMjAyMCIgc3Ryb2tlLXdpZHRoPSIxIiAvPgogICAgICAgICAgPHRleHQgeD0iMjQwIiB5PSIxNTgiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMkEyNTIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QYXBlclN0YWtpbmc8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSIyNDAiIHk9IjE3NCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zdHlsZT0iaXRhbGljIj5zdGFrZSDCtyBjbGFpbTwvdGV4dD4KCiAgICAgICAgICA8cmVjdCB4PSIzMjAiIHk9IjEzOCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI0OCIgcng9IjQiIGZpbGw9IiNGQUY2RUQiIHN0cm9rZT0iIzhCMjAyMCIgc3Ryb2tlLXdpZHRoPSIxIiAvPgogICAgICAgICAgPHRleHQgeD0iMzkwIiB5PSIxNTgiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMkEyNTIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QYXBlclRva2Vub21pY3M8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSIzOTAiIHk9IjE3NCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zdHlsZT0iaXRhbGljIj5taW50IGN1cnZlPC90ZXh0PgoKICAgICAgICAgIDxyZWN0IHg9IjQ4MCIgeT0iMTM4IiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjQ4IiByeD0iNCIgZmlsbD0iI0ZBRjZFRCIgc3Ryb2tlPSIjOEIyMDIwIiBzdHJva2Utd2lkdGg9IjEiIC8+CiAgICAgICAgICA8dGV4dCB4PSI1ODAiIHk9IjE1OCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMyQTI1MjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRlcG9zaXRQcm94eUZhY3Rvcnk8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSI1ODAiIHk9IjE3NCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zdHlsZT0iaXRhbGljIj4rIENyZWF0ZTJEZXBvc2l0UHJveHk8L3RleHQ+CgogICAgICAgICAgPGxpbmUgeDE9IjI4MCIgeTE9IjEwNCIgeDI9IjI0MCIgeTI9IjEzOCIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuMCIgbWFya2VyLWVuZD0idXJsKCNhckFSdykiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMiI+PC9saW5lPgogICAgICAgICAgPGxpbmUgeDE9IjI4MCIgeTE9IjEwNCIgeDI9IjM5MCIgeTI9IjEzOCIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuMCIgbWFya2VyLWVuZD0idXJsKCNhckFSdykiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMiI+PC9saW5lPgogICAgICAgICAgPGxpbmUgeDE9IjI4MCIgeTE9IjEwNCIgeDI9IjU4MCIgeTI9IjEzOCIgc3Ryb2tlPSIjNUY1NjRCIiBzdHJva2Utd2lkdGg9IjEuMCIgbWFya2VyLWVuZD0idXJsKCNhckFSdykiIHN0cm9rZS1kYXNoYXJyYXk9IjMgMiI+PC9saW5lPgoKICAgICAgICAgIDxsaW5lIHgxPSIzNjAiIHkxPSIyMjAiIHgyPSIzNjAiIHkyPSIyNjIiIHN0cm9rZT0iIzVGNTY0QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJBUncpIj48L2xpbmU+CiAgICAgICAgICA8dGV4dCB4PSIzNzAiIHk9IjI0OCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM1RjU2NEIiIGZvbnQtc3R5bGU9Iml0YWxpYyI+cHJlY29tcGlsZSByZWFkIMK3IENvcmVXcml0ZXIgc3dlZXA8L3RleHQ+CgogICAgICAgICAgPHJlY3QgeD0iMjAiIHk9IjI3MiIgd2lkdGg9IjY4MCIgaGVpZ2h0PSI5MCIgcng9IjYiIGZpbGw9InJnYmEoNzQsMTA3LDEzNCwwLjA0KSIgc3Ryb2tlPSIjNEE2Qjg2IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjQgMyIgLz4KICAgICAgICAgIDx0ZXh0IHg9IjMyIiB5PSIyOTAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjNEE2Qjg2IiBsZXR0ZXItc3BhY2luZz0iLjA1ZW0iPkhZUEVSQ09SRSAocHJlY29tcGlsZXMpPC90ZXh0PgoKICAgICAgICAgIDxyZWN0IHg9IjQwIiB5PSIzMDIiIHdpZHRoPSIxNTAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjRkFGNkVEIiBzdHJva2U9IiM0QTZCODYiIHN0cm9rZS13aWR0aD0iMSIgLz4KICAgICAgICAgIDx0ZXh0IHg9IjExNSIgeT0iMzIwIiBmb250LWZhbWlseT0iSW50ZXIsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzJBMjUyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QkJPPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMTE1IiB5PSIzMzQiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsTWVubG8sbW9ub3NwYWNlIiBmb250LXNpemU9IjkiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjB4Li4uMDgwZTwvdGV4dD4KCiAgICAgICAgICA8cmVjdCB4PSIyMDAiIHk9IjMwMiIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNGQUY2RUQiIHN0cm9rZT0iIzRBNkI4NiIgc3Ryb2tlLXdpZHRoPSIxIiAvPgogICAgICAgICAgPHRleHQgeD0iMjc1IiB5PSIzMjAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMkEyNTIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5NYXJrPC90ZXh0PgogICAgICAgICAgPHRleHQgeD0iMjc1IiB5PSIzMzQiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsTWVubG8sbW9ub3NwYWNlIiBmb250LXNpemU9IjkiIGZpbGw9IiM3QTcwNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjB4Li4uMDgwNjwvdGV4dD4KCiAgICAgICAgICA8cmVjdCB4PSIzNjAiIHk9IjMwMiIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNGQUY2RUQiIHN0cm9rZT0iIzRBNkI4NiIgc3Ryb2tlLXdpZHRoPSIxIiAvPgogICAgICAgICAgPHRleHQgeD0iNDM1IiB5PSIzMjAiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMkEyNTIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PcmFjbGU8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSI0MzUiIHk9IjMzNCIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxNZW5sbyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MHguLi4wODA3PC90ZXh0PgoKICAgICAgICAgIDxyZWN0IHg9IjUyMCIgeT0iMzAyIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjQwIiByeD0iNCIgZmlsbD0iI0ZBRjZFRCIgc3Ryb2tlPSIjNEE2Qjg2IiBzdHJva2Utd2lkdGg9IjEiIC8+CiAgICAgICAgICA8dGV4dCB4PSI2MDAiIHk9IjMyMCIgZm9udC1mYW1pbHk9IkludGVyLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMyQTI1MjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNvcmVXcml0ZXI8L3RleHQ+CiAgICAgICAgICA8dGV4dCB4PSI2MDAiIHk9IjMzNCIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxNZW5sbyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzdBNzA2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RVZNIOKGlCBIeXBlckNvcmU8L3RleHQ+CiAgICAgICAgPC9zdmc+" />
 </figure>
@@ -162,7 +158,7 @@ from HyperCore into the Exchange.</li>
 </ul>
 <p>【译】<code>Exchange</code>：主交易合约。记录用户余额、开仓与平仓、结算盈亏、管理赔付队列、保管 LP 余额。开仓和平仓只能经批量执行器进来；提现和维护调用则谁都可以发起。</p>
 <p>【译】<code>BatchExecutor</code>：批量意图的入口合约。它只接受 Papertrade 官方中继器密钥提交的批次，然后把 N 个用户意图拆包，逐条派发给 <code>Exchange</code>。<code>PaperToken</code>、<code>PaperStaking</code>、<code>PaperTokenomics</code>：PAPER 代币、质押合约和铸速计算器。上线初 PAPER 除质押/解押外不可转账。</p>
-<p>【译】<code>SessionKeyManager</code>：注册并校验会话密钥——用户授权一把作用受限的钥匙后，单笔意图可以链下签名，不必每次弹钱包。注册经中继器提交；撤销必须由用户钱包直接调用。<code>PriceOracle</code>：把 BBO/Mark/Oracle 三个预编译包一层，供合约内部读取。<code>DepositProxyFactory</code> + <code>Create2DepositProxy</code>：为每个用户推导确定性充值地址，并把从 HyperCore 到账的 USDC 桥接进 Exchange。</p>
+<p>【译】<code>SessionKeyManager</code>：注册并校验会话密钥——用户授权一把作用受限的钥匙后，单笔意图可以链下签名，不必每次弹钱包。注册经中继器提交；撤销必须由用户钱包直接调用。<code>PriceOracle</code>：预言机（即合约直接读取的链上价格来源）的包装层——把 BBO/Mark/Oracle 三个预编译包一层，供合约内部读取。<code>DepositProxyFactory</code> + <code>Create2DepositProxy</code>：为每个用户推导确定性充值地址，并把从 HyperCore 到账的 USDC 桥接进 Exchange。</p>
 <h2 id="o-precompiles">Precompiles (HyperCore)</h2>
 <ul>
 <li><code>BBO 0x...080e</code>: best-bid/ask read; the protocol's
@@ -177,7 +173,7 @@ account into the Exchange's HyperCore account, and by
 <code>Exchange.withdrawToCore</code> to move funds back to the user's
 Core spot account.</li>
 </ul>
-<p>【译】<code>BBO 0x...080e</code>：盘口最优买/卖价读数，即协议的成交价。<code>Mark 0x...0806</code>：Hyperliquid 的"公允"标记价，读来用于分析和未来交叉校验。<code>Oracle 0x...0807</code>：验证人汇报中位数的外部参考价，为前向兼容而读。</p>
+<p>【译】<code>BBO 0x...080e</code>：盘口最优买/卖价读数，即协议的成交价。<code>Mark 0x...0806</code>：Hyperliquid 的"公允"标记价，读取它是为了分析和将来的交叉校验。<code>Oracle 0x...0807</code>：由验证人报价取中位数得出的外部参考价，读取它是为了前向兼容。</p>
 <p>【译】<code>CoreWriter</code>：桥接接口。<code>Create2DepositProxy</code> 用它把 USDC 从用户的 proxy Core 账户推进 Exchange 的 HyperCore 账户；<code>Exchange.withdrawToCore</code> 用它把钱搬回用户的 Core 现货账户。</p>
 <h2 id="o-trade">A trade end-to-end</h2>
 <p>A signed user intent hits the relayer, then the authorised
@@ -205,119 +201,103 @@ directly.</p>
   <div class="colhead">🧭 讲解（按原文小节顺序，可长于原文）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>How it actually works 板块的开篇页，也是全站最硬核的一页：一张<strong>合约地图</strong>。前几轮读过的机制——BBO 定价（trades-pricing）、赔付队列（lp-queue）、PAPER 排放（paper-emissions）——这页给它们各自安一个"住址"：哪个合约、哪条链、哪个读数窗口。</p>
-    <p>它对你的研究有一层特殊意义：你是从<strong>数据侧</strong>反推出"影子盘"的（txHash 在 909 万笔 HL 主网成交里零命中），而这是全部 23 页里唯一能从<strong>机制侧</strong>解释"为什么必然如此"的官方文本。全页六处内容总览：</p>
-    <table>
-      <tr><th>位置</th><th>内容</th><th>标注</th></tr>
-      <tr><td>导语</td><td>一套 HyperEVM 合约 + HyperCore 预编译，管取价和搬钱</td><td><span class="tag k">✓ 已知</span></td></tr>
-      <tr><td>架构图</td><td>8 合约 + 4 预编译全景，含预编译地址尾号</td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td>Contracts (HyperEVM)</td><td>六个合约分工；开平仓只认 BatchExecutor 入口</td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td>Precompiles (HyperCore)</td><td>BBO=执行价（✓）；Mark/Oracle 现状、CoreWriter 搬钱路径（★）</td><td><span class="tag k">✓</span>+<span class="tag n">★</span></td></tr>
-      <tr><td>A trade end-to-end</td><td>意图→relayer→BatchExecutor→Exchange 的全流程；多意图打包</td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td>Frontends</td><td>第三方入口不能直连合约——闸门写成合约权限</td><td><span class="tag n">★ 新细节</span></td></tr>
-    </table>
-    <p>为什么 ✓ 这么少：你此前的调研是<strong>经济学层</strong>（费率怎么收、队列怎么赔、代币怎么铸），这页是<strong>工程层</strong>（合约怎么分、钱怎么搬、价怎么读）。两层不重叠，所以这页几乎整页是补新地图——但这张新地图恰好把你最关键的"影子盘"结论从反推升级成了机制必然（第 5 张卡）。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-top">1 · 一页看懂：两层的世界</a><span class="jump">↑ 对应左栏导语与架构图</span></h2>
-    <p><span class="tag k">✓ 已知</span> 导语一句话就是你研究背景第一条的官方原文版："协议是一组 HyperEVM L1 上的合约，用 HyperCore 预编译来取价和搬钱"。两个地名先钉死：</p>
+    <h2>本页导读</h2>
+    <p>这页回答一个问题：<strong>papertrade 这套系统由哪些零件组成、每个零件管什么、钱和价在零件之间怎么流动</strong>。它是整个「How it actually works」板块的总地图——后面各页讲的定价、赔付、代币机制，都发生在这张地图的某个具体位置上。</p>
+    <p><strong>进正文前先认三个地名（导语里全出现了）：</strong></p>
     <ul>
-      <li><strong>HyperEVM</strong>：Hyperliquid 生态里的智能合约链（EVM = 以太坊虚拟机，跑以太坊风格合约的环境），papertrade 的全部合约逻辑住这；</li>
-      <li><strong>HyperCore</strong>：Hyperliquid 自己的核心账本，现货、永续、资金都记在这——性能极高，但不是标准合约环境。</li>
+      <li><strong>HyperEVM</strong>：Hyperliquid 生态里的智能合约链。EVM = 以太坊虚拟机，即"能跑以太坊风格合约"的运行环境；L1 = 第一层主链，自己独立记账。papertrade 的全部合约代码都住在这条链上。</li>
+      <li><strong>HyperCore</strong>：Hyperliquid 平台自己的核心账本，现货、永续、用户资金都记在这里——性能极高，但不是标准的合约运行环境。</li>
+      <li><strong>预编译（precompile）</strong>：Hyperliquid 预埋在 EVM 里的一批"官方接口窗口"。合约程序自己够不着 HyperCore，但只要调用一个固定地址，就能取到 HyperCore 的数据。图上 <code>0x...080e</code> 这类尾号就是窗口的门牌号。</li>
     </ul>
-    <p>分工一句话：<strong>合同和账本在 HyperEVM，钱和报价在 HyperCore</strong>。钱的视角：你充的 USDC 实际躺在 HyperCore 的账户里，HyperEVM 里的 Exchange 合约记的只是"你名下有多少"这个数。价的视角：成交价不在 papertrade 内部产生，而是实时去读 Hyperliquid 主网的盘口中间价（BBO mid：最优买价与最优卖价的正中间）——你回测用的定价源就是它。</p>
-    <p><span class="tag n">★ 新细节</span> <strong>预编译</strong>（precompile）这个词第一次出现得讲清：合约没有能力直接去读另一条账本，Hyperliquid 于是把一批"官方读数窗口"预埋在 EVM 里——合约调用一个固定地址，就能取到 HyperCore 的数据。图里 <code>0x...080e</code> 这些尾号就是窗口的门牌号。</p>
-    <p>看图方法：上层红虚线框是 HyperEVM 的 8 个合约（第一排交易主链路：BatchExecutor → Exchange → PriceOracle → SessionKeyManager；第二排代币与充值：PaperToken、PaperStaking、PaperTokenomics、DepositProxyFactory），下层蓝虚线框是 HyperCore 的 4 个部件（BBO、Mark、Oracle、CoreWriter）。中间那条标注 "precompile read ⋅ CoreWriter sweep" 的竖线就是两层之间仅有的两件事：<strong>读价往下问，搬钱走 CoreWriter</strong>。整页剩下的文字都是把这张图展开讲。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-contracts">2 · Contracts：六个合约各管什么</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><strong>Exchange —— 心脏。</strong>用户余额、开平仓、结算 PnL、赔付队列、LP 余额，全在这一个合约里。<span class="tag k">✓ 已知</span> 赔付队列和 LP 余额你逐笔复算过；<span class="tag n">★ 新细节</span> 是它们和交易结算<strong>同住一屋</strong>——你之前只知道机制，现在知道实现上没有拆分，一个合约扛全部状态。</p>
-    <p><span class="tag n">★ 新细节</span> Exchange 的权限有个怪相：开仓平仓<strong>只能</strong>从批量执行器进来，但提现和维护调用"任何人都可以发"。这不难听：提现交易带着用户自己的签名，谁代为广播，钱都只会进用户账上；清算、给质押者推分润这类维护活儿也不设专职操作员，谁愿意跑谁跑——不怕某个人停机导致协议停摆。</p>
-    <p><strong>BatchExecutor —— 门卫 + 打包器。</strong><span class="tag n">★ 新细节</span> 只接受 Papertrade 官方中继器密钥签名的批次，拆包出 N 个用户意图逐条派给 Exchange。这半句是全页分量最重的事实之一：它是<strong>影子盘</strong>（第 5 卡）和<strong>入口闸门</strong>（第 6 卡）的共同根源，先记着。</p>
-    <p><strong>PaperToken / PaperStaking / PaperTokenomics —— 代币三兄弟。</strong><span class="tag k">✓ 已知</span> 机制你全研究过：亏损铸造、上线初不可转账只能质押、双源收益、排放曲线。<span class="tag n">★ 新细节</span> 只有一条工程事实：这是三个独立合约，PaperTokenomics 是"铸速计算器"——你读过的 mint curve（排放曲线）的实现就住在它里面。</p>
-    <p><strong>SessionKeyManager —— 全新概念。</strong><span class="tag n">★ 新细节</span> 会话密钥（session key）：你授权一把<strong>作用受限的钥匙</strong>之后，一段时间内下单可以链下签名，不必每笔都弹钱包确认——像给交易软件的"记住我"。两个细节：注册经 relayer 提交（闸门内，见第 6 卡）；<strong>撤销必须用户钱包直接调用合约</strong>——官方通道删不掉你的钥匙，防的就是"入口方作恶赖着不放手"。</p>
-    <p><strong>PriceOracle 与 DepositProxyFactory。</strong><span class="tag n">★ 新细节</span> PriceOracle 是预编译的包装层：三个价格窗口包成合约内部能调的函数。DepositProxyFactory + Create2DepositProxy 是充值地址工厂——CREATE2 是以太坊里"按公式预先算出合约地址"的方法，所以每个用户能分到一个<strong>固定不变的专属充值地址</strong>；USDC 到账后由它经 CoreWriter 桥进 Exchange（下一卡）。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-precompiles">3 · Precompiles：钱在 HyperCore，价也问 HyperCore</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>四个窗口逐个过：</p>
-    <table>
-      <tr><th>窗口</th><th>是什么</th><th>papertrade 拿它干嘛</th><th>标注</th></tr>
-      <tr><td><code>BBO 0x...080e</code></td><td>盘口最优买/卖价读数</td><td><strong>成交价</strong>——协议的执行价格就取它</td><td><span class="tag k">✓ 已知</span></td></tr>
-      <tr><td><code>Mark 0x...0806</code></td><td>Hyperliquid 的"公允"标记价（标记价格：用于估算持仓浮盈与风险的参考价）</td><td>只做分析和未来交叉校验，<strong>不参与成交</strong></td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td><code>Oracle 0x...0807</code></td><td>多个验证人报外部交易所价、取中位数</td><td>"为前向兼容而读"——现在没用上，备着</td><td><span class="tag n">★ 新细节</span></td></tr>
-      <tr><td><code>CoreWriter</code></td><td>唯一能<strong>写</strong>的窗口：让 EVM 合约给 HyperCore 下指令</td><td>双向搬钱（见下）</td><td><span class="tag n">★ 新细节</span></td></tr>
-    </table>
-    <p><span class="tag k">✓ 已知</span> BBO 那行是你回测定价源的官方确认——你回测里"成交价 = HL 主网盘口中间价"的假设，对应实现就是合约经 PriceOracle 调 <code>080e</code> 窗口，按区块粒度取数。<span class="tag n">★ 新细节</span> 补的是门牌号与"另两个价目前是摆设"这个现状。</p>
-    <p><strong>CoreWriter 是钱的路由器</strong>，方向有两条：充值方向，Create2DepositProxy 用它把 USDC 从<strong>你的</strong> proxy Core 账户推进 <strong>Exchange 的</strong> HyperCore 账户；提现方向，Exchange.withdrawToCore 把钱搬回你的 Core 现货账户。原文这个表述其实交代了 USDC 的真实住址：<strong>余钱一直放在 HyperCore 的账户里，EVM 侧只记内部账</strong>。</p>
-    <p>为什么钱要放 HyperCore 而不是 EVM 合约里？原文没给理由，以下是一条标注为<strong>推断</strong>的解读：USDC 本身就是 HyperCore 现货账本上的资产，出入金最终都要落回那边；余钱留在 Core 账户，EVM 合约只记"谁名下多少"的内部账——EVM 层出任何问题（漏洞、拥堵），资金本体不在火场里。信不信由你，机制本身（钱在 Core、账在 EVM）是原文白纸黑字。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-trade">4 · 一笔交易从头走到尾</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag n">★ 新细节</span> 把原文这段流程画开：</p>
-    <div class="flow">你签一个"意图"（intent：想开/平/质押的链下声明，含签名）
-   ↓ 链下发给
-官方 relayer（中继器：代客把交易广播上链的服务器）
-   ↓ 攒一批用户意图，用官方密钥打包签发
-BatchExecutor（验批次签名 → 拆包）
-   ↓ 逐条调用
-Exchange.openPositionBySig（带签名开仓）
-   ├─ 经 PriceOracle 读 BBO 预编译 → 锁定成交价
-   ├─ 对 LP 结算 PnL（三层收费在这一步发生）
-   ├─ 更新你在合约内部的余额
-   └─ 若是实现亏损 → 经 PaperTokenomics 按曲线铸 PAPER</div>
-    <p>原文划了两条重点线：<strong>多个用户的意图可以打进同一笔 EVM 交易</strong>；且每条意图<strong>独立派发、独立结算</strong>——同批里有爆仓的不影响你，你的三层收费也不牵连别人。</p>
-    <p>对照你的数据：你在 papertrade API 里每笔成交看到的 txHash，就是这批 EVM 交易中某一笔的哈希——"一批 = 一笔链上交易"，你的逐笔成交和链上交易不是一对一关系。这句话现在是伏笔，下一张卡收账。</p>
-    <p>顺带钉一个挂点：PAPER 的铸造动作发生在<strong>结算时</strong>（实现亏损经 PaperTokenomics 铸出）——你读 paper-emissions 页时看到的排放曲线，工程入口就在流程最后一行。</p>
-  </div>
-
-  <div class="note-card">
-    <h2><a href="#o-trade">5 · 为什么这套架构必然产生影子盘</a><span class="jump">↑ 对应左栏流程段，机制横跨全页</span></h2>
-    <p>先回忆你的数据发现（2026-10-14 报告第六节）：papertrade API 每笔成交带 txHash，你拿 10-10 至 10-12 三天的全部成交哈希，去 Reservoir 拉的 <strong>909 万笔 Hyperliquid 主网成交</strong>里逐笔对账——<strong>零命中</strong>。当时你从数据侧反推：成交不在 HL 主网账本里，papertrade 是"影子盘"。</p>
-    <p>这页把"必然"从机制上讲死了，三步：</p>
+    <p>导语一句话：协议 = 一组部署在 HyperEVM 上的合约，靠 HyperCore 的预编译来<strong>取价</strong>和<strong>搬钱（桥接）</strong>。左栏开头那张架构图画的就是这句话：</p>
+    <ul>
+      <li>上层红虚线框 = HyperEVM 里 papertrade 自己的合约，共 8 个主框。第一排是交易主链路：BatchExecutor（拆包派单）→ Exchange（记账与结算，图上标着 balances ⋅ queue ⋅ LP，即余额、赔付队列、流动性池三本账）→ PriceOracle（读价包装层），SessionKeyManager（会话密钥登记处）以虚线单独接入；第二排是代币与充值：PaperToken（PAPER 代币，ERC-20 标准）、PaperStaking（质押 ⋅ 领取）、PaperTokenomics（铸速曲线）、DepositProxyFactory（框内注明配套 Create2DepositProxy，即充值地址工厂）。图上 Exchange 另引出三条虚线，分别连向 PaperToken、PaperTokenomics、DepositProxyFactory——表示交易结算时要用到这三个合约。</li>
+      <li>下层蓝虚线框 = HyperCore 的 4 个部件：BBO、Mark、Oracle 三个价格窗口，加一个 CoreWriter 搬钱通道（标着 EVM ⇄ HyperCore，表示双向通行）。</li>
+      <li>中间那条竖线标注 "precompile read ⋅ CoreWriter sweep"——两层之间总共只发生两类事：<strong>读价往下问，搬钱走 CoreWriter</strong>。整页剩下的文字都是把这张图展开讲。</li>
+    </ul>
+    <p><strong>本页分四节，各一句话预告：</strong></p>
     <ol>
-      <li>HL 主网在这套架构里只干两件事：<strong>出价</strong>（BBO 预编译的读数）和<strong>存钱</strong>（USDC 躺在 Core 账户）。撮合不发生在 HL——papertrade 没有订单簿，用户直接和 LP 对赌，对赌记录在自家 Exchange 合约里。</li>
-      <li>用户下单不是发一笔 HL 交易：你签的是链下意图，relayer 收拢后由 BatchExecutor 打包，作为 <strong>HyperEVM 上的 EVM 交易</strong>上链。</li>
-      <li>所以 API 给你的 txHash 是 <strong>HyperEVM 的交易哈希</strong>。你拿 EVM 哈希去 HL 主网成交记录里查——两本账，当然零命中。这不是数据缺失，是<strong>账本分离的必然结果</strong>。</li>
+      <li><strong>Contracts (HyperEVM)</strong>：住在合约链上的合约逐个点名——谁管交易记账、谁管开单入口、谁管代币、谁管充值地址。</li>
+      <li><strong>Precompiles (HyperCore)</strong>：四个预编译窗口——三个价格来源（只有 BBO 是真成交价）加一个搬钱通道。</li>
+      <li><strong>A trade end-to-end</strong>：一笔交易从你按下按钮到结算完成的完整旅程。</li>
+      <li><strong>Frontends</strong>：谁能把单子送进这套系统——答案：只有官方中继器（relayer：官方的代发服务器，替用户把签好名的操作广播上链）。</li>
     </ol>
-    <p>一句话版：<strong>价跟着 HL 走（影子），账记在自己家（盘）</strong>。你研究背景里"影子盘"那条（txHash 零命中、成交不在 HL 账本），在这页得到的是官方机制印证——<span class="tag k">✓ 已知</span>，而且是从"反推结论"升级成"机制必然"。</p>
-    <p>当时的补偿现在也有了机制解释：HL 主网 1s K线 = BBO mid 的区块粒度读数，而 BBO 正是 papertrade 的定价源——用它做价格路径分析<strong>零基差</strong>。架构图里 PriceOracle 指向 BBO 的那根线，就是你秒级分析能翻案的全部原因。</p>
-    <p>拿不到的到底是什么，现在能说得更准：吃单/挂单之分在 papertrade <strong>根本不存在</strong>（没有订单簿，每笔都是"与 LP 的合成互换"，你永远同时是 taker 和 maker 的合体）；真正拿不到的是<strong>批次内细节</strong>——谁和谁同批、意图到达 relayer 到上链的延迟、批次内的排序。这些影响微观执行位置的量，除非官方开放，否则永远在黑箱里。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-frontends">6 · gated trading surface：谁能把单子送进合约</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>原文只有两句话，信息量配得上单独一卡。gated（装了闸门）的交易面：把单子送进合约的路被<strong>两道闸</strong>卡死——</p>
+    <h2><a href="#o-contracts">Contracts (HyperEVM)</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>原文按「合约名：管什么」的格式列了六条，覆盖九个合约。逐条讲透：</p>
     <ul>
-      <li><strong>合约层</strong>：Exchange 只接受从 BatchExecutor 进来的开平仓，其他来路一概不收；</li>
-      <li><strong>批次层</strong>：BatchExecutor 只接受 Papertrade 官方 relayer 密钥签名的批次。</li>
-    </ul>
-    <p>于是第三方前端（比如你在用的 papertrade-ai 这类工具）能做的极限是：产出<strong>与官方兼容的用户签名</strong>，交给官方 relayer 代发。它不能自己直连合约提交开平仓——没有 relayer 的签名，合约不认。</p>
-    <p><span class="tag n">★ 新细节</span> 这是"惯例"升级成"协议强制"的一刻：builder-codes 页那句 "the protocol's relayer submits every trade" 你读过，当时它只是描述现象；这页把同一件事写成了<strong>合约权限</strong>——绕不过去，是代码层面的闸门。</p>
-    <p>对你研究的四条实际影响：</p>
-    <ul>
-      <li><strong>单点风险</strong>：官方 relayer 停机、限流或审查，所有入口一起哑火。"随时能下单"这个回测假设在极端情形下要打折；</li>
-      <li><strong>数据链路</strong>：全部订单流必经官方服务器，官方 API 永远是唯一数据源——与第 5 卡的影子盘互为表里；</li>
-      <li><strong>工具同理</strong>：你用 MCP 工具下单，签名再兼容，提交仍由 relayer 完成——工具并不比网页前端多任何直连能力；</li>
-      <li><strong>钥匙也在闸门内</strong>：SessionKeyManager 的注册走 relayer，唯独撤销要钱包直呼合约——设计者自己留了这道安全阀。</li>
+      <li>
+        <strong>Exchange —— 心脏合约，全部交易状态都住它家。</strong>原文给它记了五件事：
+        <ul>
+          <li>记录用户余额：你存了多少、亏赚之后剩多少，都在这本账上；</li>
+          <li>开仓与平仓：所有仓位的建立和了结由它执行；</li>
+          <li>结算盈亏：PnL = Profit and Loss，即"这笔到底赚了还是亏了"，由它算清；</li>
+          <li>管理赔付队列：payout queue，LP 一时赔不起时，欠你的钱排队等付的名单由它保管；</li>
+          <li>保管 LP 余额：LP = 流动性池（与你对赌的资金池），它的钱也存在 Exchange 里。</li>
+        </ul>
+        举例串起五件事：你存入 $1,000，账本记"你 = $1,000"；开多后亏损 $200 平仓，你的余额改成 $800，LP 余额加 $200——你亏的就是 LP 赚的，全程只动这一本账。<strong>权限上有个关键的不对称</strong>：开仓和平仓只能从批量执行器（BatchExecutor）进来；但提现和维护调用"谁都可以发起"。这听着吓人，其实各有道理：提现交易带着用户本人的签名，不管谁代为广播，钱都只会进签名主人的账上，代发者偷不走；而清算、给质押者分润这类维护活儿不设专职操作员，谁愿意跑脚本谁跑——不依赖任何特定服务器在线，某个人停机不会让协议停摆。
+      </li>
+      <li><strong>BatchExecutor —— 门卫兼打包器。</strong>它是"批量意图"的入口合约：只接受 Papertrade 官方中继器密钥签名的批次，然后拆包出 N 个用户意图，逐条派发给 Exchange。三个词顺手解释：意图（intent）= 你签好名的一份操作声明，比如"以市价开多 0.5 BTC"；中继器（relayer）= 官方代发服务器，替用户把签名交易广播上链；批量 = 把很多人的意图合进同一笔链上交易处理，省手续费、提效率。为什么只认官方密钥：所有开平仓必须过这一个门，合约才能统一验货、统一风控——这也是本页最后一节「入口闸门」的根源。</li>
+      <li><strong>PaperToken / PaperStaking / PaperTokenomics —— 代币三件套。</strong>PaperToken 是 PAPER 代币本身（ERC-20：以太坊生态通用的代币技术标准）；PaperStaking 是质押合约（stake = 把代币锁进合约换收益，claim = 领取收益）；PaperTokenomics 是铸速计算器——"实现一块钱亏损该铸多少 PAPER"的曲线公式住在它里面。<strong>原文有一个特别限制要划重点</strong>：上线初期 PAPER 除质押/解押外不可转账——不能转给别人、不能拿去卖。为什么这样设计：PAPER 只能靠亏损铸出，禁止转账能防止它一上线就被当投机筹码倒卖，引导它先回到"质押吃收益"的用途上。</li>
+      <li><strong>SessionKeyManager —— 会话密钥登记处。</strong>会话密钥（session key）= 用户授权给交易软件的一把"子钥匙"，这个合约负责登记与校验。用法：授权一次，这把钥匙作用受限（scoped——有明确权限边界，比如只能下单、不能提币），之后一段时间内每笔意图在链下签名即可，钱包弹窗一次都不用弹——相当于给常用设备点"记住我"。两个细节别漏：注册要经中继器提交（也在官方通道之内）；<strong>撤销必须由用户钱包直接调用合约</strong>——官方通道删不掉你的授权，这是设计者留的安全阀，防的是"入口方作恶、赖着不放手"。</li>
+      <li><strong>PriceOracle —— 预编译包装层。</strong>把 BBO、Mark、Oracle 三个价格窗口包一层，变成合约内部能直接调用的函数。为什么要单独包一层：统一读价入口，将来要换价源或加校验，只改这一处就行，不用动 Exchange 的结算逻辑。</li>
+      <li><strong>DepositProxyFactory + Create2DepositProxy —— 充值地址工厂。</strong>这两个合约负责生成每个用户<strong>专属且固定</strong>的充值地址：CREATE2 是以太坊里"按公式预先算出未来合约地址"的部署方法，于是同一用户每次算出来的都是同一个地址（这叫确定性，deterministic）——相当于每人一个不变的银行账号。USDC（与美元 1:1 锚定的稳定币）充值到账后，由这个代理经 CoreWriter 桥接进 Exchange（具体怎么搬，下一节细讲）。</li>
     </ul>
   </div>
 
   <div class="note-card">
-    <h2>7 · 本板块小结的前半块 + 下一页预告</h2>
-    <p>这页塞进你研究的三样东西：</p>
+    <h2><a href="#o-precompiles">Precompiles (HyperCore)</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>上一节的合约要"问价"和"搬钱"，但合约程序自己够不着 HyperCore，于是有了这一节的四个预编译窗口：三个管"读"（价格），一个管"写"（搬钱）。逐个讲：</p>
     <ul>
-      <li><strong>机制印证</strong>：影子盘从数据反推变成架构必然（第 5 卡），顺带解释了 HL 1s K线零基差为什么成立；</li>
-      <li><strong>合约地图</strong>：费率、队列、排放从此有地址可住——要查具体合约地址，配合已生成的 contract-addresses 对照页食用；</li>
-      <li><strong>风险清单 +1</strong>：入口闸门 = relayer 单点（第 6 卡），回测的"随时可成交"假设边界 +1。</li>
+      <li><strong>BBO（地址尾号 080e）—— 真正的成交价。</strong>BBO = Best Bid/Offer，盘口最优买价与最优卖价：买方愿意付的最高价、卖方愿意收的最低价。原文说得很直白：这是协议的执行价格——你开仓、平仓，结算就用这个读数。举例：某刻盘口最优买价 $99.8、最优卖价 $100.2，你的成交结算价就落在这一买一卖之间。结合背景：papertrade 没有自己的订单簿，价格完全跟随 Hyperliquid 的盘口，080e 就是那扇取价窗。</li>
+      <li><strong>Mark（地址尾号 0806）—— 备用的"公允"标记价。</strong>Hyperliquid 自己计算的标记价（mark price：交易所用来估算仓位浮盈、衡量风险的参考价）。papertrade 目前只拿它做数据分析和将来的交叉校验，<strong>不参与实际成交</strong>。</li>
+      <li><strong>Oracle（地址尾号 0807）—— 更外部的参考价。</strong>由多个验证人（validator：负责出块与报价的网络节点）各自报出外部交易所的价格、取中位数得到。读取它只是为了前向兼容（forward-compat：现在没用上，先把线接好，将来要换价源或加校验时不必改架构）。</li>
+      <li><strong>CoreWriter —— 唯一能"写"的窗口，钱的路由器。</strong>前三个窗口只能读数，CoreWriter 让 EVM 侧的合约能给 HyperCore 下指令。原文给了它两个用途，正好是钱的一进一出：<strong>充值方向</strong>，Create2DepositProxy 用它把 USDC 从<strong>你的</strong> proxy Core 账户推进 <strong>Exchange 的</strong> HyperCore 账户；<strong>提现方向</strong>，Exchange.withdrawToCore 用它把钱搬回你的 Core 现货账户（spot account：HyperCore 上的现货账户，你的钱平时就住在那里）。</li>
     </ul>
-    <p>已读页串珠：trades-pricing 讲"价是什么"（BBO mid）→ 本页讲"价怎么读进来"（预编译 080e）；learn-lp-queue 讲队列怎么赔 → 本页指出队列住在 Exchange 合约里；paper-emissions 讲铸速曲线 → 本页指出曲线算在 PaperTokenomics 里、铸造挂在结算时。</p>
-    <p>下一页预告：按官方顺序，本板块下一页是「<strong>Pricing: BBO</strong>」（how-pricing-bbo）——成交价的精确定义与边界情况。它直接对应你回测的定价实现（HL 1s K线零基差那套），读的时候可以带着一个问题：BBO 缺价/跨区块的边界场景，官方口径和你回测的处理是否一致。</p>
+    <p>这一节还顺带交代了一个重要事实——<strong>钱的住址</strong>：USDC 本体一直放在 HyperCore 的账户里，HyperEVM 里的 Exchange 只记"谁名下有多少"的内部账。EVM 侧动的是账；真要动钱，必须走 CoreWriter 这条独木桥。</p>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-trade">A trade end-to-end</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>原文用一段话把一笔交易从头走到尾。拆开是六步：</p>
+    <ol>
+      <li><strong>签名</strong>：你在界面上点"开多"，钱包对这份意图签名——签好名的意图就是一张带你签名的操作声明。</li>
+      <li><strong>上报</strong>：签名意图不直接上链，先发给官方中继器（relayer）。</li>
+      <li><strong>拆包派发</strong>：中继器把它交给获得授权的 BatchExecutor；BatchExecutor 验证批次签名后拆包，逐条调用 Exchange——开仓走 <code>openPositionBySig</code>（按签名开仓）这个函数，平仓、质押等操作同理各走各的入口。</li>
+      <li><strong>取价</strong>：Exchange 经 PriceOracle 读 BBO 预编译，锁定这笔交易的成交价。</li>
+      <li><strong>结算</strong>：Exchange 对 LP 结算盈亏——你赚的就是 LP 亏的。举例：$1,000 保证金、100 倍杠杆开 $100,000 的 BTC 多头（看涨）仓位，价格上涨 1%，你赚 $1,000，这笔钱从 LP 余额划到你账上；你亏时方向相反，LP 收走。</li>
+      <li><strong>记账与铸币</strong>：Exchange 更新你的内部余额；如果这笔是<strong>已实现的亏损</strong>（比如亏 $200 平仓、余额变成 $800），就经 PaperTokenomics 按铸速曲线把对应的 PAPER 铸出来给你——"亏损换代币"的动作发生在结算这一刻。</li>
+    </ol>
+    <p>原文在段末强调了两件事：</p>
+    <ul>
+      <li><strong>多人的意图可以打进同一笔 EVM 交易</strong>——比如一笔链上交易同时装着张三开仓、李四平仓、王五质押三条意图，一次上链完成。</li>
+      <li><strong>打包不等于捆绑</strong>——每条意图在 BatchExecutor 内部被独立派发、独立结算：同一批里有人爆仓、有人巨亏，都不影响你的结算结果，各算各的账。</li>
+    </ul>
+  </div>
+
+  <div class="note-card">
+    <h2><a href="#o-frontends">Frontends</a><span class="jump">↑ 跳到左栏原文</span></h2>
+    <p>前端（frontend：你操作所用的网页或 App 界面）在这套架构里只是"签名生产者"。原文两句话，展开是三层意思：</p>
+    <ul>
+      <li><strong>官方通道包办一切</strong>：Papertrade 的中继器提交每一笔开仓与平仓——全部订单流都必经这台官方服务器。</li>
+      <li><strong>第三方前端能做的极限</strong>：可以产出与官方兼容的用户签名，交给官方中继器代发。打个比方：别人做的交易工具可以帮你"写字"（生成签名），但"寄信"必须走官方邮局（中继器）。</li>
+      <li><strong>第三方前端不能做的</strong>：绕开中继器、直接向合约提交开仓或平仓。原因前两节已经铺好：Exchange 只收从 BatchExecutor 进来的开平仓，BatchExecutor 只认官方中继器密钥签名的批次——两道闸门都写在合约代码里，没有官方签名，调用在物理上就通不过。</li>
+    </ul>
+    <p>这个设计的收益与代价都值得记住。收益：入口统一、风控集中，任何前端都插不了队、也作不了恶；代价：<strong>官方中继器成了单点</strong>——它一旦停机或限流，尽管合约本身仍在链上正常运转，所有人手里只剩签名、没有寄信的邮局，谁都下不了单。</p>
+  </div>
+
+  <div class="note-card">
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li><strong>两层结构</strong>：合约与账本逻辑住在 HyperEVM，钱和报价住在 HyperCore；合约靠预编译（只读窗口）取价，靠 CoreWriter（唯一写通道）搬钱——两层之间只有"读价"和"搬钱"两类事。</li>
+      <li><strong>Exchange 是全部交易状态的家</strong>：用户余额、开平仓、盈亏结算、赔付队列、LP 余额都装在同一个合约里。开平仓只能从 BatchExecutor 进；提现和维护谁都能发——因为提现带着用户签名、谁代发都偷不走，维护不设专人反而不会因个人停机而停摆。</li>
+      <li><strong>成交价只有一个来源</strong>：BBO 预编译（盘口最优买/卖价，窗口尾号 080e）。Mark 与 Oracle 两个价目前备而不用——一个做分析，一个为将来兼容。</li>
+      <li><strong>一笔交易的旅程</strong>：签名意图 → 中继器 → BatchExecutor 拆包 → Exchange 取价、对 LP 结算、更新余额、对已实现亏损铸 PAPER。多个意图可打包进同一笔链上交易，但彼此独立结算、互不牵连。</li>
+      <li><strong>入口是锁死的</strong>：任何前端都只能生成签名、经官方中继器提交，不能直连合约——中继器既是秩序的来源，也是整套系统的单点。</li>
+    </ol>
+    <p>下一页预告：「<strong>Pricing: BBO</strong>」细讲成交价的精确定义与各种边界情况——正是本页 BBO 窗口那一条线的展开。</p>
   </div>
 
 </div>

@@ -115,9 +115,7 @@
   <h1>对照阅读 ·「Staking &amp; claims」（质押与领取）</h1>
   <div class="sub">papertrade 官方文档 · $PAPER 板块 第 2 页 · 原文快照 2026-10-14 · 快照路径 quant/papertrade/docs-snapshot/PAPER/paper-staking.md</div>
   <div class="legend">
-    <span class="badge known">✓ 已知</span>与你的费率调研/逐笔复算一致
-    <span class="badge new">★ 新细节</span>调研没覆盖、本次读出的增量
-    右栏讲解标题可点击跳到左栏对应原文位置
+    右栏是与左栏原文逐节对应的完整讲解，面向零基础读者；讲解标题可点击跳到左栏对应原文位置
   </div>
 </header>
 
@@ -138,7 +136,7 @@
     <p>In the normal app flow, stake from the app with a wallet signature.
     Your stake shares in every distribution from then on. No vesting, no
     lockup.</p>
-    <p>【译】正常流程里，你在 App 内用钱包签名完成质押。从那一刻起的每一次分发你都有份。没有 vesting（线性解锁），没有 lockup（锁仓）。</p>
+    <p>【译】正常流程里，你在 App 内用钱包签名完成质押。从那一刻起的每一次分发你都有份。没有归属期（vesting，分批解锁），没有锁仓（lockup）。</p>
     <p>The app submits your signed stake as <code>stakeBySig</code> through
     the relayer; direct <code>stake</code> calls are disabled. The PAPER
     token auto-approves the staking contract, so the user does not need a
@@ -175,7 +173,7 @@
     balance, plus any LP excess above the staker
     reward cap, to PaperStaking.</li>
     </ol>
-    <p>【译】第一站：Exchange 合约的 <code>stakerFeeAccumulator</code>（质押者费用池）收下每笔交易费里属于质押者的份额。任何人都可以调用 <code>Exchange.pushStakerFees()</code>，把这里攒下的余额——连同 LP 超出 staker 奖励上限的全部溢出——一并推送给 PaperStaking。</p>
+    <p>【译】第一站：Exchange 合约的 <code>stakerFeeAccumulator</code>（质押者费用池）收下每笔交易费里属于质押者的份额。任何人都可以调用 <code>Exchange.pushStakerFees()</code>，把这里攒下的余额——连同 LP 超出质押者奖励上限的全部溢出——一并推送给 PaperStaking。</p>
     <ol start="2" type="1">
     <li>Once received by PaperStaking, distribution updates the global
     <code>accRewardPerShare</code> so all stakers' pending rewards advance
@@ -200,87 +198,99 @@
 
 <!-- ============ 右栏：讲解 ============ -->
 <div class="col right">
-  <div class="colhead">🧭 大白话讲解（对照你的调研）</div>
+  <div class="colhead">🧭 大白话讲解（逐节完整带读）</div>
 
   <div class="note-card">
-    <h2>0 · 这页在你研究里的位置</h2>
-    <p>这是 $PAPER 板块的第 2 页。前一页（overview）讲 PAPER 这个代币是什么，本页讲它唯一的用法：押进去、领分红。你的费率调研第五节末条已经记过结论级的一句话——"随时 stake/unstake，无锁定、无冷却、无 vesting；分红 USDC 随时 claim，无手续费"——本页官方把这句话展开成了具体的合约动作，并第一次完整给出"钱从哪里流到哪里"。</p>
-    <p><span class="tag k">✓ 已知</span>（快速带过）：</p>
-    <ul>
-      <li>收益双源：每笔交易费的 staker 份额 + LP 超 $5M staker cap 的溢出——本页的 <code>stakerFeeAccumulator</code> 就是它的合约落点；</li>
-      <li>按质押比例分配（pro-rata），没有额外花样；</li>
-      <li>上线初期 PAPER 不可转账，质押/取消质押是这个代币仅有的两个动作（调研第六节）。</li>
-    </ul>
-    <p><span class="tag n">★ 新细节</span>（本页增量）：</p>
-    <ul>
-      <li>全部操作走 relayer（中继器：替你把签名交易广播上链的官方服务器，你全程不付 gas）的签名模式——<code>stakeBySig</code> / <code>unstakeBySig</code> / <code>claimBySig</code>，直接调合约的公开入口被禁；</li>
-      <li>PAPER 代币合约自动授权了质押合约，省掉一笔单独的 approve 交易；</li>
-      <li>claim 领到的 USDC 先记在 Exchange 合约上，还要再提一步才到 HyperCore；</li>
-      <li><code>pendingReward()</code> 免 gas 查未领余额，但只统计已分发的部分；</li>
-      <li>分发由协议的 fee-push keeper 驱动：先推费、后分发，公开 <code>distribute()</code> 被禁。</li>
-    </ul>
+    <h2>本页导读</h2>
+    <p>这一页回答一个问题：<strong>PAPER 拿到手之后，怎么靠它赚钱？</strong>答案四个字——质押分红：把 PAPER 押进官方的质押合约，就能按比例分享协议的收入，收入以 USDC 支付（USDC 是锚定美元的稳定币，1 枚约等于 1 美元）；而且进出完全自由——押进去、取出来都是即时生效，没有冷却期（cooldown，取出时强制等待的一段时间），没有锁仓（lockup，到期前不许取回）。全文沿着"押进去 → 取出来 → 领分红 → 钱从哪来 → 怎么分"这条链展开，共 5 节：</p>
+    <ol>
+      <li><strong>Stake</strong>：怎么押进去——App 里签一次名就完成，立即生效，无锁仓、无归属期。</li>
+      <li><strong>Unstake</strong>：怎么取出来——同样签一次名，立即回款；已经赚到还没领的钱不受影响。</li>
+      <li><strong>Claims</strong>：分红怎么领、怎么查——随时可领；领取后钱先记在哪、怎么免费查未领余额。</li>
+      <li><strong>How rewards arrive</strong>：分红的钱从哪来——手续费收入流进质押池要经过的两站，以及谁负责搬运。</li>
+      <li><strong>The math</strong>：每次分红怎么分——唯一规则是按质押量比例，没有任何特权加成。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-stake">1 · Stake：签一次名就完成</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 无 vesting、无 lockup——这正是调研第六节"上线初期 PAPER 不可转账，只能质押/取消质押"的另一面：既然不能卖，押进去和取出来就是这个代币的全部玩法，官方把这两个动作做到了零摩擦。</p>
-    <p><span class="tag n">★ 新细节</span> 之一：从质押成功那一刻起，之后每一次分发都按比例有你的份（"shares in every distribution from then on"）——不是按月结算，是每笔分红流过都记账。</p>
-    <p><span class="tag n">★ 新细节</span> 之二：<code>stakeBySig</code> 走 relayer。你的钱包只负责签名，"发上链"这件事由官方服务器代劳，所以质押也是零 gas——和平台"交易无点差、无滑点、无资金费、无用户 gas"是同一套设计哲学。</p>
-    <p><span class="tag n">★ 新细节</span> 之三：自动 approve。在标准 ERC20 流程里，想把代币押进某个合约，得先发一笔 approve 交易（授权：允许目标合约动用你的代币），再发第二笔质押交易——两笔交易两份 gas。PAPER 代币合约直接写死了对质押合约的授权，第一步被省掉，用户体感是"签一次名就完成"。</p>
+    <h2><a href="#o-stake">Stake — 怎么把 PAPER 押进去</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>这一节讲质押动作本身：怎么操作、何时生效、技术上走了哪条路。分四点：</p>
+    <ol>
+      <li><strong>动作：App 里签一次名。</strong>正常流程不需要碰命令行——在 App 里点质押，钱包弹出确认（钱包签名：用你的私钥给这笔操作盖个章，证明"是我本人同意"），签完即完成。</li>
+      <li><strong>生效：从那一刻起，每笔分红都有你。</strong>不是按月、按周结算——从质押成功的那一瞬间起，之后流进质押池的每一次分发都按你的份额给你记账。同样没有归属期（vesting，奖励分批解锁的限制）和锁仓（lockup，到期前不许取出的限制）：押进去立刻算数，想走随时能走。</li>
+      <li><strong>通道：<code>stakeBySig</code> 经中继器，直接调合约被禁。</strong>你的签名交给 relayer（中继器：官方服务器，替你把签好名的操作广播上链），所以你全程不付 gas（区块链上执行操作要付的网络费）。合约直接开放的 <code>stake</code> 入口被禁用——所有人走同一条官方通道，操作体验统一，平台也便于风控。</li>
+      <li><strong>省一步：代币自动授权。</strong>一般代币要押进某个合约，得先发一笔 approve（授权）交易、允许目标合约动用你的代币，再发第二笔质押交易——两次操作。PAPER 的代币合约直接内置了对质押合约的授权，第一步被省掉，你的体感就是"签一次名，完事"。</li>
+    </ol>
+    <p>举例：你持有 10,000 PAPER，在 App 里点质押、钱包签名，几秒后这 10,000 份进入分红名册，之后每一笔流进池子的钱都开始按比例给你记账。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-unstake">2 · Unstake：退出是立即生效，不是申请</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 无冷却、无锁仓——费率调研第五节末条原话，本页证实。对照一下常见做法：中心化交易所的活期理财常有解绑期（7~14 天），DeFi 里更常见"锁越久权重越高"的设计。这里 un-stake 不是"提交退出申请"，签名一落立即生效。</p>
-    <p><span class="tag n">★ 新细节</span> 退出瞬间同时发生三件事，文档一句带过但很关键：① PAPER 立即回钱包；② 从此停止产生收益；③ 已经累积、还没领的 USDC 不会被没收——仍然可领取。"停押"和"清账"是两回事，账上的钱永远是你的。</p>
-    <p>为什么敢做成即时退出？一个机制层面的解读（文档没解释，这是从规则推出来的）：质押池里从来不存在"你的本金"——分红是从外面（手续费收入）流进来的，退出的人不带走池子里的一分钱，只是以后不再参与分。没有挤兑风险，自然就不需要用锁仓来防挤兑。协议留住人的方式不是锁，而是分红流本身。</p>
+    <h2><a href="#o-unstake">Unstake — 怎么取出来</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>这一节讲退出。核心一句话：<strong>退出是立即生效，不是提交申请。</strong>分四点：</p>
+    <ol>
+      <li><strong>操作与质押对称。</strong>同一套流程、同样用钱包签名，App 以 <code>unstakeBySig</code> 经中继器提交——和质押一样零 gas。</li>
+      <li><strong>签名一落，三件事同时发生：</strong>① 押着的 PAPER 立即回到钱包余额；② 这份质押从此停止产生收益；③ 已经累积、还没领的 USDC 不会被没收，仍然随时可领。"停止质押"和"清账"是两码事——账上已经属于你的钱永远是你的。</li>
+      <li><strong>没有冷却期（cooldown，取出后强制等一段时间才到账的设计）。</strong>原文特意加粗了这句。对比常见做法：交易所活期理财赎回常要等 1~14 天，不少链上分红产品要求锁 7~90 天；这里是签名一落立即到账，一秒都不用等。</li>
+      <li><strong>为什么敢做成即时？</strong>因为质押池里从来不存在"你的本金"：分红是从外面（手续费收入）流进来的，你退出时只是不再参与以后的分配，并不从池子里带走属于别人的钱。没有挤兑风险，自然就不需要用锁仓来防挤兑——协议留住人靠的是分红流本身，不是锁。</li>
+    </ol>
+    <p>举例：你押着 10,000 PAPER，账上攒了 50 USDC 没领。某天点取消质押、签名——10,000 PAPER 立刻回钱包，那 50 USDC 还在账上等你随时领，只是从此不再有新进账。</p>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-claims">3 · Claims：随时领、零手续费，但"领了"不等于"到账"</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 随时 claim、无手续费——调研第五节末条，本页证实。</p>
-    <p><span class="tag n">★ 新细节</span> 之一：<code>accRewardPerShare</code> 怎么理解。想象食堂的一本公共账：全网只有这一个数，质押池每收到一笔钱，这个数就按"每一份质押该摊多少"往上涨一格；你的待领奖励跟着你押的份数一起涨。这是 DeFi 分红的经典写法——分发时不用挨个遍历所有质押者，只动一个全局数，每个人自己的账在自己领的时候现算。</p>
-    <p><span class="tag n">★ 新细节</span> 之二：领取是两步，不是一步。claim 之后 USDC 先记在 Exchange 合约上你的余额里（和你的交易保证金同一本账），要再发起一次提现才真正回到 HyperCore。所以"领了"不等于"到账钱包"，中间还差一次提现动作。</p>
-    <p><span class="tag n">★ 新细节</span> 之三：<code>PaperStaking.pendingReward(addr)</code> 是链上只读调用——不发交易、不花 gas，随时查未领余额。但官方特意补了一句：它只包含"已经分发到质押池"的奖励。结合下一节就明白：如果 keeper 还没把 Exchange 里攒的钱推过来，这里查出来的数会偏小——钱在半路上，不是丢了。</p>
+    <h2><a href="#o-claims">Claims — 分红怎么领、怎么查</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>这一节讲"领钱"：待领余额是怎么算出来的、领取后钱到哪、怎么免费查账。分四点：</p>
+    <ol>
+      <li><strong>记账原理：全局累加器 <code>accRewardPerShare</code>。</strong>全网只有这一个数，像一本公共账：质押池每收到一笔钱，这个数就按"每一份质押该摊多少"往上涨一格，每个质押者的待领余额跟着自己押的份数一起涨。这样分发时不用挨个给所有地址记账、只动一个全局数，各人的账等各自领取时现算。举例：某次分发让每份 PAPER 摊到 0.005 USDC，你押 10,000 份，你的待领余额就增加 50 USDC。</li>
+      <li><strong>领取是两步，"领了"不等于"到账钱包"。</strong>第一步：在 App 里随时点领取（claim，以 <code>claimBySig</code> 经中继器提交，零 gas），USDC 记到 Exchange 合约上你的余额——Exchange 是交易所的核心记账合约，和你的交易保证金同一本账。第二步：再发起一次提现，钱才真正回到 HyperCore（Hyperliquid 的链上账本，你钱包资金真正存放的地方）。中间还差一次提现动作，别忘了。</li>
+      <li><strong>免费查账：<code>PaperStaking.pendingReward(addr)</code>。</strong>这是个只读查询——不发交易、不花 gas，随时能查某个地址有多少未领奖励，相当于先看一眼余额再决定要不要领。</li>
+      <li><strong>一个必须知道的口径：它只统计"已分发"的部分。</strong>如果手续费还攒在 Exchange 那边、没被推进质押池（搬运机制见下一节），查出来的数会偏小——不是丢了，是钱还在半路上。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-how-rewards-arrive">4 · How rewards arrive：钱分两站走</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p>本页信息量最大的一节——你研究里"质押者收益双源"在这里看到了合约实现。钱的路径：</p>
-    <div class="flow">每笔交易费（盈利费/亏损侧费/清算费中属于 staker 的份额）
+    <h2><a href="#o-how-rewards-arrive">How rewards arrive — 分红的钱从哪来、怎么流进来</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>这一节是全页信息量最大的一节：手续费收入在分发出去之前待在两个地方，要经过"两站"才到质押池。先看钱的完整路径：</p>
+    <div class="flow">每笔交易费中属于质押者的份额 + LP 超出奖励上限的溢出
   │
-  ├─ 第 1 站  Exchange.stakerFeeAccumulator
-  │           收两样：① 每笔交易费里属于 staker 的份额
-  │                   ② tracked LP 超出 $5M staker cap 的全部溢出
+  ├─ 第 1 站  Exchange.stakerFeeAccumulator（质押者费用池）
+  │           攒钱：交易费的质押者份额 + LP 超上限的全部溢出
   │           pushStakerFees()：任何人可调，把攒的余额推给 PaperStaking
   │
   └─ 第 2 站  PaperStaking 分发
               更新 accRewardPerShare → 所有质押者待领奖励按比例前进
               公开 distribute() 被禁 → 只能 keeper 签名 distributeBySig
-              （keeper 的签名消息里先推费、后分发）</div>
-    <p><span class="tag k">✓ 已知</span> 两处对照调研：① staker 份额 = 每笔 2% 费用的 50%（另一半给 dev fee recipient）——折算下来就是你研究的"已实现 PnL 的 1%（输赢都算）"；② 溢出 = tracked LP 超过 $5M staker reward cap 的部分全分（调研第五节）。</p>
-    <p><span class="tag n">★ 新细节</span> 之一：<code>pushStakerFees()</code> 是无许可的——任何人都能调。keeper 只是替大家勤快地按这个按钮。反过来说：没有 gas 补贴的话，没人会专门付 gas 替别人推钱，所以协议自己养了一个 fee-push keeper 把"推费"和"分发"两步都包了，用户无感。</p>
-    <p><span class="tag n">★ 新细节</span> 之二：公开 <code>distribute()</code> 被禁，必须走 keeper 签名。一个可能的理由（推测）：分发改变 accRewardPerShare，若任何人能在任意时机触发，理论上可以用临时借来的大额质押"闪进闪出"截留刚进池的那笔钱；把触发权收进 keeper，至少节奏可控。文档没写动机，这一段是机制推演。</p>
-    <p><span class="tag k">✓ 已知</span> 本页没提、但你调研里记着的一条：派发有条件——payout queue 为空且 LP 自由现金能覆盖时才实际派发；盈利者的排队债权在平仓时就已扣掉这份费用，只是分配延后，排队期间费用暂停派发（调研第五节末条 + 第八节风险点 1）。所以 keeper 不是每秒都在分：LP 水下或赔付队列活跃时，accRewardPerShare 会停涨，pendingReward 不动不是 bug，是机制。</p>
+              （签名消息里先推费、后分发）</div>
+    <ol>
+      <li><strong>第一站：Exchange 的 <code>stakerFeeAccumulator</code>（质押者费用池）。</strong>用户交易产生的手续费里，属于质押者的那一份额先攒在这个账户里；同时，LP（流动性池：和用户对赌的资金池）的资金量一旦超过"质押者奖励上限"（staker reward cap，一个固定门槛，数值 $5M，板块第 1 页 overview 有定义），超出门槛的部分也全部流进这个池子。</li>
+      <li><strong>搬运：第 1 站 → 第 2 站靠 <code>pushStakerFees()</code>，无许可。</strong>任何人都能调用这个函数，把费用池攒下的余额推给 PaperStaking 合约。设计上留一个"谁都能按的按钮"，保证钱不会因为某个管理员缺席就被卡住；但实际上没人愿意自己贴 gas 替别人推钱，所以协议自己养了 keeper 来按这个按钮。</li>
+      <li><strong>第二站：分发。</strong>钱一到 PaperStaking，就更新全局累加器 <code>accRewardPerShare</code>，所有质押者的待领奖励按各自份额一起前进（pro-rata，按比例）。</li>
+      <li><strong>分发的触发权被收走：公开的 <code>distribute()</code> 被禁用。</strong>不是任何人随时都能手动启动分钱——只能由 keeper（协议养的定时干活的机器人账号）签名的 <code>distributeBySig</code> 经中继器执行。把触发节奏收进协议手里，可以避免有人掐着对自己最有利的时机手动启动分钱。</li>
+      <li><strong>一次动作干两件事：先推费、后分发。</strong>keeper 的签名消息里规定了顺序——先把 Exchange 攒的钱推过来，紧接着就地分发，两步无缝衔接。</li>
+      <li><strong>结论：用户全程无感。</strong>"推费 + 分发"这两步由协议的费用推送 keeper（fee-push keeper）包办，你只管质押，钱会自动流进你的待领余额。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2><a href="#o-the-math">5 · The math：绝对拉平，不造特权仓位</a><span class="jump">↑ 对应左栏原文</span></h2>
-    <p><span class="tag k">✓ 已知</span> 按比例（pro-rata）分配本身没有意外。算个例子演示口径（数字是编的，只演示算法）：某次分发池里新到 1,000 USDC，全网质押 100,000 PAPER，你押 10,000 份（占 10%）→ 这一笔你分得 100 USDC，记进你的待领余额。</p>
-    <p><span class="tag n">★ 新细节</span> "no boosts, no lockups, no tiers"值得单独讲一句：很多分红协议靠"锁 90 天权重 ×1.5""VIP 分级"制造特权仓位，这里刻意全部拉平——同一笔分发里，每份 PAPER 待遇完全一样。和调研第六节的"公平启动"（零供应起步、无预挖、无团队份额、无空投、无 vesting）是同一套设计哲学：整个代币经济里找不到任何"先发特权"。</p>
-    <p>另一个藏在 "at that moment" 里的细节：比例按分发那一瞬间的快照算。先押的人先吃到每一笔；un-stake 之前的最后一笔分红也照吃。进出即时 + 按快照分配，两个设计互相咬合，不留套利缝隙。</p>
+    <h2><a href="#o-the-math">The math — 分钱只有一条规则：按比例</a><span class="jump">↑ 对应左栏原文</span></h2>
+    <p>最后一节把分配规则单独讲清楚。分四点：</p>
+    <ol>
+      <li><strong>规则本身。</strong>每一次分发，把 PaperStaking <em>新收到的</em> USDC，按"分发那一刻各人的质押量"比例分掉。注意两个词：①"新收到"——每笔钱独立结算，不和上一笔混；②"那一刻"——按分发瞬间的快照算，和你押了多久无关。</li>
+      <li><strong>算个例子（数字是编的，只演示算法）。</strong>某次分发池里新到 1,000 USDC；全网共质押 100,000 PAPER，其中你押 10,000 份（占 10%）→ 这一笔你分得 100 USDC，直接记进你的待领余额。</li>
+      <li><strong>没有 boosts、没有 lockups、没有 tiers。</strong>这三个词是很多分红协议制造特权仓位的三大件：boosts（加速权重，比如"锁 90 天权重 ×1.5"）、lockups（锁仓加成，锁越久赚越多）、tiers（VIP 分级，大户专属待遇）。这里刻意全部拉平——同一笔分发里，每一份质押的 PAPER 赚得完全一样多，1 份和 100 万份单价相同。这和整个代币的设计哲学一致：不造先发特权，不诱导锁仓。</li>
+      <li><strong>"那一刻"快照的妙处。</strong>进出即时 + 按快照分配，两个设计互相咬合：先押的人从每一笔分红起就吃到，取消质押前的最后一笔也照吃；既没有"必须押满某段时间才算数"的要求，也不存在"掐点进出多薅一笔"的套利缝隙。</li>
+    </ol>
   </div>
 
   <div class="note-card">
-    <h2>6 · 读完后：$PAPER 板块小结</h2>
-    <p>$PAPER 板块两页（overview + staking）到此读完，PAPER 的完整闭环：</p>
-    <div class="flow">唯一铸造来源 = 亏损（LP &lt; $2M 时 100 PAPER / $1，之后渐近衰减）
-  → 上线初期不可转账
-  → 唯一用途 = 质押
-  → 质押收益 = 交易费的 50% + LP 超 $5M cap 的溢出（USDC 计价）
-  → 随时进出、随时领取：无锁定、无冷却、无 vesting、无手续费</div>
-    <p>一句话定位：PAPER 是"交易所现金流的可退出债权"。亏损的人自动拿到它，拿到的唯一变现方式是分享未来的手续费；而进出完全自由意味着——协议不靠锁仓留人，你对分红流的信心是唯一持仓理由。</p>
-    <p>本页与你调研的口径全部对上，无一冲突。下一个板块是 Martingaler-LP：LP 如何从 $0 自举——也就是你研究里"用户亏损充实 LP"的那套机制。</p>
+    <h2>读完本页你该明白</h2>
+    <ol>
+      <li><strong>PAPER 唯一的用法是质押：</strong>App 里签一次名押进去，从那一刻起按份额分享协议收入（USDC 计价），无锁仓、无归属期。</li>
+      <li><strong>进出完全即时：</strong>取回立即到账，已赚未领的分文不少；协议不靠锁留人，靠分红流本身留人。</li>
+      <li><strong>钱的路径：</strong>交易费的质押者份额 + LP 超 $5M 上限的溢出 → 先攒在 Exchange 的费用池 → keeper 自动"推费 + 分发" → 按比例记进每个质押者的待领余额，用户全程无感。</li>
+      <li><strong>分配绝对拉平：</strong>同一笔分发里每份 PAPER 待遇一样，没有加速权重、没有分级、没有锁仓加成。</li>
+      <li><strong>领取分两步：</strong>claim 先把 USDC 记到 Exchange 余额，再提现到 HyperCore 才真正到钱包；未领余额可用 <code>pendingReward</code> 免费查（只含已分发部分）。</li>
+    </ol>
+    <p>下一页预告：进入开发者参考板块——Papertrade 各合约在链上的地址清单。</p>
   </div>
 
 </div>
