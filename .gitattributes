@@ -1,4 +1,4 @@
-# 统一换行符：仓库内一律 LF，避免 Windows 上 LF/CRLF 警告刷屏
+# 统一换行符：新提交入库的文件一律 LF（存量文件未做整体规范化），避免 Windows 上 LF/CRLF 警告刷屏
 * text=auto eol=lf
 
 # 二进制文件不做换行符转换

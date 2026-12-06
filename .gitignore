@@ -46,15 +46,7 @@ lab/
 .ruff_cache/
 .pytest_cache/
 
-# 模拟盘凭据文件（含 OKX API Key，禁止入库）
-research/paper/okx_setting.json
-
-# 模拟盘监控栈（本地生成物，禁止入库）
-research/paper/paper.db
-research/paper/grafana/
-research/paper/__pycache__/
-
-# 研究数据与本地生成物（体积大，禁止入库）
+# 研究代码已迁至私有仓库 vnpy-research（2026-10-12），本地残留的 research/ 目录（含模拟盘凭据与生成物）不入库
 research/
 *.log
 
@@ -62,6 +54,3 @@ research/
 .mimosa/
 .v2c/
 .video_agent/
-
-# 第三方因子挖掘库（本地克隆）
-research/alphagen/
